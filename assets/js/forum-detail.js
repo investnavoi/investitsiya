@@ -2906,8 +2906,15 @@ window.filterInvestorsBySource = function(source){
   }
   if(typeof renderInvestorCompanies === 'function') renderInvestorCompanies();
 };
+/* Sekin internetda jadval "defer" fayllardan oldin chizilib, xato bermasin */
+var _areScriptsReady = document.readyState === 'complete';
+document.addEventListener('DOMContentLoaded', function(){
+  _areScriptsReady = true;
+  renderInvestorCompanies();
+});
 function _renderInvestorCompaniesNow(){
   _icRenderTimer = null;
+  if(!_areScriptsReady) return;
   /* delegated to the main (second) definition below */
   if(typeof _renderInvestorCompaniesMain === 'function') return _renderInvestorCompaniesMain();
 }
