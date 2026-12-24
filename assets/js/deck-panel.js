@@ -118,7 +118,8 @@
     var facts = (m ? [factRow(m, 'Dunyo bozori: ' + m.size + ' (' + m.year + ')' + (m.forecast ? ', ' + m.forecast + ' (' + m.forecastYear + ')' : '') + (m.cagr ? ', yiliga ' + m.cagr : '') + '. ' + m.segment, 'market')] : [])
       .concat((view.data.rawFacts || []).map(function(f, i){ return factRow(f, f.text, 'raw' + i); }));
     var jumps = t ? t.jumps : [];
-    return (rows.length || facts.length ? '<ul class="ts-numbers">' + rows.join('') + '</ul><ul class="ts-facts">' + facts.join('') + '</ul>' : '<p class="ts-note">' + (isBusy() ? 'Yig\'ilmoqda...' : 'Bu HS kod bo\'yicha savdo sonlari topilmadi. Kodni tekshiring.') + '</p>') +
+    var late = t && t.missingYear ? '<p class="ts-warn">BMT bazasi ' + t.missingYear + '-yil sonlarini bermadi, shuning uchun ' + t.year + '-yil olindi. Keyinroq qayta yig\'ib ko\'ring.</p>' : '';
+    return late + (rows.length || facts.length ? '<ul class="ts-numbers">' + rows.join('') + '</ul><ul class="ts-facts">' + facts.join('') + '</ul>' : '<p class="ts-note">' + (isBusy() ? 'Yig\'ilmoqda...' : 'Bu HS kod bo\'yicha savdo sonlari topilmadi. Kodni tekshiring.') + '</p>') +
       (jumps.length ? '<p class="ts-warn">E\'tibor bering, bazada birdan sakragan sonlar bor: ' + jumps.map(function(j){ return esc(uzCountryName(j.name)) + ' ' + j.year + '-yil, ' + formatUsd(j.value) + (j.isUsed ? '' : ' (ishlatilmadi)'); }).join('; ') + '.</p>' : '');
   }
 
@@ -153,9 +154,9 @@
       part('numbers').innerHTML = numbersHtml();
       part('numbers').querySelectorAll('[data-fact]').forEach(function(box){ if(box.dataset.fact in marks) box.checked = marks[box.dataset.fact]; });
     }
-    var isReady = !!view.data.trade && view.states.text !== 'run' && view.states.world !== 'run' && view.states.world !== 'wait';
+    var isReady = !!view.data.trade && view.states.text !== 'run';
     part('download').disabled = !isReady;
-    part('message').textContent = isReady && isBusy() ? 'Yuklab olsa bo\'ladi, lekin internetdagi qidiruv hali tugamadi.' : '';
+    part('message').textContent = !isReady || !isBusy() ? '' : view.states.world === 'run' ? 'Yuklab olsa bo\'ladi. Kutsangiz, faylga dunyodagi eng katta importchilar ham qo\'shiladi.' : 'Yuklab olsa bo\'ladi, lekin internetdagi qidiruv hali tugamadi.';
   }
 
   /* ── Yig'ish ── */

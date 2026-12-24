@@ -29,6 +29,19 @@ test('yangi yil to\'liq bo\'lsa, u olinadi; qayta-qayta kelgan qatorlar qo\'shib
 test('O\'zbekiston hisobot bermagan bo\'lsa, son o\'ylab topilmaydi', () => {
   assert.equal(ctx.buildTradeFacts({ history: [country(398, { 2023: 5e6 })], recent: [], lastYear: 2025 }), null);
 });
+test('eng yangi yil kelmasa, oldingi yil olinadi va eslab qolinmaydi; to\'liq javob esa ikkinchi marta so\'ralmaydi', async () => {
+  const store = {}, now = new Date(2026, 11, 24);
+  let isDown = true, calls = 0;
+  Object.assign(ctx, { COMTRADE_PROXY: 'h', TRADE_API_URL: 't', localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } },
+    requestTeaserJson: async url => { calls++; if (url[0] === 'h') return { countries: history }; if (isDown) throw new Error('band'); return { data: [860, 398, 268].map(c => ({ reporterCode: c, partnerCode: 0, primaryValue: 5e6, netWgt: 1e6 })) }; } });
+  const late = await ctx.loadTradeFacts('681099', now);
+  assert.deepEqual([late.year, late.missingYear, Object.keys(store).length], [2023, 2025, 0]);
+  isDown = false;
+  assert.equal((await ctx.loadTradeFacts('681099', now)).year, 2025);
+  calls = 0;
+  assert.equal((await ctx.loadTradeFacts('681099', now)).year, 2025);
+  assert.equal(calls, 0);
+});
 test('sahifada yo\'q son tasdiqlanmaydi', () => {
   assert.equal(ctx.isBackedByPage(['4.73', '6.25'], ['The market was USD 4.73 billion and will reach USD 6.25 billion']), true);
   assert.equal(ctx.isBackedByPage(['4.73', '6.3'], ['The market was USD 4.73 billion and will reach USD 6.25 billion']), false);

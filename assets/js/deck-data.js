@@ -11,6 +11,7 @@ var TEASER_WORLD = [
 ];
 var TEASER_UZ = 860, TEASER_BAR_LIMIT = 7;
 var TEASER_JUMP = 4, TEASER_JUMP_SHARE = .25, TEASER_JUMP_MIN = 1e6;
+var TEASER_CACHE_KEY = '_teaserTrade:', TEASER_CACHE_DAYS = 14;
 var TEASER_REQUEST_MS = 40000, TEASER_RETRY_PAUSE_MS = 6000;
 
 function teaserHs(value){ return String(value || '').replace(/\D/g, '').slice(0, 6); }
@@ -126,21 +127,39 @@ async function requestTradeYear(hs, year, codes){
     .map(function(r){ return { code: Number(r.reporterCode), value: Number(r.primaryValue), weight: Number(r.netWgt) || 0 }; });
 }
 
+/* Baza sekin va so'rovlarni cheklaydi: to'liq olingan javob shu kompyuterda eslab qolinadi */
+function readTradeCache(key, now){
+  try {
+    var saved = JSON.parse(localStorage.getItem(TEASER_CACHE_KEY + key) || 'null');
+    return saved && now - saved.at < TEASER_CACHE_DAYS * 86400000 ? saved.value : null;
+  } catch(e){ return null; }
+}
+function keepTradeCache(key, value, now){
+  try { localStorage.setItem(TEASER_CACHE_KEY + key, JSON.stringify({ at: now, value: value })); } catch(e){ console.warn('[teaser] eslab qolinmadi:', e.message); }
+  return value;
+}
+
 async function loadTradeFacts(hs, now){
+  var saved = readTradeCache(hs, now.getTime());
+  if(saved) return saved;
   var lastYear = now.getFullYear() - 1;
   var history = (await requestTeaserJson(COMTRADE_PROXY + '?hs=' + hs)).countries || [];
-  var recent = await requestTradeYear(hs, lastYear, Object.keys(TEASER_REGION));
+  // Eng yangi yil kelmasa ham oldingi yillar rasmiy: taxmin qilinmaydi, eskiroq yil olinadi
+  var recent = await requestTradeYear(hs, lastYear, Object.keys(TEASER_REGION)).catch(function(){ return null; });
   var first = history.map(function(c){ return (c.products || [])[0]; }).filter(Boolean)[0];
-  return buildTradeFacts({ history: history, recent: recent, lastYear: lastYear, description: first ? first.desc : '' });
+  var facts = buildTradeFacts({ history: history, recent: recent || [], lastYear: lastYear, description: first ? first.desc : '' });
+  if(!facts) return null;
+  return recent ? keepTradeCache(hs, facts, now.getTime()) : Object.assign(facts, { missingYear: lastYear });
 }
 
 /* Mintaqa bilan bir xil yil olinadi. Qaytadi: { year, checked, total, top: [{ name, value }] } */
 async function loadWorldImporters(hs, year){
-  var rows = [];
+  var key = hs + ':' + year, saved = readTradeCache(key, Date.now()), rows = [];
+  if(saved) return saved;
   for(var i = 0; i < TEASER_WORLD.length; i++) rows = rows.concat(await requestTradeYear(hs, year, Object.keys(TEASER_WORLD[i])));
   var names = Object.assign.apply(null, [{}].concat(TEASER_WORLD)), totals = pickTradeTotals(rows);
   var top = Object.keys(totals).map(function(code){ return { name: names[code], value: totals[code].value }; }).filter(function(r){ return r.name; })
     .sort(function(a, b){ return b.value - a.value; });
-  return { year: year, checked: top.length, total: top.reduce(function(sum, r){ return sum + r.value; }, 0), top: top.slice(0, 4) };
+  return !top.length ? null : keepTradeCache(key, { year: year, checked: top.length, total: top.reduce(function(sum, r){ return sum + r.value; }, 0), top: top.slice(0, 4) }, Date.now());
 }
 
