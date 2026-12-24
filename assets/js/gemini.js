@@ -11,6 +11,9 @@ const GEMINI_MODELS_QUALITY = ['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.
 const GEMINI_MODELS_SEARCH = ['gemini-2.5-flash-lite','gemini-3.5-flash-lite','gemini-3.8-flash'];
 // GEMINI_MODELS_READ — url_context (sahifani ochib o'qish). Google qidiruvi modeli kuniga atigi 20 so'rov beradi, shuning uchun u oxirida.
 const GEMINI_MODELS_READ = ['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash-lite'];
+// GEMINI_MODELS_NEWEST — bepul tarifdagi eng yangi modellar, yangisi oldinda (2026-12-24 da tekshirilgan). Lead qidiruvi shulardan boshlaydi.
+// Yangi versiya chiqsa, nomini shu ro'yxat boshiga qo'shish kifoya: https://ai.google.dev/gemini-api/docs/changelog
+const GEMINI_MODELS_NEWEST = ['gemini-helium','gemini-4-hydrogen'];
 const GEMINI_TIMEOUT_MS = 45000;
 // Yangi modellarda fikrlash tokenlari ham limitga kiradi — juda kichik limit javobni kesib qo'yadi
 const GEMINI_MIN_OUTPUT_TOKENS = 2048;
@@ -216,6 +219,22 @@ async function callGeminiStream(messages, opts, onChunk){
     }
   }
   throw new Error('Barcha Gemini modellari ishlamadi: ' + (lastErr && lastErr.message ? lastErr.message : 'noma\'lum xato'));
+}
+
+/* Bitta aniq modeldan so'raydi, boshqasiga o'tmaydi. Model band bo'lsa (503), qayta urinadi.
+   Yangi modellarda bepul limit kuniga 20 so'rov, urinishlar ham hisobga kiradi — shuning uchun soni cheklangan. */
+const GEMINI_BUSY_RETRY_MS = 4000;
+const GEMINI_BUSY_ATTEMPTS = 3;
+async function callGeminiModel(model, body, timeoutMs){
+  var key = getGeminiKey(), deadline = Date.now() + timeoutMs;
+  if(!key) throw new Error('Gemini API kalit yo\'q. Sozlamalar sahifasidan kiriting.');
+  for(var attempt = 1; ; attempt++){
+    var resp = await fetch(geminiUrl(model, key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())) });
+    var data = await resp.json().catch(function(){ return {}; });
+    if(resp.ok && data.candidates && data.candidates[0]) return data;
+    if(resp.status !== 503 || attempt >= GEMINI_BUSY_ATTEMPTS || Date.now() + GEMINI_BUSY_RETRY_MS >= deadline) throw new Error(model + ': ' + ((data.error && data.error.message) || 'javob yo\'q (' + resp.status + ')'));
+    await new Promise(function(done){ setTimeout(done, GEMINI_BUSY_RETRY_MS); });
+  }
 }
 
 // Safe JSON parser — handles Gemini's messy responses

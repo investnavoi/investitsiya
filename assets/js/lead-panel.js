@@ -83,6 +83,7 @@
       if(!found.results.length) return update({ message: 'Yangi kompaniya topilmadi. Mahsulot nomini inglizcha yoki kengroq yozib ko\'ring.' });
       showLeads(found.results, 'Gemini');
       if(found.dropped) update({ message: view.message + ' Sayti ochilmagan yoki tekshirib bo\'lmagan ' + found.dropped + ' tasi olib tashlandi.' });
+      if(found.model) update({ message: view.message + ' Qidirgan: ' + found.model.replace(/-/g, ' ').replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); }) + (GEMINI_MODELS_NEWEST.indexOf(found.model) === -1 ? ' (yangi versiya band yoki bugungi limiti tugagan, keyinroq urinsangiz natija yaxshiroq bo\'ladi)' : '') + '.' });
     });
   }
 

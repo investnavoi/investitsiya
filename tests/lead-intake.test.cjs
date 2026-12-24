@@ -6,8 +6,9 @@ const vm = require('node:vm');
 
 const load = (extra = {}) => {
   const ctx = vm.createContext({
-    console, URL, DB: { investorCompanies: [] }, renderInvestorCompanies() {}, getInvestorCompanyGroupKey: r => r.kompaniya,
-    apolloCompanyKey: n => n.toLowerCase().replace(/\b(ltd|inc|co)\b\.?/g, '').trim(), safeParseJSON: JSON.parse, ...extra
+    console: { ...console, warn() {} }, URL, DB: { investorCompanies: [] }, renderInvestorCompanies() {}, getInvestorCompanyGroupKey: r => r.kompaniya,
+    apolloCompanyKey: n => n.toLowerCase().replace(/\b(ltd|inc|co)\b\.?/g, '').trim(), safeParseJSON: JSON.parse,
+    GEMINI_MODELS: ['oddiy'], GEMINI_MODELS_NEWEST: ['yangi', 'oldingi'], callGeminiModel: async () => { throw new Error('band'); }, ...extra
   });
   for (const f of ['workspace-data.js', 'letter-check.js', 'lead-intake.js', 'lead-search.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js', f), 'utf8'), ctx);
   return ctx;
@@ -102,4 +103,25 @@ test('qidiruv: AI bo\'sh javob bersa, ro\'yxatsiz qayta so\'raydi', async () => 
   } });
   const { results } = await ctx.searchLeads(query, [{ kompaniya: 'Old', davlat: 'Turkey', website: 'old.com', email: 'a@old.com' }], () => {});
   assert.equal(results.length, 1);
+});
+test('eng yangi model oldin, band bo\'lsa keyingisi, hammasi band bo\'lsa oddiysi', async () => {
+  const run = async busy => {
+    const ctx = load({ geminiText: d => d.text, callGeminiModel: async m => { if (busy.includes(m)) throw new Error('band'); return { text: JSON.stringify({ leads: [lead(m + '.com')] }) }; },
+      callGemini: async () => ({ candidates: [{}], text: JSON.stringify({ leads: [lead('oddiy.com')] }) }) });
+    return (await ctx.askNewestModel('x')).model;
+  };
+  assert.equal(await run([]), 'yangi');
+  assert.equal(await run(['yangi']), 'oldingi');
+  assert.equal(await run(['yangi', 'oldingi']), 'oddiy');
+});
+test('band model ko\'pi bilan 3 marta so\'raladi, limit tugasa darrov to\'xtaydi', async () => {
+  const run = async status => {
+    let calls = 0;
+    const ctx = vm.createContext({ window: { _apiKeys: { gemini: 'k' } }, AbortSignal, setTimeout: fn => fn(), fetch: async () => { calls++; return { ok: false, status, json: async () => ({ error: { message: 'xato' } }) }; } });
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/gemini.js'), 'utf8'), ctx);
+    await assert.rejects(ctx.callGeminiModel('m', {}, 60000), /xato/);
+    return calls;
+  };
+  assert.equal(await run(503), 3);
+  assert.equal(await run(429), 1);
 });
