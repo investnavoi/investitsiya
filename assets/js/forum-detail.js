@@ -194,6 +194,7 @@ function saveForumEdit(){
 
 function getEmailStatusBadge(r){
   if(!r.email) return '<span style="font-size:.65rem;color:var(--text3)">— Email yo\'q</span>';
+  if(isEmailUnverified(r)) return '<span class="email-unsent-badge">Email tekshirilmagan</span>';
   const notifs = (typeof _notifications !== 'undefined' && _notifications) ? _notifications : [];
   const hasReply = notifs.some(function(n){ return n.fromEmail && n.fromEmail.toLowerCase()===r.email.toLowerCase(); });
   if(hasReply) return '<span class="email-reply-badge" onclick="openCompanyReply(\''+r.email+'\')" style="cursor:pointer"><span style="width:7px;height:7px;border-radius:50%;background:#6C5CFF;display:inline-block"></span>Javob keldi</span>';
@@ -4645,8 +4646,8 @@ function sendBulkEmail(){
   if(!isAdmin){toast('⚠️ Email yuborish uchun admin sifatida kiring!','error');openAdminOrLogin();return;}
   const ids = getSelectedIds();
   if(!ids.length){ toast('⚠️ Avval kompaniyalarni tanlang!','error'); return; }
-  const targets = ids.map(id=>DB.investorCompanies.find(r=>String(r.id)===String(id))).filter(r=>r&&r.email);
-  if(!targets.length){ toast('⚠️ Tanlangan kompaniyalarda email manzil topilmadi','error'); return; }
+  const targets = ids.map(id=>DB.investorCompanies.find(r=>String(r.id)===String(id))).filter(canMailRecord);
+  if(!targets.length){ toast('Tanlangan kompaniyalarda tasdiqlangan email topilmadi','error'); return; }
 
   const withAi = targets.filter(r => r.aiLetterData && r.aiLetterData.body);
   const withoutAi = targets.filter(r => !(r.aiLetterData && r.aiLetterData.body));

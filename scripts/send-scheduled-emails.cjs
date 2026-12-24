@@ -81,6 +81,8 @@ async function main() {
 
   const toSend = cos.filter(c => {
     if (!c.emailSchedule || !c.emailSchedule.active || !c.email) return false;
+    // Saytda tasdiqlanmagan email (assets/js/workspace-data.js: isEmailUnverified)
+    if (c.unverifiedEmail && c.unverifiedEmail === String(c.email).trim().toLowerCase()) return false;
     const s = c.emailSchedule;
     if (!isTimeMatch(s.time, hours, minutes)) {
       console.log("  [vaqt mos emas] " + c.kompaniya + ": " + s.time + " vs " + hh + ":" + mm);

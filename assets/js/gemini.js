@@ -9,6 +9,8 @@ const GEMINI_MODELS = ['gemini-3.5-flash-lite','gemini-4-hydrogen','gemini-3.8-f
 const GEMINI_MODELS_QUALITY = ['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
 // GEMINI_MODELS_SEARCH — google_search bilan. Kalitlarning bepul tarifida hozir faqat birinchisi qidira oladi.
 const GEMINI_MODELS_SEARCH = ['gemini-2.5-flash-lite','gemini-3.5-flash-lite','gemini-3.8-flash'];
+// GEMINI_MODELS_READ — url_context (sahifani ochib o'qish). Google qidiruvi modeli kuniga atigi 20 so'rov beradi, shuning uchun u oxirida.
+const GEMINI_MODELS_READ = ['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash-lite'];
 const GEMINI_TIMEOUT_MS = 45000;
 // Yangi modellarda fikrlash tokenlari ham limitga kiradi — juda kichik limit javobni kesib qo'yadi
 const GEMINI_MIN_OUTPUT_TOKENS = 2048;
@@ -53,7 +55,8 @@ async function callGemini(body, _retryCount, _keyIdx){
 
   // Tools (google_search) bo'lsa Gemma'ni o'tkazib yuboramiz — Gemma tools'ni qo'llamaydi
   var hasTools = body && Array.isArray(body.tools) && body.tools.length > 0;
-  var models = hasTools ? GEMINI_MODELS_SEARCH : GEMINI_MODELS;
+  var isReading = hasTools && body.tools.some(function(tool){ return !!tool.url_context; });
+  var models = isReading ? GEMINI_MODELS_READ : hasTools ? GEMINI_MODELS_SEARCH : GEMINI_MODELS;
   for(var m=0; m<models.length; m++){
     try {
       var modelName = models[m];
@@ -86,7 +89,8 @@ async function callGemini(body, _retryCount, _keyIdx){
         }
         if(isQuota){
           // Disable auto-translate so it stops burning quota
-          try { localStorage.setItem('_autotr_disabled', '1'); } catch(e){}
+          // (qidiruv limiti alohida — u tugasa tarjima to'xtamaydi)
+          try { if(!hasTools) localStorage.setItem('_autotr_disabled', '1'); } catch(e){}
           throw new Error('Barcha Gemini kalitlar kvota tugadi. Sozlamalardan yangi kalit qo\'shing yoki ertaga qayta urining.');
         }
         // Rate limit (not quota) — short retry

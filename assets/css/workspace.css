@@ -165,3 +165,21 @@ html body[data-page] .page[id] .kpi-grid .kpi-card.kpi-card,html body[data-page]
 
 /* Yashirilgan (emaili yo'q) kompaniyalar */
 #workHost .wk-tabs .wk-hidden{margin-left:auto;background:none;color:var(--text3);font-weight:400;}#workHost .wk-tabs .wk-hidden:hover{color:var(--accent);}
+
+/* ── Yangi lead topish (Qidiruv sahifasi) ── */
+.ld-panel{margin-bottom:20px;padding:28px 32px;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);}
+.ld-panel h2{margin:0 0 18px;font-size:1.35rem;}
+.ld-panel form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) 100px auto;gap:14px;align-items:end;}
+.ld-panel label{margin:0;color:var(--text3);font-size:.88rem;}
+.ld-panel label :is(input,select){display:block;width:100%;height:48px;margin-top:6px;padding:0 16px;border:1px solid var(--border-strong);border-radius:14px;background:var(--card);color:var(--text);font-size:.95rem;}
+.ld-panel button:disabled{opacity:.55;cursor:not-allowed;}
+.ld-claude{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px;padding-top:20px;border-top:1px solid var(--border);}
+.ld-claude p{flex:1 1 380px;margin:0;color:var(--text2);}.ld-claude b{display:block;color:var(--text);}
+.ld-status:not(:empty){margin:20px 0 0;font-weight:600;color:var(--accent-strong);}
+.ld-list{margin:14px 0 18px;padding:0;list-style:none;}
+.ld-row{display:grid;grid-template-columns:22px minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--border);}
+.ld-row > input{width:20px;height:20px;margin-top:2px;accent-color:#3B4DFF;}.ld-row > div{min-width:0;overflow-wrap:anywhere;}
+.ld-row small{display:block;color:var(--text3);font-size:.86rem;}.ld-row p{margin:6px 0 0;color:var(--text2);}.ld-row span{color:var(--accent-strong);}
+.ld-tag{display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent-strong);font-style:normal;font-size:.8rem;font-weight:600;}
+.ld-tag.is-ok{background:var(--ok-soft);color:var(--ok);}.ld-tag.is-warn{background:var(--warn-soft);color:var(--warn);}.ld-tag.is-known{background:var(--bg2);color:var(--text3);}
+@media(max-width:999px){.ld-panel{padding:22px 18px;}.ld-panel form{grid-template-columns:1fr 1fr;}.ld-panel form .wk-go{grid-column:1 / -1;}.ld-row{grid-template-columns:22px minmax(0,1fr);}.ld-row > div:nth-child(n+3){grid-column:2;}}

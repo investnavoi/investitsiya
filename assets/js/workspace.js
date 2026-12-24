@@ -68,7 +68,7 @@
     if(view.stage === TODAY && !view.query.trim()) return todayListHtml();
     if(!list.length) return '<p class="wk-none">Bu bo\'yicha kompaniya topilmadi.</p>';
     return '<ul>' + list.slice(0, view.limit).map(function(c){
-      var note = c.isLetterReady && c.stage === 1 ? (hasLetterErrors(c.main) ? 'Tuzatish kerak' : 'Xat tayyor') : (c.score ? c.score + '%' : '');
+      var note = c.stage === 1 && isEmailUnverified(c.main) ? 'Emailni tekshiring' : c.isLetterReady && c.stage === 1 ? (hasLetterErrors(c.main) ? 'Tuzatish kerak' : 'Xat tayyor') : (c.score ? c.score + '%' : '');
       return coHtml(c, note);
     }).join('') + '</ul>' + (list.length > view.limit ? '<button type="button" class="wk-more" data-more>Yana ko\'rsatish (' + num(list.length - view.limit) + ')</button>' : '');
   }
@@ -113,8 +113,8 @@
         return '<option value="' + s + '"' + (statusOf(company, rec) === s ? ' selected' : '') + '>' + LEAD_STATUS_LABELS[s] + '</option>';
       }).join('') + '</select></label></div>' +
       '<div class="wk-two"><div><h2>Nega shu kompaniya</h2><ul class="wk-facts">' + row('Mahsulot', esc(company.product)) + row('Davlat', esc(company.country)) +
-        (company.score ? row('Moslik', company.score + '%') : '') + row('Manba', esc(rec.manba)) + '</ul></div>' +
-      '<div><h2>Aloqa</h2><ul class="wk-facts">' + row('Ism', isWorkPlaceholder(rec.rahbar) ? '' : esc(rec.rahbar)) + row('Lavozim', isWorkPlaceholder(rec.lavozim) ? '' : esc(rec.lavozim)) + row('Email', esc(rec.email)) +
+        (company.score ? row('Moslik', company.score + '%') : '') + row('Manba', esc(rec.manba)) + (rec.leadReason ? row('Sabab', esc(rec.leadReason)) : '') + '</ul></div>' +
+      '<div><h2>Aloqa</h2><ul class="wk-facts">' + row('Ism', isWorkPlaceholder(rec.rahbar) ? '' : esc(rec.rahbar)) + row('Lavozim', isWorkPlaceholder(rec.lavozim) ? '' : esc(rec.lavozim)) + row('Email', esc(rec.email)) + (rec.emailSource ? row('Email manbasi', link(rec.emailSource, 'Sahifani ochish')) : '') +
         row('Telefon', esc(rec.telefon || rec.tel)) + row('Sayt', company.website ? link(company.website, company.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')) : '') +
         (rec.linkedin ? row('LinkedIn', link(rec.linkedin, 'Profilni ochish')) : '') + '</ul></div></div>' + logHtml(rec);
   }
@@ -137,6 +137,7 @@
       return '<div class="wk-box"><h2>Email topish</h2><p>Apollo va Google AI orqali qidiriladi. Topilsa, kompaniya keyingi bosqichga o\'tadi.</p><div class="wk-bar"><button type="button" class="wk-go" data-find' + wait + '>' + (isBusy ? 'Qidirilmoqda...' : 'Email topish') + '</button></div>' +
         '<form class="wk-manual" data-manual><input type="email" required placeholder="Yoki emailni o\'zingiz yozing" aria-label="Email"><button type="submit" class="wk-alt">Saqlash</button></form></div>';
     }
+    if(isEmailUnverified(rec)) return unverifiedHtml(rec);
     if(company.stage === 2 && isFollowUpDue(rec, new Date())) return followUpHtml(rec, isBusy);
     if(rec.emailSent || company.stage > 1){
       var isReplied = company.stage === 3;
@@ -153,6 +154,12 @@
     return '<div class="wk-box wk-mail"><h2>Tayyor xat</h2>' + issuesHtml(rec, issues, isBusy) + (typeof preSendLeadWarning === 'function' ? preSendLeadWarning(rec) : '') +
       '<input data-subject aria-label="Mavzu" value="' + esc(rec.aiLetterData.subject) + '"><textarea data-body rows="12" aria-label="Xat matni">' + esc(rec.aiLetterData.body) + '</textarea>' +
       '<div class="wk-bar"><button type="button" class="wk-go" data-send' + wait + '>' + (isBusy ? 'Yuborilmoqda...' : 'Yuborish va keyingisi') + '</button><button type="button" class="wk-alt" data-later>Vaqtini belgilash</button><button type="button" class="wk-alt" data-write' + wait + '>Qayta yozdirish</button><span>' + esc(rec.email) + '</span></div></div>';
+  }
+
+  function unverifiedHtml(rec){
+    return '<div class="wk-box"><h2>Emailni tekshiring</h2><p>' + esc(rec.email) + ' kompaniyaniki ekani tasdiqlanmagan. Saytini ochib solishtiring. Tasdiqlanmaguncha bu manzilga xat yuborilmaydi.</p><div class="wk-bar">' +
+      '<button type="button" class="wk-go" data-emailok>To\'g\'ri, tasdiqlayman</button><button type="button" class="wk-alt" data-emailbad>Noto\'g\'ri, o\'chirish</button>' +
+      (rec.website ? '<span>' + link(rec.website, 'Saytini ochish') + '</span>' : '') + '</div></div>';
   }
 
   function issuesHtml(rec, issues, isBusy){
@@ -367,6 +374,8 @@
     if('write' in d) return writeLetter(now.rec);
     if('fix' in d) return canEdit() && repairLetter(now.rec);
     if('unfix' in d) return canEdit() && restoreLetter(now.rec);
+    if('emailok' in d) return canEdit() && saveWorkRecord(now.rec, function(r){ r.unverifiedEmail = ''; logLeadActivity(r, 'email', 'Email tasdiqlandi'); }, 'Email tasdiqlandi');
+    if('emailbad' in d) return canEdit() && saveWorkRecord(now.rec, function(r){ logLeadActivity(r, 'email', 'Noto\'g\'ri email o\'chirildi: ' + r.email); r.email = ''; r.unverifiedEmail = ''; }, 'Email o\'chirildi');
     if('send' in d) return sendLetter(now.rec);
     if('follow' in d) return writeReminder(now.rec);
     if('fsend' in d) return sendReminder(now.rec);

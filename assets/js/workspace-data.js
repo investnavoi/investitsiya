@@ -25,6 +25,9 @@ function isWorkImporter(rec){
 }
 
 function hasWorkEmail(rec){ return String(rec.email || '').indexOf('@') > 0; }
+/* Manbasi tasdiqlanmagan email: odam tasdiqlamaguncha xat yuborilmaydi. Email o'zgarsa, belgi o'z-o'zidan kuchini yo'qotadi. */
+function isEmailUnverified(rec){ return !!rec.unverifiedEmail && rec.unverifiedEmail === String(rec.email || '').trim().toLowerCase(); }
+function canMailRecord(rec){ return !!rec && !!rec.email && !isEmailUnverified(rec); }
 function hasWorkLetter(rec){ return !!(rec.aiLetterData && rec.aiLetterData.body); }
 function isWorkPlaceholder(value){ return !value || /^[.\-–—_\s]+$/.test(String(value)) || /^tradeatlas/i.test(String(value)); }
 
@@ -65,7 +68,7 @@ function setNoEmailVisible(isVisible){ _isShowingNoEmail = !!isVisible; renderIn
 
 function pickWorkContact(contacts, stage){
   function weight(rec){
-    return (hasWorkEmail(rec) ? 4 : 0) + (hasWorkLetter(rec) ? 2 : 0) + (stage === 1 && rec.emailSent ? -5 : 0) + (stage > 1 && rec.emailSent ? 8 : 0) + (stage === 3 && rec.emailReplied ? 16 : 0) + (isWorkPlaceholder(rec.rahbar) ? 0 : 1);
+    return (hasWorkEmail(rec) ? (isEmailUnverified(rec) ? 1 : 4) : 0) + (hasWorkLetter(rec) ? 2 : 0) + (stage === 1 && rec.emailSent ? -5 : 0) + (stage > 1 && rec.emailSent ? 8 : 0) + (stage === 3 && rec.emailReplied ? 16 : 0) + (isWorkPlaceholder(rec.rahbar) ? 0 : 1);
   }
   return contacts.slice().sort(function(a, b){ return weight(b) - weight(a); })[0];
 }
@@ -97,7 +100,7 @@ function buildWorkCompanies(){
       website: first(function(r){ return r.website; }),
       score: Math.max.apply(null, contacts.map(function(r){ return Number(r.score) || 0; })),
       hasEmail: contacts.some(hasWorkEmail),
-      isLetterReady: contacts.some(function(r){ return hasWorkEmail(r) && hasWorkLetter(r) && !r.emailSent; }),
+      isLetterReady: contacts.some(function(r){ return hasWorkEmail(r) && !isEmailUnverified(r) && hasWorkLetter(r) && !r.emailSent; }),
       owner: contacts.map(getLeadOwner).filter(Boolean)[0] || ''
     };
   });

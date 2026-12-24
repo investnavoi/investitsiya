@@ -1,10 +1,12 @@
 /* ═══════════════════════════════════════
    EMAIL MODAL
 ═══════════════════════════════════════ */
+var UNVERIFIED_EMAIL_TEXT = 'Bu email tekshirilmagan. Kompaniyani ro\'yxatdan ochib, avval emailni tasdiqlang.';
 function openEmailModal(id){
   if(!isAdmin){toast('⚠️ Email yuborish uchun admin sifatida kiring!','error');openAdminOrLogin();return;}
   const co=DB.investorCompanies.find(r=>String(r.id)===String(id));
   if(!co||!co.email){toast('Email manzil topilmadi','error');return;}
+  if(isEmailUnverified(co)){toast(UNVERIFIED_EMAIL_TEXT,'error');return;}
   var hasAi = co.aiLetterData && co.aiLetterData.body;
   if(!hasAi){ toast('⚠️ Avval AI xat tayyorlang (🤖 tugma)','error'); return; }
   emailTarget=co;
@@ -84,8 +86,8 @@ function openBulkScheduleModal(){
   const ids = getSelectedIds();
   const all = DB.investorCompanies||[];
   const targets = ids.length
-    ? ids.map(id=>all.find(r=>String(r.id)===String(id))).filter(r=>r&&r.email)
-    : all.filter(r=>r.email);
+    ? ids.map(id=>all.find(r=>String(r.id)===String(id))).filter(canMailRecord)
+    : all.filter(canMailRecord);
 
   if(!targets.length){ toast('⚠️ Email manzili bo\'lgan kompaniya yo\'q','error'); return; }
 
@@ -142,8 +144,8 @@ function saveBulkSchedule(){
   const ids = getSelectedIds();
   const all = DB.investorCompanies||[];
   const chosen = ids.length
-    ? ids.map(id=>all.find(r=>String(r.id)===String(id))).filter(r=>r&&r.email)
-    : all.filter(r=>r.email);
+    ? ids.map(id=>all.find(r=>String(r.id)===String(id))).filter(canMailRecord)
+    : all.filter(canMailRecord);
 
   // Xatosi bor AI xatlar rejaga qo'yilmaydi
   const targets = chosen.filter(r => !(r.aiLetterData && r.aiLetterData.body) || !hasLetterErrors(r));
@@ -190,6 +192,7 @@ function openScheduleModal(id){
   var co = (DB.investorCompanies||[]).find(function(r){return String(r.id)===String(id);});
   if(!co){ toast('⚠️ Kompaniya topilmadi','error'); return; }
   if(!co.email){ toast('⚠️ Kompaniyada email yo\'q','error'); return; }
+  if(isEmailUnverified(co)){ toast(UNVERIFIED_EMAIL_TEXT,'error'); return; }
   var hasAi = co.aiLetterData && co.aiLetterData.body;
   if(!hasAi){ toast('⚠️ Avval AI xat tayyorlang (🤖 tugma)','error'); return; }
 
@@ -448,6 +451,7 @@ function clearEmailFile(){
 }
 
 async function sendViaEmailJS(fullMsg){
+  if(isEmailUnverified(emailTarget)) throw new Error(UNVERIFIED_EMAIL_TEXT);
   emailjs.init('tPxgtKC4xvZkjqpd7');
   const mailboxEmail = getPrimaryMailboxEmail();
   const result=await emailjs.send('service_1w08xxe','template_c1nxcvg',{
