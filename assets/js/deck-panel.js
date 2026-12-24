@@ -22,7 +22,13 @@
   function esc(value){ return escHtml(String(value == null ? '' : value)).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function part(name){ return host.querySelector('[data-' + name + ']'); }
   function isBusy(){ return STEPS.some(function(s){ return view.states[s.id] === 'run' || view.states[s.id] === 'wait'; }); }
-  function readContact(){ try { return JSON.parse(localStorage.getItem(CONTACT_KEY) || '{}') || {}; } catch(e){ return {}; } }
+  /* Odam o'zinikini yozmagan bo'lsa, xatlar imzosidagi aloqa olinadi (letter-check.js) */
+  function readContact(){
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(CONTACT_KEY) || '{}') || {}; } catch(e){ saved = {}; }
+    var isEmpty = !CONTACT_FIELDS.some(function(f){ return saved[f[0]]; });
+    return isEmpty ? { name: LETTER_SIGNER.name, role: LETTER_SIGNER.title, phone: OFFICE_PHONE, email: OFFICE_EMAIL } : saved;
+  }
 
   function formHtml(){
     return '<h2>Investorga prezentatsiya</h2><p class="ld-hint">Mahsulotni tanlang. Sayt ma\'lumotni BMT savdo bazasi va internetdan yig\'adi, siz ko\'rib chiqasiz va PowerPoint faylini yuklab olasiz. Manbasi yo\'q son faylga tushmaydi.</p>' +
@@ -65,6 +71,7 @@
     part('review').hidden = false;
     part('review').innerHTML = reviewShellHtml();
     renderSteps();
+    renderCover();
     var isStone = !!stoneKind(product.raw);
     if(isStone) view.states.rawFacts = 'own';
     await Promise.all([
@@ -84,7 +91,8 @@
     return '<section><h3>1. Sonlar va manbalari</h3><div data-numbers><p class="ts-note">Yig\'ilmoqda...</p></div></section>' +
       '<section><h3>2. Matn</h3><p class="ts-note">Ingliz tilida, prezentatsiyaga shu holicha tushadi. Xohlagan joyini tuzating.</p><div data-text></div></section>' +
       '<section><h3>3. Moliyaviy hisob <small>shart emas</small></h3><p class="ts-note">Bu sonlar hech qaysi bazada yo\'q, ularni loyiha bo\'yicha o\'zingiz kiritasiz va manbasini yozasiz. Bo\'sh qoldirsangiz, slaydda daromadlilik o\'rniga savdo sonlari turadi.</p><div data-projects></div>' + financeHtml() + '</section>' +
-      '<section><h3>4. Rasm va aloqa</h3><div class="ts-grid"><label>Muqova rasmi<input type="file" accept="image/jpeg,image/png,image/webp" data-photo></label>' + CONTACT_FIELDS.map(function(f){
+      '<section><h3>4. Rasm va aloqa</h3><div class="ts-cover"><img data-preview alt="Muqova rasmi" width="96" height="143"><div><p data-covernote></p><button type="button" class="wk-alt" data-pickphoto>Rasm tanlash</button><button type="button" class="wk-alt" data-dropphoto hidden>O\'zimnikini olib tashlash</button>' +
+        '<input type="file" accept="image/jpeg,image/png,image/webp" data-photo hidden></div></div><div class="ts-grid">' + CONTACT_FIELDS.map(function(f){
         return '<label>' + f[1] + '<input data-contact="' + f[0] + '" maxlength="60" value="' + esc(contact[f[0]]) + '" autocomplete="off"></label>';
       }).join('') + '</div></section>' +
       '<div class="ts-final"><button type="button" class="wk-go" data-download disabled>PowerPoint yuklab olish</button><p data-message role="status"></p></div>';
@@ -187,6 +195,19 @@
     out.textContent = 'Hisob: yillik tushum $' + f.revenue.toFixed(1) + ' mln, EBITDA $' + f.ebitda.toFixed(1) + ' mln, daromadlilik ' + (f.irr ? Math.round(f.irr * 100) + '%' : 'chiqmadi') + ', qoplash ' + (f.payback ? f.payback.toFixed(1) + ' yil.' : '10 yildan ko\'p.');
   }
 
+  /* ── Muqova rasmi: odam tanlagani, bo'lmasa marmar uchun namunadagi rasm, qolganiga ko'k fon ── */
+  function coverSource(){ return part('photo').files[0] || (/marble|marmar/i.test(view.product.name + ' ' + view.product.raw) ? TEASER_MARBLE_PHOTO : null); }
+
+  function renderCover(){
+    var source = coverSource(), isOwn = source instanceof File, img = part('preview');
+    if(img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src);
+    img.hidden = !source;
+    if(source) img.src = isOwn ? URL.createObjectURL(source) : source; else img.removeAttribute('src');
+    part('covernote').textContent = isOwn ? 'Siz tanlagan rasm: ' + source.name : source ? 'Marmar uchun namunadagi rasm turibdi. Mahsulotga mosrog\'i bo\'lsa, almashtiring.' : 'Mahsulot rasmini tanlang. Tanlamasangiz, muqovada ko\'k fon chiqadi.';
+    part('pickphoto').textContent = source ? 'Boshqa rasm tanlash' : 'Rasm tanlash';
+    part('dropphoto').hidden = !isOwn;
+  }
+
   function isChecked(key){ var box = host.querySelector('[data-fact="' + key + '"]'); return !!box && box.checked; }
 
   async function download(){
@@ -199,7 +220,7 @@
       var data = { product: view.product, trade: view.data.trade, world: view.data.world, market: isChecked('market') ? view.data.market : null,
         rawFacts: (view.data.rawFacts || []).filter(function(f, i){ return isChecked('raw' + i); }), text: readText(),
         finance: finance.numbers ? calculateTeaserFinance(finance.numbers) : null, financeSource: finance.source, contact: contact, now: new Date() };
-      var blob = await buildTeaserBlob(data, part('photo').files[0]), a = document.createElement('a');
+      var blob = await buildTeaserBlob(data, coverSource()), a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = view.product.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() + ' - Investment Teaser.pptx';
       a.click();
@@ -226,7 +247,12 @@
     if(product.hs.length !== 6){ toast('HS kod 6 ta raqamdan iborat bo\'lsin', 'error'); return; }
     collect(product);
   });
-  host.addEventListener('click', function(e){ if(e.target.closest('[data-download]')) download(); });
+  host.addEventListener('click', function(e){ 
+    if(e.target.closest('[data-download]')) download();
+    if(e.target.closest('[data-pickphoto]')) part('photo').click();
+    if(e.target.closest('[data-dropphoto]')){ part('photo').value = ''; renderCover(); }
+  });
+  host.addEventListener('change', function(e){ if(e.target.matches('[data-photo]')) renderCover(); });
   host.addEventListener('input', function(e){ if(e.target.matches('[data-money],[data-source],[data-unit]')) showFinance(); });
 
   window.openTeaser = function(id){

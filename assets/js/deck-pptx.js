@@ -4,6 +4,7 @@
 ═══════════════════════════════════════ */
 /* Fayl nomlarida "teaser" so'zi yo'q: reklama bloklovchilar uni reklama deb to'sib qo'yadi */
 var TEASER_TEMPLATE = 'assets/templates/deck-en.pptx?v=1';
+var TEASER_MARBLE_PHOTO = 'assets/templates/deck-cover-marble.jpg';
 var TEASER_SHAPE = /<p:(sp|cxnSp|pic|graphicFrame)>[\s\S]*?<\/p:\1>/g;
 var TEASER_SOURCE_POS = { 2: [480000, 6330000], 3: [480000, 6330000], 4: [480000, 6480000] };
 var TEASER_PHOTO = { width: 1086, height: 1620 };
@@ -86,11 +87,12 @@ async function fillTeaserFile(templateBytes, plan, photoBytes){
 }
 
 /* Muqova rasmi: joyiga kesib moslanadi, tepasi oqartiriladi (HS kod o'qilsin), pasti namunadagi ko'k rangda */
-async function makeTeaserPhoto(file){
+/* source: tanlangan fayl, saytdagi rasm manzili yoki null */
+async function makeTeaserPhoto(source){
   var W = TEASER_PHOTO.width, H = TEASER_PHOTO.height, canvas = document.createElement('canvas'), g = canvas.getContext('2d');
   canvas.width = W; canvas.height = H;
-  if(file){
-    var picture = await createImageBitmap(file), scale = Math.max(W / picture.width, H / picture.height);
+  if(source){
+    var picture = await createImageBitmap(typeof source === 'string' ? await (await fetch(source)).blob() : source), scale = Math.max(W / picture.width, H / picture.height);
     g.drawImage(picture, (W - picture.width * scale) / 2, (H - picture.height * scale) / 2, picture.width * scale, picture.height * scale);
     var veil = g.createLinearGradient(0, 0, 0, H * .38);
     veil.addColorStop(0, 'rgba(255,255,255,.82)'); veil.addColorStop(.6, 'rgba(255,255,255,.62)'); veil.addColorStop(1, 'rgba(255,255,255,0)');
@@ -104,9 +106,9 @@ async function makeTeaserPhoto(file){
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-async function buildTeaserBlob(data, photoFile){
+async function buildTeaserBlob(data, photo){
   var response = await fetch(TEASER_TEMPLATE);
   if(!response.ok) throw new Error('Namuna fayli ochilmadi (' + response.status + ')');
-  var zip = await fillTeaserFile(await response.arrayBuffer(), composeTeaser(data), await makeTeaserPhoto(photoFile));
+  var zip = await fillTeaserFile(await response.arrayBuffer(), composeTeaser(data), await makeTeaserPhoto(photo));
   return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' });
 }
