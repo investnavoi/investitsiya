@@ -31,9 +31,6 @@ function loadSettings(){
   if(ctEl) ctEl.value = keys.comtrade||'';
   var ct2El = document.getElementById('set-comtrade-key2');
   if(ct2El) ct2El.value = keys.comtrade2||'';
-  var pptxEl = document.getElementById('set-pptx-url');
-  if(pptxEl) pptxEl.value = keys.pptx_url||'';
-  if(keys.pptx_url && typeof PPTX_TEMPLATE_URL!=='undefined') PPTX_TEMPLATE_URL = keys.pptx_url;
 }
 
 async function saveSettings(){
@@ -100,12 +97,6 @@ async function saveSettings(){
   if(tgApiId && typeof saveApiKey==='function') queueApiKey('tgApiId', tgApiId.trim());
   if(tgApiHash && typeof saveApiKey==='function') queueApiKey('tgApiHash', tgApiHash.trim());
   if(tgSession && typeof saveApiKey==='function') queueApiKey('tgSession', tgSession.trim());
-  var pptxUrl = (document.getElementById('set-pptx-url')||{}).value||'';
-  if(pptxUrl){
-    PPTX_TEMPLATE_URL = pptxUrl.trim();
-    _pptxTemplateCache = null; // reset cache
-    if(typeof saveApiKey==='function') queueApiKey('pptx_url', pptxUrl.trim());
-  }
   var results = await Promise.all(saveJobs);
   if(results.every(Boolean)) toast('✅ Sozlamalar va API kalitlar Firebase ga saqlandi!');
 }

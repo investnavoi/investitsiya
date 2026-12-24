@@ -831,7 +831,7 @@ function renderInlineProductSection(section){
     var compToggle = '<span class="prod-comp-toggle" onclick="event.stopPropagation();toggleProductComposition(\''+compRowId+'\', this)" data-row-id="'+compRowId+'" style="display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:.75rem;font-weight:700;color:#3B4DFF;cursor:pointer;user-select:none;padding:4px 8px;border-radius:6px;transition:all .2s" onmouseover="this.style.background=\'rgba(59,77,255,.08)\'" onmouseout="this.style.background=\'\'">' +
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' +
         'Tarkibi <span class="prod-comp-caret" style="font-size:.8rem">▾</span></span>';
-    var mainRow = '<tr><td>'+(i+1)+'</td><td><b>'+formatBilingualProductName(p)+'</b>'+(p.description?'<div style="font-size:.55rem;color:var(--ta-gray-400);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.description+'</div>':'')+'<br>'+compToggle+'</td><td style="font-size:.7rem" title="'+escapeHtmlText(rm?(rm.name_uz||rm.name_en||''):(p.raw_name||''))+'">'+escapeHtmlText(cleanRawMaterialLabel(rm?(rm.name_uz||rm.name_en):(p.raw_name||'—')))+'</td><td style="font-size:.65rem">'+(p.hs_code||'—')+'</td><td style="font-size:.65rem">'+(p.main_sector||p.usage||p.price||'—').toString().slice(0,40)+'</td><td style="font-size:.6rem">'+(p.import_info||'—').toString().slice(0,40)+'</td><td style="white-space:nowrap"><button class="ta-btn ta-btn-primary ta-btn-sm" onclick="generateProductPPTX(\''+p.id+'\')" style="margin-right:3px" title="Prezentatsiya">📊</button><button class="ta-btn ta-btn-danger ta-btn-sm" onclick="deleteProduct(\''+p.id+'\')">🗑</button></td></tr>';
+    var mainRow = '<tr><td>'+(i+1)+'</td><td><b>'+formatBilingualProductName(p)+'</b>'+(p.description?'<div style="font-size:.55rem;color:var(--ta-gray-400);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.description+'</div>':'')+'<br>'+compToggle+'</td><td style="font-size:.7rem" title="'+escapeHtmlText(rm?(rm.name_uz||rm.name_en||''):(p.raw_name||''))+'">'+escapeHtmlText(cleanRawMaterialLabel(rm?(rm.name_uz||rm.name_en):(p.raw_name||'—')))+'</td><td style="font-size:.65rem">'+(p.hs_code||'—')+'</td><td style="font-size:.65rem">'+(p.main_sector||p.usage||p.price||'—').toString().slice(0,40)+'</td><td style="font-size:.6rem">'+(p.import_info||'—').toString().slice(0,40)+'</td><td style="white-space:nowrap"><button class="ta-btn ta-btn-primary ta-btn-sm" onclick="openTeaser(\''+p.id+'\')" style="margin-right:3px" title="Investorga prezentatsiya tayyorlash">📊</button><button class="ta-btn ta-btn-danger ta-btn-sm" onclick="deleteProduct(\''+p.id+'\')">🗑</button></td></tr>';
     var compRow = '<tr id="'+compRowId+'" class="prod-comp-row" style="display:none"><td colspan="7" style="background:var(--ta-gray-50,#f8fafc);padding:.3rem .6rem;border-top:none">'+buildProductCompositionHtml(p)+'</td></tr>';
     return mainRow + compRow;
   }).join('') : '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text3)">Bu bo\'limda mahsulot qo\'shilmagan</td></tr>';
@@ -854,10 +854,6 @@ function renderInlineProductSection(section){
         '<button class="prod-act-btn prod-act-ghost" onclick="loadSampleProducts()" title="AI bilan to\'ldirish">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>' +
           '<span>AI bilan to\'ldirish</span>' +
-        '</button>' +
-        '<button class="prod-act-btn prod-act-ghost" onclick="uploadPptxTemplate()" title="PPTX Template">' +
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>' +
-          '<span>PPTX Template</span>' +
         '</button>' +
       '</div>' +
     '</div>' +
@@ -4872,174 +4868,6 @@ async function sendTelegramForForum(forumNom, forumSana){
   if(batch.message) toast(batch.message, batch.stopped?'error':'info');
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   NAVOI INVESTMENT PPTX GENERATOR — 23 SLIDES
-   Matches template: Проект_мраморная_линия.pptx
-   Each product gets individual presentation with real data
-   ═══════════════════════════════════════════════════════════════ */
-
-/* ═══ PPTX GENERATOR — Template Cloning via JSZip ═══ */
-var PPTX_TEMPLATE_URL = ''; // Sozlamalarda kiritilgan havola (bo'lsa birinchi sinaladi)
-var PPTX_TEMPLATE_URLS = [
-  'https://navoiy-api-proxy.vercel.app/template.pptx',
-  './template_english.pptx'
-];
-var _pptxTemplateCache = null;
-
-async function fetchPptxTemplate(){
-  if(_pptxTemplateCache) return _pptxTemplateCache;
-  toast('📥 Template yuklanmoqda (faqat 1 marta)...');
-  var customUrl = PPTX_TEMPLATE_URL || (window._apiKeys||{}).pptx_url || '';
-  var templateUrls = (customUrl ? [customUrl] : []).concat(PPTX_TEMPLATE_URLS);
-  for(var i=0; i<templateUrls.length; i++){
-    try {
-      var resp = await fetch(templateUrls[i]);
-      if(resp.ok){
-        _pptxTemplateCache = await resp.arrayBuffer();
-        toast('✅ Template yuklandi! ('+Math.round(_pptxTemplateCache.byteLength/1024)+'KB)');
-        return _pptxTemplateCache;
-      }
-    } catch(e){ console.log('PPTX template URL #'+(i+1)+' failed:', e.message); }
-  }
-  toast('⚠️ Template URL ishlamadi. Mahalliy fayldan yuklang.','error');
-  throw new Error('Template topilmadi. ⚙️ Sozlamalar → PPTX Template Yuklash bosing.');
-}
-
-async function generateProductPPTX(productId){
-  var product = (DB.products||[]).find(function(p){return p.id===productId;});
-  if(!product) return toast('❌ Mahsulot topilmadi','error');
-  var rawMat = (DB.rawMaterials||[]).find(function(r){return r.id===product.raw_id;}) || {name_en:product.raw_name||'Unknown'};
-
-  toast('📊 Prezentatsiya tayyorlanmoqda: '+product.name_en+'...');
-
-  // Step 1: Fetch template
-  var templateBuf;
-  try {
-    templateBuf = await fetchPptxTemplate();
-  } catch(e){
-    // Fallback: ask user to upload template
-    var inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = '.pptx';
-    inp.onchange = async function(){
-      var file = inp.files[0];
-      if(!file) return;
-      _pptxTemplateCache = await file.arrayBuffer();
-      toast('✅ Template yuklandi! Qayta urinilmoqda...');
-      generateProductPPTX(productId);
-    };
-    inp.click();
-    return;
-  }
-
-  // Step 2: Open with JSZip
-  var zip = await JSZip.loadAsync(templateBuf);
-
-  // Step 3: Define replacements
-  var prodName = product.name_en || 'Product';
-  var rawName = rawMat.name_en || rawMat.name_uz || 'Raw Material';
-  var hsCode = product.hs_code || 'N/A';
-
-  // Get AI-generated data for this specific product
-  var aiData = null;
-  try {
-    var key = getGeminiKey();
-    if(key){
-      var prompt = 'Return ONLY raw JSON for investment project producing "'+prodName+'" (HS:'+hsCode+') from "'+rawName+'" in Navoi, Uzbekistan.\n'+
-        '{"investment_mln":"3.56","jobs":59,"payback_months":56,"export_pct":70,"domestic_pct":30,'+
-        '"deposit_reserves":"577,900 m³","deposit_color":"Gray, White-Gray, White",'+
-        '"density":"2.72","water_absorption":"0.05-0.09%","compressive_strength":"818 kg/cm²",'+
-        '"frost_resistance":"F-25","annual_capacity":"15,000 tons",'+
-        '"top5_importers":[{"country":"Russia","value_mln":45},{"country":"Kazakhstan","value_mln":12},'+
-        '{"country":"Turkey","value_mln":28},{"country":"China","value_mln":65},{"country":"Germany","value_mln":32}],'+
-        '"quarry_equip_total_usd":"924,718","factory_equip_total_usd":"1,393,720","building_total_usd":"646,237",'+
-        '"annual_revenue_usd":"1,327,940","annual_expenses_usd":"551,650","npv_usd":"776,290"}';
-      var body = {contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:600}};
-      var data = await callGemini(body);
-      aiData = safeParseJSON(geminiText(data));
-    }
-  } catch(e){ console.log('PPTX AI:', e); }
-
-  // Build replacement map — {PRODUCT_NAME} and {RAW_MATERIAL} are primary
-  var replacements = {
-    '{PRODUCT_NAME}': prodName,
-    '{RAW_MATERIAL}': rawName
-  };
-
-  // AI-specific number replacements (matching template values)
-  if(aiData){
-    if(aiData.investment_mln) replacements['3,56'] = String(aiData.investment_mln);
-    if(aiData.jobs) replacements['>59<'] = '>'+aiData.jobs+'<';
-    if(aiData.payback_months) replacements['56 months'] = aiData.payback_months+' months';
-    if(aiData.deposit_reserves) replacements['577,9'] = String(aiData.deposit_reserves).replace(/\s*m[³3]?\s*/g,'');
-    if(aiData.deposit_color) replacements['Gray, White-Gray, White'] = aiData.deposit_color;
-    if(aiData.density) replacements['2,721'] = String(aiData.density);
-    if(aiData.compressive_strength) replacements['818'] = String(aiData.compressive_strength).replace(/[^0-9.,]/g,'');
-    if(aiData.frost_resistance) replacements['F-25'] = String(aiData.frost_resistance).replace('Grade ','');
-    if(aiData.export_pct) replacements['70 %'] = aiData.export_pct+' %';
-    if(aiData.domestic_pct) replacements['30 %'] = aiData.domestic_pct+' %';
-  }
-
-  // Step 4: Replace text in all slide XMLs
-  var slideFiles = Object.keys(zip.files).filter(function(f){
-    return f.startsWith('ppt/slides/slide') && f.endsWith('.xml');
-  });
-
-  for(var i=0; i<slideFiles.length; i++){
-    var fileName = slideFiles[i];
-    var content = await zip.file(fileName).async('string');
-    var modified = false;
-
-    for(var oldText in replacements){
-      if(content.indexOf(oldText) !== -1){
-        // Use global replace
-        content = content.split(oldText).join(replacements[oldText]);
-        modified = true;
-      }
-    }
-
-    if(modified){
-      zip.file(fileName, content);
-    }
-  }
-
-  // Step 5: Generate and download
-  var blob = await zip.generateAsync({
-    type: 'blob',
-    mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    compression: 'DEFLATE',
-    compressionOptions: {level: 6}
-  });
-
-  // Download
-  var fileName = prodName.replace(/[^a-zA-Z0-9\s]/g,'').replace(/\s+/g,'_').slice(0,35)+'_Investment.pptx';
-  var link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(link.href);
-
-  toast('✅ Prezentatsiya yuklandi: '+fileName+' (23 slayd, xuddi namuna asosida)');
-}
-
-// Allow manual template upload via Settings
-function uploadPptxTemplate(){
-  var inp = document.createElement('input');
-  inp.type = 'file';
-  inp.accept = '.pptx';
-  inp.onchange = async function(){
-    var file = inp.files[0];
-    if(!file) return;
-    _pptxTemplateCache = await file.arrayBuffer();
-    var statusEl = document.getElementById('pptx-template-status');
-    if(statusEl) statusEl.textContent = '✅ '+file.name+' ('+Math.round(file.size/1024)+'KB)';
-    statusEl.style.color = '#059669';
-    toast('✅ PPTX template yuklandi: '+file.name+'. Endi har qanday mahsulotda 📊 bosing!');
-  };
-  inp.click();
-}
 
 
 

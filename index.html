@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="assets/css/layout.css?v=motion-2">
 <link rel="stylesheet" href="assets/css/workspace.css?v=19">
 <link rel="stylesheet" href="assets/css/results.css?v=4">
+<link rel="stylesheet" href="assets/css/deck.css?v=1">
 <script src="assets/js/state.js?v=globus-v1"></script>
 <script src="assets/js/utils.js?v=globus-v1"></script>
 <script src="assets/js/default-data.js?v=globus-v1"></script>
@@ -44,7 +45,7 @@
 <script src="assets/js/apollo.js?v=globus-v1" defer></script>
 <script src="assets/js/snov.js?v=globus-v1" defer></script>
 <script src="assets/js/ai-letter.js?v=xat-2" defer></script>
-<script src="assets/js/settings.js?v=globus-v1" defer></script>
+<script src="assets/js/settings.js?v=ts-1" defer></script>
 <script>
 /* Inline stub — defer scripts hali yuklanmagan paytda foydalanuvchi bosib yuborsa, xato chiqmasin */
 (function(){
@@ -77,10 +78,10 @@
 <script src="assets/js/lead-intake.js?v=1" defer></script>
 <script src="assets/js/lead-search.js?v=2" defer></script>
 <script src="assets/js/lead-panel.js?v=aniq-1" defer></script>
-<script src="assets/js/lead-product.js?v=1" defer></script>
+<script src="assets/js/lead-product.js?v=ts-1" defer></script>
 <script src="assets/js/import-analysis.js?v=aniq-1" defer></script>
 <script src="assets/js/product-composition.js?v=globus-v1" defer></script>
-<script src="assets/js/products.js?v=aniq-1" defer></script>
+<script src="assets/js/products.js?v=ts-1" defer></script>
 <script src="assets/js/trade-picker.js?v=aniq-1" defer></script>
 <script src="assets/js/trade-region.js?v=5" defer></script>
 <script src="assets/js/email-modal.js?v=aniq-1" defer></script>
@@ -96,6 +97,12 @@
 <script src="assets/js/app-init.js?v=aniq-2"></script>
 <script src="assets/js/gmail.js?v=aniq-1" defer></script>
 <script src="assets/js/embassy.js?v=aniq-1" defer></script>
+<script src="assets/js/deck-data.js?v=1" defer></script>
+<script src="assets/js/deck-finance.js?v=1" defer></script>
+<script src="assets/js/deck-facts.js?v=3" defer></script>
+<script src="assets/js/deck-compose.js?v=3" defer></script>
+<script src="assets/js/deck-pptx.js?v=2" defer></script>
+<script src="assets/js/deck-panel.js?v=3" defer></script>
 <script src="assets/js/motion.js?v=3" defer></script>
 <script src="assets/js/chatbot.js?v=xat-1" defer></script>
 <script src="assets/js/chatbot-file.js?v=globus-v1" defer></script>
@@ -1385,6 +1392,8 @@ setTimeout(function(){
         <div class="ta-metric-trend">investorlar bazasida, ochish uchun bosing</div>
       </div>
     </div>
+
+    <section id="teaserPanel" class="ld-panel ts-panel" aria-label="Investorga prezentatsiya"></section>
 
     <!-- Mahsulot bo'limlari -->
     <!-- Video Cards — Resurs va imkoniyatlar -->
@@ -2748,27 +2757,6 @@ setTimeout(function(){
         <div class="form-group span-2"><label class="form-label">SeaRates kaliti: yetkazib berish narxi</label><input class="form-input" id="set-searates-key" type="password" placeholder="SeaRates API key"><div style="font-size:.6rem;color:var(--text3);margin-top:4px">searates.com/integrations (bepul — 100 so'rov/oy)</div></div>
         <div class="form-group span-2"><label class="form-label">BMT savdo bazasi (UN Comtrade) kaliti: Savdo bo'limi</label><input class="form-input" id="set-comtrade-key" type="password" placeholder="UN Comtrade subscription key"><div style="font-size:.6rem;color:var(--text3);margin-top:4px">«Jahon tashqi savdosi» bo'limi uchun. comtradeplus.un.org → Sign Up → Subscription (bepul: 500 so'rov/kun, 100K qator). Kalitsiz: 100 so'rov/kun.</div></div>
         <div class="form-group span-2"><label class="form-label">BMT savdo bazasi (UN Comtrade) kaliti: Mahsulotlar bo'limi</label><input class="form-input" id="set-comtrade-key2" type="password" placeholder="UN Comtrade subscription key (2-kalit)"><div style="font-size:.6rem;color:var(--text3);margin-top:4px">«Mahsulotlar» bo'limi (xomashyo AI tahlili) uchun alohida kalit. Bo'sh qoldirilsa, yuqoridagi asosiy kalit ishlatiladi.</div></div>
-      </div>
-      <div class="form-actions"><button class="btn btn-blue" onclick="saveSettings()">💾 Saqlash</button></div>
-    </div>
-
-    <!-- Prezentatsiya template -->
-    <div class="form-card" style="margin-bottom:1.2rem">
-      <div class="form-title"><div class="form-title-icon">📊</div> Prezentatsiya namunasi (PPTX)</div>
-      <div class="form-grid">
-        <div class="form-group span-2">
-          <label class="form-label">Namuna fayli</label>
-          <div style="display:flex;gap:.6rem;align-items:center;padding:.6rem .8rem;background:rgba(59,77,255,.04);border:1px dashed rgba(59,77,255,.25);border-radius:10px">
-            <button class="btn btn-sm" onclick="uploadPptxTemplate()" style="background:#3B4DFF;color:#fff;border:none">Namunani yuklash (.pptx)</button>
-            <span id="pptx-template-status" style="font-size:.7rem;color:var(--text3)">Yuklanmagan</span>
-          </div>
-          <div style="font-size:.6rem;color:var(--text3);margin-top:4px">Namuna prezentatsiyani yuklang — har mahsulot uchun xuddi shu dizaynda yaratiladi</div>
-        </div>
-        <div class="form-group span-2">
-          <label class="form-label">Yoki namuna fayliga havola</label>
-          <input class="form-input" id="set-pptx-url" type="url" placeholder="https://investnavoi.github.io/investitsiya/template_english.pptx">
-          <div style="font-size:.6rem;color:var(--text3);margin-top:4px">Fayl internetda ochiq turgan bo'lsa, havolasini yozing</div>
-        </div>
       </div>
       <div class="form-actions"><button class="btn btn-blue" onclick="saveSettings()">💾 Saqlash</button></div>
     </div>
