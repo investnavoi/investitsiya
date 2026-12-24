@@ -308,7 +308,9 @@ async function checkGmailReplies(manual=false){
 
       if(company){
         company.emailReplied = true;
-        company.replyDate = new Date().toISOString().split('T')[0];
+        // Xatning o'z vaqti; tekshirilgan payt emas
+        var _mailDate = new Date(h['date'] || NaN), _repliedAt = isNaN(_mailDate) ? new Date() : _mailDate;
+        company.replyDate = _repliedAt.toISOString().split('T')[0];
         // Auto-detect sentiment from body text
         var _bLow = (bodyText||'').toLowerCase();
         var _posWords = /interest|agree|yes|great|happy|pleased|look forward|accept|invest|partner|meeting|schedule|call|visit|welcome|glad/i;
@@ -322,7 +324,7 @@ async function checkGmailReplies(manual=false){
           company.replySentiment = 'neutral';
           if(company.pipelineStage !== 'meeting') company.pipelineStage = 'replied';
         }
-        company.replyReceivedAt = new Date().toISOString();
+        company.replyReceivedAt = _repliedAt.toISOString();
         if(typeof fbSave === 'function') fbSave('investorCompanies', company);
       }
 

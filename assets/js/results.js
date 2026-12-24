@@ -59,8 +59,8 @@ function rankResults(companies, read){
   companies.forEach(function(c){
     var known = read(c), name = known || 'Ko\'rsatilmagan', g = groups[name] = groups[name] || { name: name, isKnown: !!known, total: 0, contacted: 0, replied: 0 };
     g.total++;
-    if(c.stage >= 2) g.contacted++;
-    if(c.stage >= 3) g.replied++;
+    if(c.stage >= 2 || c.isRejected) g.contacted++;
+    if(c.stage >= 3 || c.isRejected) g.replied++;
   });
   return Object.keys(groups).map(function(k){ return groups[k]; })
     .sort(function(a, b){ return b.isKnown - a.isKnown || b.total - a.total || b.replied - a.replied || a.name.localeCompare(b.name); });
@@ -125,23 +125,14 @@ function countUndated(companies){
   }
 
   function teamHtml(now){
-    var owned = companies.reduce(function(all, c){ all[c.owner] = (all[c.owner] || 0) + 1; return all; }, {});
-    var rows = TEAM_MEMBERS.map(function(m){ return { id: m.id, name: m.name }; }).map(function(m){
-      return Object.assign(m, { owned: owned[m.id] || 0 }, now.people[m.id] || { sent: 0, replies: 0, held: 0, deals: 0 });
-    });
-    function isBusy(r){ return r.owned || r.sent || r.replies || r.held || r.deals; }
-    var busy = rows.filter(isBusy).sort(function(a, b){ return b.deals - a.deals || b.replies - a.replies || b.sent - a.sent || b.owned - a.owned; }), idle = rows.filter(function(r){ return !isBusy(r); });
-    var other = Object.assign({ name: 'Xodimi yozilmagan', owned: owned[''] || 0, isOther: true }, now.people[''] || { sent: 0, replies: 0, held: 0, deals: 0 });
-    return '<section class="rs-card"><h2>Kim nima qildi</h2><div class="rs-scroll"><table class="rs-table"><thead><tr><th>Xodim</th><th>Kompaniyasi</th><th>Xat</th><th>Javob</th><th>Uchrashuv</th><th>Kelishuv</th></tr></thead><tbody>' +
-      busy.concat(isBusy(other) ? other : []).map(function(r){
-        return '<tr' + (r.isOther ? ' class="is-other"' : '') + '><th scope="row">' + escMeeting(r.name) + '</th>' + [r.owned, r.sent, r.replies, r.held, r.deals].map(function(v){ return '<td' + (v ? '' : ' class="is-zero"') + '>' + num(v) + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div>' + (idle.length ? '<p class="rs-note">Hali natijasi yo\'q: ' + escMeeting(idle.map(function(r){ return r.name; }).join(', ')) + '.</p>' : '') + '</section>';
+    var sentBy = Object.keys(now.people).reduce(function(all, id){ all[id] = now.people[id].sent; return all; }, {});
+    return TeamTree.html(companies, sentBy, RESULT_PERIODS.filter(function(p){ return p.id === period; })[0].label);
   }
 
-  function rankHtml(title, items){
+  function rankHtml(title, items, unit){
     var top = items.slice(0, LIST_LIMIT), max = Math.max.apply(null, top.map(function(i){ return i.total; }).concat(1));
     return '<section class="rs-card"><h2>' + title + '</h2><ul class="rs-rank">' + top.map(function(i){
-      return '<li><div><b>' + escMeeting(i.name) + '</b><span>' + num(i.total) + ' ta</span></div><div class="rs-bar"><i style="width:' + Math.max(2, i.total / max * 100) + '%"></i></div><small>' +
+      return '<li><div><b>' + escMeeting(i.name) + '</b><span>' + num(i.total) + ' ' + (unit || 'ta') + '</span></div><div class="rs-bar"><i style="width:' + Math.max(2, i.total / max * 100) + '%"></i></div><small>' +
         (i.contacted ? num(i.contacted) + ' tasiga yozilgan, ' + num(i.replied) + ' tasi javob bergan' : 'hali yozilmagan') + '</small></li>';
     }).join('') + '</ul>' + (items.length > LIST_LIMIT ? '<p class="rs-note">Yana ' + (items.length - LIST_LIMIT) + ' ta.</p>' : '') + '</section>';
   }
@@ -156,19 +147,17 @@ function countUndated(companies){
 
   /* "Granite, Crude - Granit, xom" → o'zbekcha qismi */
   function productName(c){ var parts = c.product.split(' - '); return (parts[1] || parts[0]).trim(); }
-  /* Bazada "Turkey" ham, "Turkiya" ham bor — bayrog'i orqali o'zbekcha nomga keltiramiz */
-  function countryName(c){
-    if(!c.country) return '';
-    var prefix = getFinderCountryFlag(c.country) + ' ', match = TRADE_COUNTRIES.filter(function(t){ return t.n.indexOf(prefix) === 0; })[0];
-    return match ? match.n.slice(prefix.length) : c.country;
-  }
+  function countryName(c){ var found = findResultCountry(c.country); return found ? found.name : c.country; }
+  function regionName(c){ var found = findResultCountry(c.country); return found ? found.region : ''; }
 
   function render(){
     companies = buildWorkCompanies();
     if(!companies.length){ host.innerHTML = '<section class="rs-card"><h2>Yuklanmoqda...</h2><p class="rs-note">Kompaniyalar bazadan o\'qilyapti.</p></section>'; return; }
     var range = getResultPeriod(period, new Date()), now = countResults(companies, range), before = range.before ? countResults(companies, range.before) : null;
-    host.innerHTML = '<div class="rs">' + nowHtml() + periodHtml(now, before) + '<div class="rs-two">' + attentionHtml() + teamHtml(now) + '</div><div class="rs-three">' +
-      rankHtml('Davlatlar', rankResults(companies, countryName)) + rankHtml('Mahsulotlar', rankResults(companies, productName)) + activityHtml() + '</div></div>';
+    host.innerHTML = '<div class="rs">' + nowHtml() + periodHtml(now, before) + '<div class="rs-two">' + attentionHtml() + activityHtml() + '</div>' + teamHtml(now) +
+      ResultAnalytics.teamHtml(companies) + ResultAnalytics.topHtml(companies, function(c){ return c.product ? productName(c) : ''; }) + '<div class="rs-two">' +
+      rankHtml('Javob beruvchilar lavozimi', countPositions(companies), 'kontakt') + rankHtml('Qit\'alar bo\'yicha', rankResults(companies, regionName)) +
+      rankHtml('Davlatlar', rankResults(companies, countryName)) + rankHtml('Mahsulotlar', rankResults(companies, productName)) + '</div>' + ResultAnalytics.hoursHtml(companies) + '</div>';
   }
 
   host.addEventListener('click', function(e){
@@ -178,6 +167,11 @@ function countUndated(companies){
       period = button.dataset.period; render();
       return host.querySelector('[data-period="' + period + '"]').focus();
     }
+    if('duplicates' in button.dataset){
+      ResultAnalytics.toggleDuplicates(); render();
+      return host.querySelector('[data-duplicates]').focus();
+    }
+    if(button.dataset.node) return TeamTree.pick(button.dataset.node);
     if(button.dataset.stage) return openWorkFrom(button.dataset.stage === 'today' ? 'today' : Number(button.dataset.stage));
     var company = companies.filter(function(c){ return c.key === button.dataset.company; })[0];
     if(company) openWorkFrom(company.stage, company.key);

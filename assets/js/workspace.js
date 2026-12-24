@@ -106,7 +106,7 @@
   function detailHtml(company){
     var rec = currentContact(company), isBusy = view.busy === String(rec.id);
     return '<h1>' + esc(company.name) + '</h1><p class="wk-lead">' + esc([company.country, company.product].filter(Boolean).join(', ') || 'Davlati va mahsuloti hali aniqlanmagan') + '</p>' +
-      contactsHtml(company, rec) + actionHtml(company, rec, isBusy) + (company.stage >= 3 || (rec.meetings || []).length ? meetingBoxHtml(rec, view.meetingDraft) : '') +
+      contactsHtml(company, rec) + actionHtml(company, rec, isBusy) + (company.stage >= 3 || (rec.meetings || []).length ? meetingBoxHtml(rec, view.meetingDraft) : '') + (company.stage >= 3 ? outcomeHtml(company, rec) : '') +
       '<div class="wk-set"><label>Mas\'ul<select data-owner><option value="">Biriktirilmagan</option>' + TEAM_MEMBERS.map(function(m){
         return '<option value="' + esc(m.id) + '"' + (getLeadOwner(rec) === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
       }).join('') + '</select></label><label>Holati<select data-status>' + LEAD_STATUSES.map(function(s){
@@ -117,6 +117,29 @@
       '<div><h2>Aloqa</h2><ul class="wk-facts">' + row('Ism', isWorkPlaceholder(rec.rahbar) ? '' : esc(rec.rahbar)) + row('Lavozim', isWorkPlaceholder(rec.lavozim) ? '' : esc(rec.lavozim)) + row('Email', esc(rec.email)) + (rec.emailSource ? row('Email manbasi', link(rec.emailSource, 'Sahifani ochish')) : '') +
         row('Telefon', esc(rec.telefon || rec.tel)) + row('Sayt', company.website ? link(company.website, company.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')) : '') +
         (rec.linkedin ? row('LinkedIn', link(rec.linkedin, 'Profilni ochish')) : '') + '</ul></div></div>' + logHtml(rec);
+  }
+
+  /* "Natijalar" sahifasidagi tashrif, korxona, yer va javob vaqti shu yerdan olinadi */
+  function outcomeHtml(company, rec){
+    var at = rec.replyReceivedAt ? new Date(rec.replyReceivedAt) : null;
+    var local = at && !isNaN(at) ? toDayKey(at) + 'T' + String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : '';
+    return '<div class="wk-box"><h2>Natija</h2><p>Bo\'lgan ishni belgilang, "Natijalar" sahifasida hisobga olinadi.</p><div class="wk-bar">' + RESULT_MILESTONES.map(function(m){
+      var isOn = hasMilestone(company, m.field);
+      return '<button type="button" class="wk-mark" data-mark="' + m.field + '" aria-pressed="' + isOn + '">' + (isOn ? '✓ ' : '') + m.label + '</button>';
+    }).join('') + '</div><label class="wk-reply">Javob kelgan vaqti<input type="datetime-local" data-replyat max="' + toDayKey(new Date()) + 'T23:59" value="' + local + '"></label></div>';
+  }
+
+  function toggleMilestone(company, rec, field){
+    // Belgi boshqa kontaktda turgan bo'lsa, o'sha yerdan olinadi
+    var marked = company.contacts.filter(function(r){ return r[field]; })[0], label = RESULT_MILESTONES.filter(function(m){ return m.field === field; })[0].label;
+    if(!marked && hasMilestone(company, field)){ toast('Bu uchrashuv natijasidan olingan', 'info'); return; }
+    return saveWorkRecord(marked || rec, function(r){ r[field] = marked ? '' : new Date().toISOString(); logLeadActivity(r, 'milestone', marked ? label + ' belgisi olindi' : label); }, marked ? 'Belgi olindi' : 'Belgilandi: ' + label);
+  }
+
+  function saveReplyTime(rec, value){
+    var at = value ? new Date(value) : null;
+    if(at && (isNaN(at) || at > new Date())){ toast('Javob vaqti kelajakda bo\'lmaydi', 'error'); return renderView(); }
+    return saveWorkRecord(rec, function(r){ r.replyReceivedAt = at ? at.toISOString() : ''; }, 'Javob vaqti saqlandi');
   }
 
   function statusOf(company, rec){
@@ -374,6 +397,7 @@
     if('write' in d) return writeLetter(now.rec);
     if('fix' in d) return canEdit() && repairLetter(now.rec);
     if('unfix' in d) return canEdit() && restoreLetter(now.rec);
+    if(d.mark) return canEdit() && toggleMilestone(now.company, now.rec, d.mark);
     if('emailok' in d) return canEdit() && saveWorkRecord(now.rec, function(r){ r.unverifiedEmail = ''; logLeadActivity(r, 'email', 'Email tasdiqlandi'); }, 'Email tasdiqlandi');
     if('emailbad' in d) return canEdit() && saveWorkRecord(now.rec, function(r){ logLeadActivity(r, 'email', 'Noto\'g\'ri email o\'chirildi: ' + r.email); r.email = ''; r.unverifiedEmail = ''; }, 'Email o\'chirildi');
     if('send' in d) return sendLetter(now.rec);
@@ -392,6 +416,7 @@
     if(t.matches('[data-subject],[data-body]')) return saveDraft(now.rec);
     if(t.matches('[data-fsubject],[data-fbody]')) return saveReminderDraft(now.rec);
     if(!canEdit()) return renderView();
+    if(t.matches('[data-replyat]')){ t.blur(); return saveReplyTime(now.rec, t.value); }
     if(t.matches('[data-owner]')){ t.blur(); return assignLeadOwner(now.rec.id, t.value); }
     if(t.matches('[data-status]')){ t.blur(); return setWorkStatus(now.rec, t.value); }
   }

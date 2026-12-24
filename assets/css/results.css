@@ -23,21 +23,66 @@
 .rs-nums b{display:block;font:600 2.4rem/1.1 var(--font-display);letter-spacing:-.04em;}.rs-nums span{display:block;margin-top:4px;font-weight:500;}.rs-nums small{color:var(--text3);font-size:.86rem;}
 .rs-hint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:18px 22px;border-radius:18px;background:var(--accent-soft);}.rs-hint p{margin:0;font-weight:500;}
 
-.rs-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;}.rs-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.rs-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
 .rs-list,.rs-rank{margin:0;padding:0;list-style:none;}
 .rs-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:calc(100% + 24px);margin:0 -12px;padding:12px;border:0;border-radius:14px;background:none;color:var(--text);text-align:left;}
 .rs-list button:hover{background:var(--bg);}.rs-list b{font-weight:600;overflow-wrap:anywhere;}.rs-list span{grid-column:1;color:var(--text3);font-size:.9rem;overflow-wrap:anywhere;}
 .rs-list i{grid-column:2;grid-row:1 / span 2;align-self:center;font-style:normal;font-size:.9rem;font-weight:600;color:var(--accent-strong);text-align:right;}
-.rs-scroll{overflow-x:auto;}
-html .rs-table{width:100%;border-collapse:collapse;}
-html .rs-table :is(th,td){padding:12px 10px;border:0;border-bottom:1px solid var(--border);background:none !important;text-align:right;font-variant-numeric:tabular-nums;}
-html .rs-table thead th{color:var(--text3) !important;font-size:.86rem;font-weight:500;}html .rs-table :is(th,td):first-child{padding-left:14px;text-align:left;}html .rs-table tbody tr:last-child > *{border-bottom:0 !important;}
-html .rs-table tbody th{color:var(--text);font-weight:600;}html .rs-table tbody td{font-weight:600;}html .rs-table tbody .is-zero{font-weight:400;}html .rs-table .is-other th{color:var(--text3);font-weight:500;}
+/* Xodimlar daraxti: chiziqlar CSS bilan, har shox o'rtasidan ulanadi */
+.tt-help{margin:-12px 0 20px;}.tt-scroll{overflow-x:auto;padding-bottom:6px;}
+.tt{--gap:34px;--line:#8C97F8;display:flex;align-items:center;width:max-content;}
+.tt ul{position:relative;margin:0;padding:0 0 0 var(--gap);list-style:none;}
+.tt ul::before{content:"";position:absolute;left:0;top:50%;width:calc(var(--gap) / 2);border-top:2px solid var(--line);}
+.tt li{position:relative;display:flex;align-items:center;padding:5px 0;}
+.tt li::before{content:"";position:absolute;left:calc(var(--gap) / -2);top:50%;width:calc(var(--gap) / 2);border-top:2px solid var(--line);}
+.tt li::after{content:"";position:absolute;left:calc(var(--gap) / -2);top:0;bottom:0;border-left:2px solid var(--line);}
+.tt li:first-child::after{top:50%;}.tt li:last-child::after{bottom:calc(50% - 2px);}.tt li:only-child::after{display:none;}
+.tt > ul > li{padding:12px 0;}
+.tt-node{display:flex;align-items:center;gap:12px;flex:none;width:clamp(172px,14vw,236px);min-height:58px;padding:9px 12px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);font-size:.86rem;line-height:1.3;text-align:left;}
+.tt-root .tt-node{width:148px;cursor:default;}
+.tt-node svg{flex:none;width:36px;height:36px;padding:8px;border-radius:12px;background:var(--accent-soft);color:var(--accent-strong);}
+.tt-node b{display:block;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;}.tt-node i{margin-left:4px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-strong);font-style:normal;font-size:.76rem;font-weight:600;}
+.tt-node small{display:block;color:var(--text3);font-size:.78rem;}.tt-node.is-user span{font-weight:600;}.tt-node.is-user small{font-weight:400;}
+.tt-node:not(:disabled):hover{background:var(--accent-soft);}.tt-node[aria-pressed="true"],.tt-node[aria-pressed="true"]:hover{border-color:#3B4DFF;background:var(--accent-soft);box-shadow:0 0 0 2px #3B4DFF;}
+.tt-node.is-empty{border-color:var(--border-strong);color:var(--text3);cursor:default;}.tt-node.is-empty svg,.tt-node.is-empty i{background:var(--bg2);color:var(--text3);}
+.tt-node:not(.is-empty):is(.is-chat,.is-deal) svg{background:var(--ok-soft);color:var(--ok);}.tt-node:not(.is-empty):is(.is-clock,.is-bell,.is-pen) svg{background:var(--warn-soft);color:var(--warn);}.tt-node:not(.is-empty).is-no svg{background:var(--bad-soft);color:var(--bad);}
+.tt-idle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:760px;padding:12px 18px;border:2px dashed var(--border-strong);border-radius:18px;color:var(--text3);}.tt-idle b{margin-right:4px;font-weight:500;}.tt-idle span{padding:5px 12px;border-radius:99px;background:var(--bg);color:var(--text2);font-size:.88rem;font-weight:500;}
+.tt-list{margin-top:18px;padding:20px 22px;border-radius:18px;background:var(--bg);}.tt-list h3{margin:0 0 12px;font-size:1rem;font-weight:600;}.tt-list h3 b{color:var(--accent-strong);}
+.tt-list div{display:flex;flex-wrap:wrap;gap:8px;}.tt-list button{border:0;border-radius:99px;padding:8px 16px;background:var(--card);color:var(--text);font-weight:500;}.tt-list button:hover{background:var(--accent-soft);color:var(--accent-strong);}
 .rs-rank li + li{margin-top:14px;}.rs-rank li > div:first-child{display:flex;justify-content:space-between;gap:12px;}.rs-rank b{font-weight:600;overflow-wrap:anywhere;}.rs-rank span{flex:none;color:var(--text2);font-variant-numeric:tabular-nums;}
 .rs-bar{height:8px;margin:6px 0 4px;border-radius:99px;background:var(--bg2);overflow:hidden;}.rs-bar i{display:block;height:100%;border-radius:99px;background:#3B4DFF;}
 .rs-rank small{color:var(--text3);font-size:.86rem;}
-@media(max-width:1100px){.rs-three{grid-template-columns:1fr;}}
 @media(max-width:999px){.rs-card{padding:22px 18px;}.rs-two{grid-template-columns:1fr;}.rs-nums{grid-template-columns:repeat(2,minmax(0,1fr));}
   .rs-steps{grid-template-columns:1fr;}.rs-steps li button,.rs-steps li:first-child button,.rs-steps li:last-child button{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center;padding:14px 18px;border-radius:14px;clip-path:none;}
   .rs-steps b{grid-row:span 2;min-width:2.2em;font-size:1.7rem;}.rs-steps span{margin:0;}
   .rs-periods{width:100%;}.rs-periods button{flex:1;padding:9px 4px;font-size:.82rem;white-space:nowrap;}}
+/* Jamoa monitoringi */
+.ra-chips{display:flex;flex-wrap:wrap;gap:8px;}.ra-chips > *{padding:7px 14px;border:0;border-radius:99px;background:var(--accent-soft);color:var(--accent-strong);font-size:.86rem;font-weight:600;}
+.ra-chips .is-warn{background:var(--warn-soft);color:var(--warn);}.ra-chips .is-bad{background:var(--bad-soft);color:var(--bad);}.ra-chips button:hover{filter:brightness(.96);}
+.ra-status{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:22px;}
+.ra-status div{padding:16px 18px;border-radius:18px;background:color-mix(in srgb,var(--c) 11%,var(--card));}
+.ra-status b{display:block;color:color-mix(in srgb,var(--c) 78%,var(--text));font-size:1.7rem;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;}.ra-status span{font-size:.9rem;font-weight:500;}
+#teamMonitor .tt-list{margin:0 0 22px;}.ra-scroll{overflow-x:auto;}
+html .ra-table{width:100%;min-width:680px;border-collapse:collapse;}
+html .ra-table :is(th,td){padding:12px 14px;border:0;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums;}
+html .ra-table :is(th,td):first-child{text-align:left;}html .ra-table tbody th{background:none !important;color:var(--text);font-weight:600;}html .ra-table tbody th small{display:block;color:var(--text3);font-size:.84rem;font-weight:400;}
+html .ra-table tbody td{font-weight:700;}html .ra-table tbody .is-zero{color:var(--text3);font-weight:400;}html .ra-table tbody tr:last-child > *{border-bottom:0 !important;}
+/* Top yo'nalishlar */
+.ra-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.ra-top > div{padding:18px 20px;border-radius:20px;background:color-mix(in srgb,var(--c) 9%,var(--card));}
+.ra-top h3{margin:0 0 12px;color:color-mix(in srgb,var(--c) 78%,var(--text));font-size:1rem;font-weight:600;}.ra-top p{margin:0;color:var(--text3);}
+.ra-top ol{margin:0;padding:0;list-style:none;}.ra-top li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;}.ra-top li span{overflow-wrap:anywhere;}.ra-top li b{flex:none;font-variant-numeric:tabular-nums;}.ra-top li:first-child{font-weight:600;}
+/* Javob soati */
+.rs-card h2 small{margin-left:8px;color:var(--text3);font-size:.9rem;font-weight:400;}
+.ra-hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:6px;height:200px;}
+.ra-hours div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;}.ra-hours b{font-size:.86rem;}.ra-hours i{flex:0 1 auto;width:100%;border-radius:8px 8px 0 0;background:#3B4DFF;}.ra-hours span{padding-top:6px;color:var(--text3);font-size:.78rem;font-variant-numeric:tabular-nums;}
+@media(max-width:1200px){.ra-status{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:999px){.ra-status{grid-template-columns:repeat(2,minmax(0,1fr));}.ra-top{grid-template-columns:1fr;}.ra-hours{gap:2px;}.ra-hours div:nth-child(even) span{visibility:hidden;}}
+/* Telefon: daraxt yuqoridan pastga, shoxlar ichkariga surilib tushadi */
+@media(max-width:999px){
+  .tt{display:block;width:auto;}.tt ul{padding-left:24px;}.tt ul::before{display:none;}
+  .tt li,.tt > ul > li{display:block;padding:8px 0 0;}
+  .tt li::before{left:-12px;top:38px;width:12px;}.tt li::after{left:-12px;}
+  .tt li:first-child::after{top:0;}.tt li:last-child::after,.tt li:only-child::after{display:block;bottom:auto;height:40px;}
+  .tt-node,.tt-root .tt-node{width:100%;}.tt-help{margin-top:-8px;}
+}
