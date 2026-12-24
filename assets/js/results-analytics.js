@@ -4,7 +4,7 @@
 ═══════════════════════════════════════ */
 var RESULT_STATUSES = [
   { id: 'new', label: 'Yangi', color: '#5C689B' }, { id: 'email_sent', label: 'Xat yuborilgan', color: '#3B4DFF' }, { id: 'replied', label: 'Javob keldi', color: '#6C46E8' },
-  { id: 'meeting', label: 'Uchrashuv', color: '#0B7FB5' }, { id: 'loi', label: 'LOI', color: '#B26A00' }, { id: 'contract', label: 'Shartnoma', color: '#0B7F56' }, { id: 'not_interested', label: 'Qiziqmadi', color: '#C6304A' }
+  { id: 'meeting', label: 'Uchrashuv', color: '#0B7FB5' }, { id: 'loi', label: 'Niyat xati (LOI)', color: '#B26A00' }, { id: 'contract', label: 'Shartnoma', color: '#0B7F56' }, { id: 'not_interested', label: 'Qiziqmadi', color: '#C6304A' }
 ];
 /* Kelishuvdan keyingi natijalar — kompaniya oynasida belgilanadi */
 var RESULT_MILESTONES = [
@@ -25,6 +25,7 @@ var COUNTRY_UTC_OFFSETS = '-6:MX GT CR HN SV NI,-5:US CA CO PE EC PA CU JM,-4:CL
 /* "Turkey" ham, "Turkiya" ham bitta davlatga olib keladi. Qaytadi: { iso, name, region } yoki null */
 function findResultCountry(country){
   if(!country) return null;
+  if(/^t(ue|ü)rkiye$/i.test(country)) country = 'Turkey';
   var flag = getFinderCountryFlag(country), lower = country.toLowerCase();
   var match = TRADE_COUNTRIES.filter(function(t){ var gap = t.n.indexOf(' '); return t.n.slice(0, gap) === flag || t.n.slice(gap + 1).toLowerCase() === lower; })[0];
   if(!match) return null;
@@ -32,6 +33,13 @@ function findResultCountry(country){
   var iso = Array.from(match.n.slice(0, gap)).map(function(ch){ return String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65); }).join('');
   var region = _tradeRegionToContinent(match.g);
   return { iso: iso, name: match.n.slice(gap + 1), region: /Amerika/.test(region) ? 'Amerika' : region };
+}
+
+/* Bazada davlatlar inglizcha turadi, ekranda o'zbekcha yoziladi: "Turkey" → "Turkiya" */
+function uzCountryName(country){
+  if(/^taiwan/i.test(country || '')) return 'Tayvan';
+  var found = findResultCountry(country);
+  return found ? found.name : country || '';
 }
 
 function getCompanyStatus(company){
@@ -150,7 +158,7 @@ var ResultAnalytics = (function(){
       '<div class="ra-status">' + RESULT_STATUSES.map(function(s){
         return '<div style="--c:' + s.color + '"><b>' + num(companies.filter(function(c){ return getCompanyStatus(c) === s.id; }).length) + '</b><span>' + s.label + '</span></div>';
       }).join('') + '</div>' + (isDuplicatesOpen ? duplicatesHtml(duplicates) : '') +
-      '<div class="ra-scroll"><table class="ra-table"><thead><tr><th>Xodim</th><th>Biriktirilgan</th><th>Xat</th><th>Bugun</th><th>Javob</th><th>Uchrashuv</th><th>LOI</th><th>Shartnoma</th></tr></thead><tbody>' + rows.map(function(r){
+      '<div class="ra-scroll"><table class="ra-table"><thead><tr><th>Xodim</th><th>Kompaniyasi</th><th>Yuborgan xati</th><th>Bugungi xati</th><th>Javob</th><th>Uchrashuv</th><th>Niyat xati (LOI)</th><th>Shartnoma</th></tr></thead><tbody>' + rows.map(function(r){
         return '<tr><th scope="row">' + escMeeting(r.name) + '<small>' + escMeeting(r.role) + '</small></th>' + r.values.map(function(v){ return '<td' + (v ? '' : ' class="is-zero"') + '>' + num(v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div></section>';
   }
@@ -161,7 +169,7 @@ var ResultAnalytics = (function(){
     }).join('') + '</div></div>';
   }
 
-  function countryLabel(country){ var found = findResultCountry(country); return found ? found.name : country; }
+  function countryLabel(country){ return uzCountryName(country); }
 
   function topHtml(companies, readProduct){
     var ranks = rankDirections(companies, readProduct);

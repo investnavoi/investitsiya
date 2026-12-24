@@ -136,8 +136,8 @@ function getImportAnalysisDateRange(){
 }
 
 function handleImportYearChange(){
-  // Avtomatik tahlil o'chirildi — foydalanuvchi "Tahlil qilish" tugmasini bossin
-  resetImportAnalysisUi('Yil o\'zgartirildi. "Tahlil qilish" tugmasini bosing');
+  // Avtomatik tahlil o'chirildi — foydalanuvchi "Bozorni tahlil qilish" tugmasini bossin
+  resetImportAnalysisUi('Yil o\'zgartirildi. "Bozorni tahlil qilish" tugmasini bosing');
 }
 
 function getImportAnalysisFinderMode(){
@@ -1321,7 +1321,7 @@ function resetImportAnalysisUi(message){
   if(emptyEl) emptyEl.style.display = 'block';
   if(finderEmptyEl) finderEmptyEl.style.display = '';
   if(detailEl) detailEl.style.display = 'none';
-  if(emptyText) emptyText.textContent = message || 'Mahsulot tanlang va "Tahlil qilish" tugmasini bosing';
+  if(emptyText) emptyText.textContent = message || 'Mahsulot tanlang va "Bozorni tahlil qilish" tugmasini bosing';
 
   var ids = ['imp-k1','imp-k2','imp-k3','imp-k4'];
   ids.forEach(function(id){
@@ -1527,21 +1527,21 @@ function handleImportProductChange(){
   var csvBtn = document.getElementById('finderCsvBtn');
   if(csvBtn) csvBtn.style.display = prodId ? 'inline-flex' : 'none';
   if(!prodId){
-    resetImportAnalysisUi('Mahsulot tanlang va "Tahlil qilish" tugmasini bosing');
+    resetImportAnalysisUi('Mahsulot tanlang va "Bozorni tahlil qilish" tugmasini bosing');
     return;
   }
   var prod = (DB.products||[]).find(function(p){ return String(p.id)===String(prodId); });
   if(!prod){
-    resetImportAnalysisUi('Mahsulot tanlandi. Endi "Tahlil qilish" tugmasini bosing');
+    resetImportAnalysisUi('Mahsulot tanlandi. Endi "Bozorni tahlil qilish" tugmasini bosing');
     return;
   }
-  // Avtomatik snapshot tiklash o'chirildi — faqat "Tahlil qilish" tugmasi bosilganda tahlil bo'lsin
-  resetImportAnalysisUi('Mahsulot tanlandi. Endi "Tahlil qilish" tugmasini bosing');
+  // Avtomatik snapshot tiklash o'chirildi — faqat "Bozorni tahlil qilish" tugmasi bosilganda tahlil bo'lsin
+  resetImportAnalysisUi('Mahsulot tanlandi. Endi "Bozorni tahlil qilish" tugmasini bosing');
 }
 
 function prepareImportAnalysisPage(){
   initImportAnalysisComtradeOnly(null, getImportAnalysisSource());
-  resetImportAnalysisUi('Mahsulot tanlang va "Tahlil qilish" tugmasini bosing');
+  resetImportAnalysisUi('Mahsulot tanlang va "Bozorni tahlil qilish" tugmasini bosing');
 }
 
 function handleImportSourceChange(){

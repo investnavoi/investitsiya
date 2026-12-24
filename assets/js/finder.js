@@ -1826,13 +1826,13 @@ window.findContactsForFinderItem = async function(sourceIdx){
   if(foundSource){
     if(typeof toast === 'function'){
       var label = foundSource === 'DB' ? '🗄️ DB' : foundSource === 'Apollo' ? '🅰️ Apollo' : '✨ Gemini';
-      toast('✅ Lead topildi: ' + label + ' — ' + item.kompaniya, 'success');
+      toast('✅ Kontakt topildi: ' + label + ' — ' + item.kompaniya, 'success');
     }
   } else {
-    if(typeof toast === 'function') toast('⚠️ Lead topilmadi: ' + item.kompaniya, 'error');
+    if(typeof toast === 'function') toast('⚠️ Kontakt topilmadi: ' + item.kompaniya, 'error');
     if(btn){
       btn.disabled = false;
-      btn.textContent = '🔍 Lead topish';
+      btn.textContent = '🔍 Kontakt topish';
       btn.style.opacity = '1';
     }
   }
@@ -4537,7 +4537,7 @@ async function runCompanyFinder(source){
         }
         // 1-qadam: Apollo orqali kompaniya + lead qidirish
         if(apolloEnrichKey){
-          document.getElementById('finderProgressText').textContent = '🅰️ Apollo: '+taItem.kompaniya+' ('+(tei+1)+'/'+totalToEnrich+') — lead qidirilmoqda...';
+          document.getElementById('finderProgressText').textContent = '🅰️ Apollo: '+taItem.kompaniya+' ('+(tei+1)+'/'+totalToEnrich+') — kontakt qidirilmoqda...';
           document.getElementById('finderBar').style.width = progress+'%';
           try {
             await apolloEnrichTradeAtlasItem(taItem, apolloEnrichKey, prod, meta);
@@ -4551,7 +4551,7 @@ async function runCompanyFinder(source){
         }
         // 2-qadam: Apollo topa olmasa, Gemini orqali fallback
         if(hasGemini){
-          document.getElementById('finderProgressText').textContent = '✨ Gemini: '+taItem.kompaniya+' ('+(tei+1)+'/'+totalToEnrich+') — lead qidirilmoqda (Apollo topmadi)...';
+          document.getElementById('finderProgressText').textContent = '✨ Gemini: '+taItem.kompaniya+' ('+(tei+1)+'/'+totalToEnrich+') — kontakt qidirilmoqda (Apollo topmadi)...';
           document.getElementById('finderBar').style.width = progress+'%';
           try {
             await geminiEnrichTradeAtlasItem(taItem, prod, meta);
@@ -5468,7 +5468,7 @@ function renderFinderTable(results){
       var _hasAnyEmail = !!(String(r.email || '').trim() || (state.contact && String(state.contact.email || '').trim()));
       // TradeAtlas firma + email yo'q + birinchi qator → tugma
       if(_isTradeAtlasItem && !_hasAnyEmail && contactRowIdx === 0){
-        _contactCellHtml += '<div style="margin-top:8px"><button id="findLeadBtn-'+sourceIdx+'" type="button" onclick="event.stopPropagation();findContactsForFinderItem('+sourceIdx+')" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:.7rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 2px 8px rgba(124,58,237,.35);white-space:nowrap" title="Apollo + Gemini orqali lead va email topish">🔍 Lead topish</button></div>';
+        _contactCellHtml += '<div style="margin-top:8px"><button id="findLeadBtn-'+sourceIdx+'" type="button" onclick="event.stopPropagation();findContactsForFinderItem('+sourceIdx+')" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:.7rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 2px 8px rgba(124,58,237,.35);white-space:nowrap" title="Firmadagi odam va emailni topadi">🔍 Kontakt topish</button></div>';
       }
       row += '<td>'+_contactCellHtml+'</td>';
       if(contactRowIdx === 0){

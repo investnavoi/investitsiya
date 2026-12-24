@@ -14,15 +14,15 @@
   function records(){ return DB.investorCompanies || []; }
 
   function formHtml(){
-    return '<h2>Yangi lead topish</h2><form data-form>' +
+    return '<h2>Yangi kompaniya topish</h2><p class="ld-hint">Internetdan qidiradi. Topilganlarini ko\'rib, keraklisini bazaga saqlaysiz.</p><form data-form>' +
       '<div class="ld-field"><span>Mahsulot</span><div class="custom-select-wrap finder-search-input" id="leadProductWrap"><input type="hidden" name="product">' +
         '<button type="button" class="custom-select-display is-placeholder" aria-haspopup="true" aria-expanded="false" aria-label="Mahsulot">Mahsulotni tanlang</button><div class="custom-select-dropdown"></div></div></div>' +
-      '<label>Davlat<input name="country" required maxlength="60" list="leadCountries" placeholder="Masalan, Turkey" autocomplete="off"></label>' +
+      '<label>Davlat<input name="country" required maxlength="60" list="leadCountries" placeholder="Masalan, Turkiya" autocomplete="off"></label>' +
       '<label>Kim kerak<select name="goal"><option value="investor">Investor (ishlab chiqaruvchi)</option><option value="buyer">Xaridor (importyor)</option></select></label>' +
       '<label>Nechta<select name="count"><option>5</option><option>10</option></select></label>' +
-      '<button type="submit" class="wk-go" data-search>Sayt o\'zi qidirsin</button></form>' +
-      '<datalist id="leadCountries">' + COUNTRIES.map(function(c){ return '<option value="' + c + '">'; }).join('') + '</datalist>' +
-      '<div class="ld-claude"><p><b>Muhim leadlar uchun Claude Code</b>Topshiriqni nusxalab Claude Code\'ga bering, u tayyorlagan leads.json faylni shu yerga yuklang. Xatlari ham birga keladi.</p>' +
+      '<button type="submit" class="wk-go" data-search>Internetdan qidirish</button></form>' +
+      '<datalist id="leadCountries"></datalist>' +
+      '<div class="ld-claude"><p><b>Aniqroq natija kerakmi? Claude Code bilan toping</b>1. Topshiriqni nusxalab, Claude Code\'ga bering. 2. U tayyorlagan leads.json faylini shu yerga yuklang, xatlari ham birga keladi.</p>' +
       '<button type="button" class="wk-alt" data-copy>Topshiriqni nusxalash</button><button type="button" class="wk-alt" data-pick>Faylni yuklash</button>' +
       '<input type="file" accept=".json,.csv,.xlsx,.xls" data-file hidden></div>' +
       '<p class="ld-status" data-status role="status"></p><div data-results></div>';
@@ -32,7 +32,7 @@
     var lead = row.item.lead, isKnown = row.item.state === 'known';
     var letterErrors = row.record.aiLetterData ? checkLetter(row.record.aiLetterData, lead.contactName).filter(function(x){ return x.level === 'error'; }).length : 0;
     return '<li class="ld-row"><input type="checkbox" data-row="' + i + '" aria-label="' + esc(lead.company) + '"' + (row.isChosen ? ' checked' : '') + (isKnown ? ' disabled' : '') + '>' +
-      '<div><b>' + esc(lead.company) + '</b><small>' + esc([lead.country, lead.city, lead.product].filter(Boolean).join(', ')) + '</small>' +
+      '<div><b>' + esc(lead.company) + '</b><small>' + esc([uzCountryName(lead.country), lead.city, lead.product].filter(Boolean).join(', ')) + '</small>' +
         (lead.website ? '<a href="' + esc(lead.website) + '" target="_blank" rel="noopener noreferrer">' + esc(leadDomain(lead.website)) + '</a>' : '') + (lead.reason ? '<p>' + esc(lead.reason) + '</p>' : '') + '</div>' +
       '<div>' + (lead.contactName ? '<b>' + esc(lead.contactName) + '</b><small>' + esc(lead.contactTitle) + '</small>' : '') + '<span>' + (esc(lead.email) || 'Email yo\'q') + '</span>' +
         (row.record.aiLetterData ? '<small>' + (letterErrors ? 'Xati bor, tuzatish kerak' : 'Xati tayyor') + '</small>' : '') + '</div>' +
@@ -61,9 +61,19 @@
     update({ rows: rows, origin: origin, message: rows.length + ' ta kompaniya, ' + fresh + ' tasi yangi. Keraklilarini belgilab saqlang.' });
   }
 
+  // Davlat nomlari keyinroq yuklanadigan products.js dan olinadi
+  document.addEventListener('DOMContentLoaded', function(){
+    document.getElementById('leadCountries').innerHTML = COUNTRIES.map(function(c){ return '<option value="' + esc(uzCountryName(c)) + '">'; }).join('');
+  });
+
+  /* Baza va qidiruv inglizcha nom bilan ishlaydi: "Turkiya" → "Turkey" */
+  function toEnglishCountry(name){
+    return COUNTRIES.filter(function(c){ return uzCountryName(c).toLowerCase() === name.toLowerCase(); })[0] || name;
+  }
+
   function readQuery(){
     var form = Object.fromEntries(new FormData(part('form')));
-    return { product: form.product.trim(), country: form.country.trim(), goal: form.goal, count: Number(form.count) };
+    return { product: form.product.trim(), country: toEnglishCountry(form.country.trim()), goal: form.goal, count: Number(form.count) };
   }
 
   async function run(name, work){

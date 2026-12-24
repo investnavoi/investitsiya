@@ -6,8 +6,8 @@
 ═══════════════════════════════════════ */
 var TRADE_CONTINENT_ORDER = ['Osiyo','Yevropa','Shimoliy Amerika','Markaziy Amerika','Janubiy Amerika','Afrika','Okeaniya'];
 var TRADE_PICKERS = {
-  country: { hidden:'trade-country', input:'trade-country-search', list:'trade-country-list', wrap:'trade-country-wrap', empty:'🔍 Eksportyor davlat yoki mintaqa' },
-  partner: { hidden:'trade-partner-country', input:'trade-partner-search', list:'trade-partner-list', wrap:'trade-partner-wrap', empty:'🔍 Importyor davlat yoki mintaqa (ixtiyoriy)' }
+  country: { hidden:'trade-country', input:'trade-country-search', list:'trade-country-list', wrap:'trade-country-wrap', empty:'Sotuvchi davlat yoki mintaqa' },
+  partner: { hidden:'trade-partner-country', input:'trade-partner-search', list:'trade-partner-list', wrap:'trade-partner-wrap', empty:'Xaridor davlat, shart emas' }
 };
 var TRADE_NAMES_SHOWN = 3;            // shungacha davlat nomma-nom yoziladi, ko'pi sanab ko'rsatiladi
 var _tradeCountryAtOpen = '';
@@ -193,8 +193,20 @@ function _updateTradeFlowVisibility(){
   var group = document.getElementById('trade-flow-group'), select = document.getElementById('trade-flow');
   if(!group || !select) return;
   var isPair = _tradeSelection.country.length > 0 && _tradeSelection.partner.length > 0;
-  group.style.display = isPair ? 'none' : '';
+  // Faqat xaridor tanlansa ham yo'nalish aniq: u sotib olgan mahsulotlar
+  group.style.display = _tradeSelection.partner.length ? 'none' : '';
   if(isPair) select.value = 'X';
+  document.getElementById('tradeSummary').innerHTML = describeTradeSearch();
+}
+
+/* Qidiruv nimani ko'rsatishini oddiy gap bilan aytadi */
+function describeTradeSearch(){
+  var seller = escHtml(describeTradeSelection('country')), buyer = escHtml(describeTradeSelection('partner'));
+  var year = document.getElementById('trade-year').value + '-yil';
+  if(!seller && !buyer) return 'Kamida bitta davlat tanlang.';
+  if(seller && buyer) return 'Chiqadi: <b>' + seller + '</b> sotgan, <b>' + buyer + '</b> sotib olgan mahsulotlar, ' + year + '.';
+  var isSold = seller && document.getElementById('trade-flow').value === 'X';
+  return 'Chiqadi: <b>' + (seller || buyer) + '</b> boshqa davlatlar' + (isSold ? 'ga sotgan' : 'dan sotib olgan') + ' mahsulotlar, ' + year + '.';
 }
 
 document.addEventListener('click', function(e){
@@ -207,4 +219,6 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape') Object.keys(TRADE_PICKERS).forEach(closeTradePicker);
 });
+['trade-year', 'trade-flow'].forEach(function(id){ document.getElementById(id).addEventListener('change', _updateTradeFlowVisibility); });
 Object.keys(TRADE_PICKERS).forEach(refreshTradePicker);
+_updateTradeFlowVisibility();

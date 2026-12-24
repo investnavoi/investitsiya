@@ -147,7 +147,7 @@ function countUndated(companies){
 
   /* "Granite, Crude - Granit, xom" → o'zbekcha qismi */
   function productName(c){ var parts = c.product.split(' - '); return (parts[1] || parts[0]).trim(); }
-  function countryName(c){ var found = findResultCountry(c.country); return found ? found.name : c.country; }
+  function countryName(c){ return uzCountryName(c.country); }
   function regionName(c){ var found = findResultCountry(c.country); return found ? found.region : ''; }
 
   function render(){

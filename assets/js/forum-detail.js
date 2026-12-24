@@ -1907,7 +1907,7 @@ async function enrichCompanyFromApolloPaid(rec){
   var domain = String(rec.website||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
   if(!domain && !rec.kompaniya){ toast('⚠️ Website yoki kompaniya nomi yo\'q','error'); return false; }
   if(!confirm('⚠️ Bu so\'rov 1 ta Apollo crediti ishlatadi.\n\nDavom etilsinmi?')) return false;
-  var loadingToast = typeof toastLoading==='function' ? toastLoading('💎 Apollo org_enrichment... (1 credit)') : null;
+  var loadingToast = typeof toastLoading==='function' ? toastLoading('💎 Apollo\'dan ma\'lumot olinmoqda (1 kredit)...') : null;
   try {
     var body = { action:'org_enrichment', api_key:getApolloApiKey() };
     if(domain) body.domain = domain;
@@ -1934,7 +1934,7 @@ async function enrichCompanyFromApolloPaid(rec){
     if(phone){ rec.telefon = String(phone); changed = true; }
     if(changed){
       if(typeof fbSave==='function') fbSave('investorCompanies', rec);
-      if(loadingToast && typeof toastDone==='function') toastDone(loadingToast, '✅ To\'liq ma\'lumot yuklandi (1 credit)', 'success');
+      if(loadingToast && typeof toastDone==='function') toastDone(loadingToast, '✅ To\'liq ma\'lumot yuklandi (1 kredit)', 'success');
     } else {
       if(loadingToast && typeof toastDone==='function') toastDone(loadingToast, 'ℹ️ Yangi ma\'lumot yo\'q', 'info');
     }
@@ -2517,7 +2517,7 @@ function openInvestorDetailModal(id){
           '<div style="padding:.8rem;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Email</div><div style="font-size:.85rem;font-weight:700;color:#3B4DFF;margin-top:4px;word-break:break-word">'+(rec.email ? escHtml(rec.email) : '<span style=\"color:var(--text3)\">—</span>')+'</div></div>'+
           '<div style="padding:.8rem;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Xodimlar</div><div style="font-size:.95rem;font-weight:800;color:var(--text);margin-top:4px">'+escHtml(rec.xodimlar || '—')+'</div></div>'+
           '<div style="padding:.8rem;border:1px solid var(--border);border-radius:12px;background:#fff" title="'+escHtml(rec.daromad || '')+'"><div style="font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Daromad</div><div style="font-size:.95rem;font-weight:800;color:var(--text);margin-top:4px">'+escHtml(formatRevenue(rec.daromad))+'</div></div>'+
-          '<div style="padding:.8rem;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">T/yil</div><div style="font-size:.95rem;font-weight:800;color:var(--text);margin-top:4px">'+escHtml(rec.tpilyil || '—')+'</div></div>'+
+          '<div style="padding:.8rem;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Tashkil etilgan yili</div><div style="font-size:.95rem;font-weight:800;color:var(--text);margin-top:4px">'+escHtml(rec.tpilyil || '—')+'</div></div>'+
           '<div style="padding:.8rem;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.04em">Telefon</div><div style="font-size:.85rem;font-weight:700;color:var(--text);margin-top:4px">'+escHtml(rec.telefon || rec.tel || '—')+'</div></div>'+
         '</div>'+
         '<div style="margin-top:.9rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem">'+
@@ -2535,7 +2535,7 @@ function openInvestorDetailModal(id){
         '</div>'+
         '<div style="margin-top:.9rem;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">'+
           '<button type="button" onclick="enrichAndReopen(\''+rec.id+'\')" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(135deg,#059669,#06D6A0);color:#fff;border:none;border-radius:10px;font-size:.78rem;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.25)" title="Apollo people_search — credit ishlatmaydi">⚡ Yangilash <span style="font-size:.62rem;background:rgba(255,255,255,.25);padding:2px 6px;border-radius:6px">bepul</span></button>'+
-          '<button type="button" onclick="enrichAndReopenPaid(\''+rec.id+'\')" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:10px;font-size:.78rem;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.25)" title="Apollo org_enrichment — telefon va to\'liq ma\'lumot, 1 credit">💎 To\'liq ma\'lumot <span style="font-size:.62rem;background:rgba(255,255,255,.25);padding:2px 6px;border-radius:6px">1 credit</span></button>'+
+          '<button type="button" onclick="enrichAndReopenPaid(\''+rec.id+'\')" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:10px;font-size:.78rem;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.25)" title="Apollo\'dan telefon va to\'liq ma\'lumot olinadi, hisobdan 1 kredit yechiladi">💎 To\'liq ma\'lumot <span style="font-size:.62rem;background:rgba(255,255,255,.25);padding:2px 6px;border-radius:6px">1 kredit</span></button>'+
         '</div>'+
       '</div>'+
       renderExportTradeSection(rec)+
@@ -2727,8 +2727,8 @@ window.findContactsForInvestorRecord = async function(recordId, btnEl){
     if(typeof toast === 'function'){
       var sourceLabel = foundSource === 'Apollo' ? '🟡 Apollo' : '✨ Google AI';
       var extraLeads = (foundSource === 'Apollo' && Array.isArray(item.contacts)) ? (item.contacts.length - 1) : 0;
-      var leadCountTxt = extraLeads > 0 ? (' (1+' + extraLeads + ' lead)') : '';
-      toast('✅ Lead topildi: ' + sourceLabel + ' — ' + rec.kompaniya + leadCountTxt, 'success');
+      var leadCountTxt = extraLeads > 0 ? (' (1+' + extraLeads + ' kontakt)') : '';
+      toast('✅ Kontakt topildi: ' + sourceLabel + ' — ' + rec.kompaniya + leadCountTxt, 'success');
     }
     // Forced immediate re-render (debouncer'siz)
     if(typeof _renderInvestorCompaniesMain === 'function'){
@@ -2737,10 +2737,10 @@ window.findContactsForInvestorRecord = async function(recordId, btnEl){
       renderInvestorCompanies();
     }
   } else {
-    if(typeof toast === 'function') toast('⚠️ Lead topilmadi: ' + rec.kompaniya, 'error');
+    if(typeof toast === 'function') toast('⚠️ Kontakt topilmadi: ' + rec.kompaniya, 'error');
     if(btnEl){
       btnEl.disabled = false;
-      btnEl.textContent = '🔍 Lead topish';
+      btnEl.textContent = '🔍 Kontakt topish';
       btnEl.style.opacity = '1';
     }
   }
@@ -2988,17 +2988,18 @@ var IC_ACTION_ICONS = {
   schedule: '<path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.69 13.7h.01M15.69 16.7h.01M11.99 13.7h.02M11.99 16.7h.02M8.29 13.7h.02M8.29 16.7h.02" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   remove: '<path d="M21 5.98c-3.33-.33-6.68-.5-10.02-.5-1.98 0-3.96.1-5.94.3L3 5.98M8.5 4.97l.22-1.31C8.88 2.71 9 2 10.69 2h2.62c1.69 0 1.82.75 1.97 1.67l.22 1.3M18.85 9.14l-.65 10.07C18.09 20.78 18 22 15.21 22H8.79C6 22 5.91 20.78 5.8 19.21L5.15 9.14M10.33 16.5h3.33M9.5 12.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
 };
+var IC_ACTION_CAPTIONS = { send: 'Yuborish', schedule: 'Vaqti', ai: 'Xat yozish', remove: 'O&#39;chirish' };
 function icActionButtonHtml(kind, title, onclick, content){
-  return '<button type="button" class="ic-act ic-act-'+kind+'" onclick="'+onclick+'" title="'+title+'" aria-label="'+title+'">'+
-    (content || '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'+IC_ACTION_ICONS[kind.split(' ')[0]]+'</svg>')+'</button>';
+  return '<label class="ic-act-cell"><button type="button" class="ic-act ic-act-'+kind+'" onclick="'+onclick+'" title="'+title+'" aria-label="'+title+'">'+
+    (content || '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'+IC_ACTION_ICONS[kind.split(' ')[0]]+'</svg>')+'</button>'+IC_ACTION_CAPTIONS[kind.split(' ')[0]]+'</label>';
 }
 function icActionsHtml(rec){
   if(!isAdmin) return '';
   var isScheduled = !!(rec.emailSchedule && rec.emailSchedule.active);
   return '<div>'+
-    (rec.email ? icActionButtonHtml('send', 'Xabar yuborish', 'openEmailModal(\''+rec.id+'\')') +
-      icActionButtonHtml('schedule'+(isScheduled ? ' is-on' : ''), isScheduled ? 'Rejalashtirilgan' : 'Email rejalashtirish', 'openScheduleModal(\''+rec.id+'\')') : '')+
-    icActionButtonHtml('ai', 'AI xat va tahlil', 'openInvestorAiWorkspace(\''+rec.id+'\')', 'AI')+
+    (rec.email ? icActionButtonHtml('send', 'Tayyor xatni yuborish', 'openEmailModal(\''+rec.id+'\')') +
+      icActionButtonHtml('schedule'+(isScheduled ? ' is-on' : ''), isScheduled ? 'Rejalashtirilgan' : 'Yuborish vaqtini belgilash', 'openScheduleModal(\''+rec.id+'\')') : '')+
+    icActionButtonHtml('ai', 'AI kompaniyani o&#39;rganib xat yozadi', 'openInvestorAiWorkspace(\''+rec.id+'\')', 'AI')+
     icActionButtonHtml('remove', 'O&#39;chirish', 'deleteRecord(\'investorCompanies\',\''+rec.id+'\')')+
   '</div>';
 }
@@ -3012,7 +3013,7 @@ function icSourceHtml(rec, companyRec){
 }
 function icMoreButtonHtml(key, hiddenCount, isExpanded){
   return '<button type="button" class="ic-more" data-group-key="'+tgEscapeAttr(key)+'" aria-expanded="'+isExpanded+'" onclick="toggleIcContacts(this)">'+
-    (isExpanded ? 'Yig\'ish' : 'Yana '+hiddenCount+' ta')+'</button>';
+    (isExpanded ? 'Yig\'ish' : 'Yana '+hiddenCount+' ta kontakt')+'</button>';
 }
 
 _renderInvestorCompaniesMain = function(){
@@ -3147,7 +3148,7 @@ _renderInvestorCompaniesMain = function(){
   var tradeAtlasGroups = Object.create(null);
   var jtsGroups = Object.create(null); // Jahon Tashqi Savdosi
   var groupRoles = Object.create(null); // key -> { hasExporter, hasImporter }
-  var tayyor = 0, emailSent = 0, hasEmail = 0;
+  var emailSent = 0, hasEmail = 0;
   var emailSentGroups = Object.create(null);
   var hasEmailGroups = Object.create(null);
   // Har group uchun exporter/importer aniqlash — jadvaldagi 279 ta bilan to'liq mos
@@ -3185,7 +3186,6 @@ _renderInvestorCompaniesMain = function(){
     if((src.indexOf('jahontashqisavdosi') !== -1 || src === 'jts') && hasGeo) jtsGroups[key] = true;
     // TradeAtlas — Finder bo'limidan saqlangan (jahon savdosi emas)
     else if((src.indexOf('tradeatlas') !== -1 || src === 'trade') && hasGeo) tradeAtlasGroups[key] = true;
-    if(rec.holat === 'Tayyor') tayyor++;
     if(rec.emailSent) emailSentGroups[key] = true;
     if(hasWorkEmail(rec)) hasEmailGroups[key] = true;
   });
@@ -3216,8 +3216,6 @@ _renderInvestorCompaniesMain = function(){
   var tradeAtlasCount = Object.keys(tradeAtlasGroups).length;
   var jtsCount = Object.keys(jtsGroups).length;
   document.getElementById('ic-k1').innerHTML = groupCount + ' <span class="kpi-unit">ta</span>';
-  document.getElementById('ic-k2').innerHTML = tayyor + ' <span class="kpi-unit">ta</span>';
-  document.getElementById('ic-k3').innerHTML = emailSent + '/' + hasEmail + ' <span class="kpi-unit">ta</span>';
   const ic4 = document.getElementById('ic-k4'); if(ic4) ic4.textContent = '$' + Math.round(total / 1e6) + 'M';
   var apolloEl = document.getElementById('ic-k-apollo');
   if(apolloEl) apolloEl.textContent = apolloCount;
@@ -3728,10 +3726,12 @@ _renderInvestorCompaniesMain = function(){
   // Hamma statistika visibleGroups dan hisoblanadi
   var visibleApolloGroups = Object.create(null);
   var visibleTaGroups = Object.create(null);
-  var vTayyor = 0, vEmailSent = 0, vHasEmail = 0;
+  var vEmailSent = 0, vHasEmail = 0;
   var vEmailSentGroups = Object.create(null);
   var vHasEmailGroups = Object.create(null);
-  var vTayyorGroups = Object.create(null); // group-level count, not record-level
+  // Tepadagi raqamlar ish bo'limlari ("Javob kutilmoqda", "Javob berdi") bilan bir xil sanaladi
+  var workByKey = Object.create(null), vReady = 0, vReplied = 0;
+  buildWorkCompanies().forEach(function(c){ workByKey[c.key] = c; });
   var visibleRecords = []; // pie chart va geo karta uchun
   visibleGroups.forEach(function(g){
     if(!Array.isArray(g.records)) return;
@@ -3740,20 +3740,24 @@ _renderInvestorCompaniesMain = function(){
       var src = String(rec.manba || rec.source || '').toLowerCase().trim();
       if(src.indexOf('apollo') !== -1) visibleApolloGroups[g.key] = true;
       if(src.indexOf('tradeatlas') !== -1 || src.indexOf('trade atlas') !== -1 || src === 'trade' || src === 'ta') visibleTaGroups[g.key] = true;
-      if(rec.holat === 'Tayyor') vTayyorGroups[g.key] = true; // count per company, not per contact
-      if(rec.emailSent) vEmailSentGroups[g.key] = true;
       if(hasWorkEmail(rec)) vHasEmailGroups[g.key] = true;
     });
+    var work = workByKey[g.key];
+    if(!work) return;
+    if(work.stage === 1 && work.isLetterReady && !work.isRejected) vReady++;
+    if(work.stage >= 2) vEmailSentGroups[g.key] = true;
+    if(work.stage >= 3) vReplied++;
   });
   vEmailSent = Object.keys(vEmailSentGroups).length;
   vHasEmail = Object.keys(vHasEmailGroups).length;
-  vTayyor = Object.keys(vTayyorGroups).length; // companies (groups) with Tayyor status
   // "Jami" KPI — keyinroq _icStats yig'ilgandan keyin yangilanadi (pastki blok'da)
   var ic1El = document.getElementById('ic-k1');
   var ic2El = document.getElementById('ic-k2');
-  if(ic2El) ic2El.innerHTML = vTayyor + ' <span class="kpi-unit">ta</span>';
+  if(ic2El) ic2El.innerHTML = vReady + ' <span class="kpi-unit">ta</span>';
   var ic3El = document.getElementById('ic-k3');
-  if(ic3El) ic3El.innerHTML = vEmailSent + '/' + vHasEmail + ' <span class="kpi-unit">ta</span>';
+  if(ic3El) ic3El.innerHTML = vEmailSent + ' <span class="kpi-unit">ta</span>';
+  var ic5El = document.getElementById('ic-k5');
+  if(ic5El) ic5El.innerHTML = vReplied + ' <span class="kpi-unit">ta</span>';
   // Apollo/TradeAtlas badge'lari — jadval bilan AYNAN MOS qilish uchun
   // Jadval _detectGroupRole(first record) ishlatadi, biz ham xuddi shunday qilamiz
   function _firstRecRole(rec){
@@ -3901,7 +3905,7 @@ _renderInvestorCompaniesMain = function(){
     exporters: statsByRole.exporters,
     importers: statsByRole.importers,
     unknown: statsByRole.unknown,
-    tayyor: vTayyor,
+    tayyor: vReady,
     emailSent: vEmailSent,
     hasEmail: vHasEmail,
     byCountry: statsByCountry,
@@ -3950,7 +3954,7 @@ _renderInvestorCompaniesMain = function(){
   } catch(_e){}
   // Pipeline CRM mavjud bo'lsa qayta render
   try { if(typeof renderCrmDashboard === 'function') renderCrmDashboard(); } catch(_e){}
-  console.log('[KPI override] Jami:', visibleGroups.length, '| Tayyor:', vTayyor, '| Email:', vEmailSent+'/'+vHasEmail, '| Apollo:', Object.keys(visibleApolloGroups).length, '| TA:', Object.keys(visibleTaGroups).length);
+  console.log('[KPI override] Jami:', visibleGroups.length, '| Tayyor:', vReady, '| Email:', vEmailSent+'/'+vHasEmail, '| Apollo:', Object.keys(visibleApolloGroups).length, '| TA:', Object.keys(visibleTaGroups).length);
   var icTotalPages = Math.max(1, Math.ceil(visibleGroups.length / IC_PAGE_SIZE));
   if(_icPage > icTotalPages) _icPage = icTotalPages;
   if(_icPage < 1) _icPage = 1;
@@ -4020,7 +4024,7 @@ _renderInvestorCompaniesMain = function(){
     if(countryName || cityText){
       locationLine = '<div style="font-size:.66rem;color:#4B5563;margin-top:2px;display:flex;align-items:center;gap:4px">' +
         (countryName && typeof getFinderCountryFlag === 'function' ? getFinderCountryFlag(countryName)+' ' : '') +
-        '<span>'+escHtml((countryLabel||countryName)+(cityText?', '+cityText:''))+'</span></div>';
+        '<span>'+escHtml(uzCountryName(countryName||countryLabel)+(cityText?', '+cityText:''))+'</span></div>';
     }
     var logoUrl = companyRec.logoUrl || '';
     var avatarHtml;
@@ -4241,7 +4245,7 @@ _renderInvestorCompaniesMain = function(){
       var _manbaLower = String(companyRec.manba || '').toLowerCase();
       var _isTaRec = _manbaLower.indexOf('tradeatlas') !== -1 || _manbaLower.indexOf('jahontashqisavdosi') !== -1 || _manbaLower === 'jts';
       if(_isTaRec && recIdx === 0){
-        contactHtml += '<div style="margin-top:8px;display:block"><button type="button" onclick="event.stopPropagation();findContactsForInvestorRecord(\''+companyRec.id+'\',this)" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.72rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 3px 8px rgba(124,58,237,.4);white-space:nowrap" title="Gemini orqali lead va email topish">🔍 Lead topish</button></div>';
+        contactHtml += '<div style="margin-top:8px;display:block"><button type="button" onclick="event.stopPropagation();findContactsForInvestorRecord(\''+companyRec.id+'\',this)" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.72rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 3px 8px rgba(124,58,237,.4);white-space:nowrap" title="Shu kompaniyadagi odam va emailni internetdan qidiradi">🔍 Kontakt topish</button></div>';
       }
       if(_canCollapse && recIdx === 0) contactHtml += icMoreButtonHtml(group.key, _orderedRecs.length - 1, _isExpanded);
       contactHtml += '</div>';
@@ -4262,7 +4266,7 @@ _renderInvestorCompaniesMain = function(){
         html += '<td rowspan="'+recs.length+'" style="font-size:.82rem;color:#374151;font-weight:600;vertical-align:middle">'+rowNumber+'</td>';
         html += '<td rowspan="'+recs.length+'" style="vertical-align:middle">'+companyHtml+'</td>';
       }
-      html += '<td style="vertical-align:middle">'+contactHtml+'</td>';
+      html += '<td class="ic-contact">'+contactHtml+'</td>';
       if(recIdx === 0){
         html += '<td rowspan="'+recs.length+'" style="vertical-align:middle">'+sohaCell+'</td>';
       }
@@ -4351,7 +4355,7 @@ function updateSelectedCount(){
     });
   }
   const el = document.getElementById('selectedCount');
-  if(el) el.textContent = groupCount ? (groupCount + ' ta tanlangan') : '0 ta tanlangan';
+  if(el) el.textContent = groupCount ? (groupCount + ' ta kompaniya belgilandi') : 'Pastdan kompaniyalarni belgilang:';
   const bulkAiBtn = document.getElementById('bulkAiBtn');
   if(bulkAiBtn) bulkAiBtn.disabled = !groupCount;
   const bulkSendBtn = document.getElementById('bulkSendBtn');
@@ -4360,6 +4364,8 @@ function updateSelectedCount(){
   if(bulkSchedBtn) bulkSchedBtn.disabled = !groupCount;
   const bulkExcelBtn = document.getElementById('bulkExcelBtn');
   if(bulkExcelBtn) bulkExcelBtn.disabled = !groupCount;
+  const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+  if(bulkDeleteBtn) bulkDeleteBtn.disabled = !groupCount;
 }
 
 function toggleSelectMenu(event){
@@ -4534,7 +4540,7 @@ function openSentEmailsDrawer(){
   var avatarColors = ['#3B4DFF','#059669','#D97706','#6C5CFF','#EF4444','#0EA5E9','#EC4899','#8B5CF6'];
   var html = '<div id="sentEmailsDrawer" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff;border-top:1px solid var(--border);box-shadow:0 -10px 40px rgba(15,23,42,.25);max-height:80vh;display:flex;flex-direction:column;animation:drawerSlideUp .3s ease">'+
     '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);flex-shrink:0">'+
-      '<div><div style="font-size:1rem;font-weight:800;color:var(--text)">📧 Email yuborilgan kompaniyalar</div><div style="font-size:.7rem;color:var(--text3);margin-top:2px">Jami: '+groups.length+' ta kompaniya · '+sent.length+' ta kontakt</div></div>'+
+      '<div><div style="font-size:1rem;font-weight:800;color:var(--text)">📧 Xat yuborilgan kompaniyalar</div><div style="font-size:.7rem;color:var(--text3);margin-top:2px">Jami: '+groups.length+' ta kompaniya · '+sent.length+' ta kontakt</div></div>'+
       '<button onclick="document.getElementById(\'sentEmailsDrawer\').remove()" style="background:#F3F4F6;border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;color:var(--text2)">✕</button>'+
     '</div>'+
     '<div style="overflow-y:auto;flex:1">'+

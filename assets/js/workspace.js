@@ -29,7 +29,7 @@
 
   function hiddenHtml(){
     if(_isShowingNoEmail) return '<button type="button" class="wk-hidden" data-noemail="">Emaili yo\'qlarni yashirish</button>';
-    return hiddenCount ? '<button type="button" class="wk-hidden" data-noemail="1">Yashirilgan: ' + num(hiddenCount) + '</button>' : '';
+    return hiddenCount ? '<button type="button" class="wk-hidden" data-noemail="1">Emaili yo\'q, yashirilgan: ' + num(hiddenCount) + '</button>' : '';
   }
 
   /* ── Bosqich ro'yxati ── */
@@ -39,13 +39,13 @@
     if(!q && view.stage === TODAY) return waiting(TODAY);   // tartibi tayyor
     var source = q ? companies : waiting(view.stage);
     return sortWorkCompanies(source.filter(function(c){
-      return !q || [c.name, c.country, c.product].concat(c.contacts.map(function(r){ return r.rahbar + ' ' + r.email; })).join(' ').toLowerCase().indexOf(q) !== -1;
+      return !q || [c.name, c.country, uzCountryName(c.country), c.product].concat(c.contacts.map(function(r){ return r.rahbar + ' ' + r.email; })).join(' ').toLowerCase().indexOf(q) !== -1;
     }));
   }
 
   function coHtml(c, note){
     return '<li><button type="button" class="wk-co" data-key="' + esc(c.key) + '" aria-current="' + (c.key === view.key) + '"><b>' + esc(c.name) + '</b><i>' + note + '</i><small>' +
-      esc([c.country, c.product].filter(Boolean).join(', ') || c.website || 'Ma\'lumoti kam') + '</small></button></li>';
+      esc([uzCountryName(c.country), c.product].filter(Boolean).join(', ') || c.website || 'Ma\'lumoti kam') + '</small></button></li>';
   }
 
   function todayListHtml(){
@@ -61,14 +61,14 @@
     var me = myId();
     return '<div class="wk-me"><label>Kim ishlayapti<select data-me><option value="">Hamma</option>' + TEAM_MEMBERS.map(function(m){
       return '<option value="' + esc(m.id) + '"' + (me === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
-    }).join('') + '</select></label><p>Bugun yuborildi: <b>' + countSentToday(companies, new Date(), me) + ' / ' + DAILY_LETTERS + '</b></p></div>';
+    }).join('') + '</select></label><p>Bugun yuborildi: <b>' + countSentToday(companies, new Date(), me) + ' ta</b><br>Kunlik chegara: <b>' + DAILY_LETTERS + ' ta</b></p></div>';
   }
 
   function listHtml(list){
     if(view.stage === TODAY && !view.query.trim()) return todayListHtml();
     if(!list.length) return '<p class="wk-none">Bu bo\'yicha kompaniya topilmadi.</p>';
     return '<ul>' + list.slice(0, view.limit).map(function(c){
-      var note = c.stage === 1 && isEmailUnverified(c.main) ? 'Emailni tekshiring' : c.isLetterReady && c.stage === 1 ? (hasLetterErrors(c.main) ? 'Tuzatish kerak' : 'Xat tayyor') : (c.score ? c.score + '%' : '');
+      var note = c.stage === 1 && isEmailUnverified(c.main) ? 'Emailni tekshiring' : c.isLetterReady && c.stage === 1 ? (hasLetterErrors(c.main) ? 'Tuzatish kerak' : 'Xat tayyor') : (c.score ? c.score + '% mos' : '');
       return coHtml(c, note);
     }).join('') + '</ul>' + (list.length > view.limit ? '<button type="button" class="wk-more" data-more>Yana ko\'rsatish (' + num(list.length - view.limit) + ')</button>' : '');
   }
@@ -105,15 +105,15 @@
 
   function detailHtml(company){
     var rec = currentContact(company), isBusy = view.busy === String(rec.id);
-    return '<h1>' + esc(company.name) + '</h1><p class="wk-lead">' + esc([company.country, company.product].filter(Boolean).join(', ') || 'Davlati va mahsuloti hali aniqlanmagan') + '</p>' +
+    return '<h1>' + esc(company.name) + '</h1><p class="wk-lead">' + esc([uzCountryName(company.country), company.product].filter(Boolean).join(', ') || 'Davlati va mahsuloti hali aniqlanmagan') + '</p>' +
       contactsHtml(company, rec) + actionHtml(company, rec, isBusy) + (company.stage >= 3 || (rec.meetings || []).length ? meetingBoxHtml(rec, view.meetingDraft) : '') + (company.stage >= 3 ? outcomeHtml(company, rec) : '') +
       '<div class="wk-set"><label>Mas\'ul<select data-owner><option value="">Biriktirilmagan</option>' + TEAM_MEMBERS.map(function(m){
         return '<option value="' + esc(m.id) + '"' + (getLeadOwner(rec) === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
       }).join('') + '</select></label><label>Holati<select data-status>' + LEAD_STATUSES.map(function(s){
         return '<option value="' + s + '"' + (statusOf(company, rec) === s ? ' selected' : '') + '>' + LEAD_STATUS_LABELS[s] + '</option>';
       }).join('') + '</select></label></div>' +
-      '<div class="wk-two"><div><h2>Nega shu kompaniya</h2><ul class="wk-facts">' + row('Mahsulot', esc(company.product)) + row('Davlat', esc(company.country)) +
-        (company.score ? row('Moslik', company.score + '%') : '') + row('Manba', esc(rec.manba)) + (rec.leadReason ? row('Sabab', esc(rec.leadReason)) : '') + '</ul></div>' +
+      '<div class="wk-two"><div><h2>Nega shu kompaniya</h2><ul class="wk-facts">' + row('Mahsulot', esc(company.product)) + row('Davlat', esc(uzCountryName(company.country))) +
+        (company.score ? row('Navoiyga mosligi', company.score + '%') : '') + row('Qayerdan topilgan', esc(rec.manba)) + (rec.leadReason ? row('Sabab', esc(rec.leadReason)) : '') + '</ul></div>' +
       '<div><h2>Aloqa</h2><ul class="wk-facts">' + row('Ism', isWorkPlaceholder(rec.rahbar) ? '' : esc(rec.rahbar)) + row('Lavozim', isWorkPlaceholder(rec.lavozim) ? '' : esc(rec.lavozim)) + row('Email', esc(rec.email)) + (rec.emailSource ? row('Email manbasi', link(rec.emailSource, 'Sahifani ochish')) : '') +
         row('Telefon', esc(rec.telefon || rec.tel)) + row('Sayt', company.website ? link(company.website, company.website.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')) : '') +
         (rec.linkedin ? row('LinkedIn', link(rec.linkedin, 'Profilni ochish')) : '') + '</ul></div></div>' + logHtml(rec);
@@ -166,7 +166,7 @@
       var isReplied = company.stage === 3;
       return '<div class="wk-bar">' + (isReplied
         ? '<button type="button" class="wk-go" data-reply>Javobni o\'qish</button>'
-        : company.stage === 4 ? '<button type="button" class="wk-go" data-set="contract">Shartnoma tuzildi</button><button type="button" class="wk-alt" data-set="loi">LOI imzolandi</button>'
+        : company.stage === 4 ? '<button type="button" class="wk-go" data-set="contract">Shartnoma tuzildi</button><button type="button" class="wk-alt" data-set="loi">Niyat xati (LOI) imzolandi</button>'
         : '<button type="button" class="wk-go" data-set="replied">Javob keldi</button><button type="button" class="wk-alt" data-resend>Qayta yuborish</button>') +
         (rec.emailSentDate ? '<span>Xat ' + esc(rec.emailSentDate) + ' kuni yuborilgan</span>' : '') + '</div>';
     }

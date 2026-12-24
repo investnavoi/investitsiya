@@ -113,11 +113,11 @@ function updateEmbassyButtons(countryCode){
   var l1 = document.getElementById('btnEmbassyUzbLabel');
   var l2 = document.getElementById('btnEmbassyForeignLabel');
   if(b1 && l1){
-    l1.textContent = cName + ' UZB elchixona';
+    l1.textContent = cName + 'dagi O\'zbekiston elchixonasi';
     b1.style.display = 'inline-flex';
   }
   if(b2 && l2){
-    l2.textContent = cName + ' xorij elchixona';
+    l2.textContent = cName + ' elchixonasi (O\'zbekistonda)';
     b2.style.display = 'inline-flex';
   }
 }

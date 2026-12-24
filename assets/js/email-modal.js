@@ -8,7 +8,7 @@ function openEmailModal(id){
   if(!co||!co.email){toast('Email manzil topilmadi','error');return;}
   if(isEmailUnverified(co)){toast(UNVERIFIED_EMAIL_TEXT,'error');return;}
   var hasAi = co.aiLetterData && co.aiLetterData.body;
-  if(!hasAi){ toast('⚠️ Avval AI xat tayyorlang (🤖 tugma)','error'); return; }
+  if(!hasAi){ toast('⚠️ Bu kompaniyaga hali xat yozilmagan. Avval "Xat yozish" tugmasini bosing','error'); return; }
   emailTarget=co;
   var nameEl = document.getElementById('emailModalSub');
   if(nameEl) nameEl.innerHTML = '<div onclick="toggleEmailAiPreview()" style="cursor:pointer" title="AI xatni ko\'rish/yashirish">'+escHtml(co.kompaniya||'')+' <span style="color:#6C5CFF;font-weight:700;font-size:.7rem;margin-left:6px">🤖 AI xat tayyor ▾</span></div>'+
@@ -194,7 +194,7 @@ function openScheduleModal(id){
   if(!co.email){ toast('⚠️ Kompaniyada email yo\'q','error'); return; }
   if(isEmailUnverified(co)){ toast(UNVERIFIED_EMAIL_TEXT,'error'); return; }
   var hasAi = co.aiLetterData && co.aiLetterData.body;
-  if(!hasAi){ toast('⚠️ Avval AI xat tayyorlang (🤖 tugma)','error'); return; }
+  if(!hasAi){ toast('⚠️ Bu kompaniyaga hali xat yozilmagan. Avval "Xat yozish" tugmasini bosing','error'); return; }
 
   var modal = document.getElementById('scheduleModal');
   if(!modal){ toast('⚠️ Modal topilmadi','error'); return; }

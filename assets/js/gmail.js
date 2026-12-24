@@ -375,24 +375,21 @@ function formatNotifTime(ds){
   if(!ds) return '';
   const d=new Date(ds), now=new Date(), dm=Math.round((now-d)/60000);
   if(dm<1) return 'Hozirgina';
-  if(dm<60) return dm+"d oldin";
+  if(dm<60) return dm+" daqiqa oldin";
   const dh=Math.round(dm/60);
-  if(dh<24) return dh+"s oldin";
+  if(dh<24) return dh+" soat oldin";
   return d.toLocaleDateString('uz',{day:'2-digit',month:'short'});
 }
 
 function setLastCheck(){
   const el=document.getElementById('notifLastCheck');
-  if(el) el.textContent='Son. tekshirildi: '+new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'});
+  if(el) el.textContent='Oxirgi tekshiruv: '+new Date().toLocaleTimeString('uz',{hour:'2-digit',minute:'2-digit'});
 }
 
 /* ── Replies Modal ───────────── */
 function updateRepliesKpi(){
-  const n = _notifications.length;
   const unread = _notifications.filter(x=>x.unread).length;
-  const el = document.getElementById('ic-k5');
   const badge = document.getElementById('ic-k5-new');
-  if(el) el.innerHTML = n + ' <span class="kpi-unit">ta</span>';
   if(badge) badge.style.display = unread > 0 ? 'block' : 'none';
 }
 

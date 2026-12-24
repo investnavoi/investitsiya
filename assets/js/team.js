@@ -20,13 +20,13 @@
      toolbar'dagi "Men:" tugmasidan o'zini bir marta tanlaydi (localStorage).
      Yangi a'zo qo'shish / emailni to'g'rilash uchun shu ro'yxatni tahrirlang. */
   window.TEAM_MEMBERS = window.TEAM_MEMBERS || [
-    { id:'azizbek', name:'Azizbek', roleLabel:"Texnik + Lead",           role:'tech_lead',   email:'' },
-    { id:'shahzod', name:'Shahzod', roleLabel:"Monitoring + Koordinator", role:'coordinator', email:'' },
-    { id:'suhrob',  name:'Suhrob',  roleLabel:"Lead outreach",            role:'outreach',    email:'' },
-    { id:'azo4',    name:"A'zo 4",  roleLabel:"Lead outreach",            role:'outreach',    email:'' },
-    { id:'azo5',    name:"A'zo 5",  roleLabel:"Lead outreach",            role:'outreach',    email:'' },
-    { id:'azo6',    name:"A'zo 6",  roleLabel:"Lead outreach",            role:'outreach',    email:'' },
-    { id:'azo7',    name:"A'zo 7",  roleLabel:"Lead outreach",            role:'outreach',    email:'' }
+    { id:'azizbek', name:'Azizbek', roleLabel:"Texnik ishlar",           role:'tech_lead',   email:'' },
+    { id:'shahzod', name:'Shahzod', roleLabel:"Nazorat", role:'coordinator', email:'' },
+    { id:'suhrob',  name:'Suhrob',  roleLabel:"Xat yozish",            role:'outreach',    email:'' },
+    { id:'azo4',    name:"A'zo 4",  roleLabel:"Xat yozish",            role:'outreach',    email:'' },
+    { id:'azo5',    name:"A'zo 5",  roleLabel:"Xat yozish",            role:'outreach',    email:'' },
+    { id:'azo6',    name:"A'zo 6",  roleLabel:"Xat yozish",            role:'outreach',    email:'' },
+    { id:'azo7',    name:"A'zo 7",  roleLabel:"Xat yozish",            role:'outreach',    email:'' }
   ];
 
   function members(){ return Array.isArray(window.TEAM_MEMBERS) ? window.TEAM_MEMBERS : []; }
@@ -78,10 +78,10 @@
   window.LEAD_STATUSES = ['new','email_sent','replied','meeting','loi','contract','not_interested'];
   window.LEAD_STATUS_LABELS = {
     'new':'Yangi',
-    'email_sent':'Email yuborilgan',
+    'email_sent':'Xat yuborilgan',
     'replied':'Javob keldi',
     'meeting':'Uchrashuv',
-    'loi':'LOI',
+    'loi':'Niyat xati (LOI)',
     'contract':'Shartnoma',
     'not_interested':'Qiziqmadi'
   };
@@ -222,7 +222,7 @@
     if(!rec) return;
     if(isReservedByOther(rec)){
       var r = getReservation(rec);
-      if(typeof toast === 'function') toast('🔒 Bu lead allaqachon ' + memberName(r.by) + ' tomonidan band qilingan','error');
+      if(typeof toast === 'function') toast('🔒 Bu kompaniya bilan ' + memberName(r.by) + ' ishlayapti','error');
       return;
     }
     var me = getCurrentMember();
@@ -230,7 +230,7 @@
       rec.reservedBy = me ? me.id : (currentAuthEmail() || 'unknown');
       rec.reservedAt = new Date().toISOString();
       logLeadActivity(rec, 'reserve', 'Band qilindi');
-    }, '🔒 Lead band qilindi — endi u sizniki');
+    }, '🔒 Belgilandi: bu kompaniya bilan siz ishlayapsiz');
   }
   window.reserveLead = reserveLead;
 
@@ -246,7 +246,7 @@
       rec.reservedBy = '';
       rec.reservedAt = '';
       logLeadActivity(rec, 'release', 'Band bo\'shatildi');
-    }, '🔓 Lead bo\'shatildi');
+    }, '🔓 Belgi olindi');
   }
   window.releaseLead = releaseLead;
 
@@ -287,7 +287,7 @@
     if(!rec) return '';
     var owner = getLeadOwner(rec);
     var mine = getCurrentMemberId();
-    var opts = ['<option value="">Mas\'ul biriktirilmagan</option>'];
+    var opts = ['<option value="">Mas\'ul yo\'q</option>'];
     members().forEach(function(m){
       opts.push('<option value="'+m.id+'"'+(owner===m.id?' selected':'')+'>'+escOpt(m.name)+'</option>');
     });
@@ -300,7 +300,7 @@
       reserveHtml = '<span title="'+(byOther?'Boshqa a\'zo band qilgan':'Siz band qilgansiz')+'" style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:6px;background:'+(byOther?'#FEF3F2':'#ECFDF5')+';color:'+(byOther?'#DC2626':'#059669')+'">🔒 '+escOpt(memberName(resv.by))+'</span>'+
         (byOther ? '' : '<button type="button" onclick="event.stopPropagation();releaseLead(\''+rec.id+'\')" title="Bo\'shatish" style="border:none;background:none;color:#6B7280;cursor:pointer;font-size:.66rem;padding:0 2px">✕</button>');
     } else {
-      reserveHtml = '<button type="button" onclick="event.stopPropagation();reserveLead(\''+rec.id+'\')" title="Ustida ishlash uchun band qiling" class="ic-reserve">Band qilish</button>';
+      reserveHtml = '<button type="button" onclick="event.stopPropagation();reserveLead(\''+rec.id+'\')" title="Hamkasblar bu kompaniya bilan siz ishlayotganingizni ko\'radi" class="ic-reserve">Men ishlayapman</button>';
     }
     return '<div onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">'+
         '<span style="width:7px;height:7px;border-radius:50%;background:'+dotColor+';flex:none"></span>'+
@@ -318,16 +318,16 @@
     if(!rec) return '';
     var parts = [];
     if(rec.emailSent){
-      parts.push('⚠️ Bu leadga allaqachon email yuborilgan' + (rec.emailSentDate ? ' (' + escOpt(rec.emailSentDate) + ')' : '') + '. Qayta yuborish faqat zarur bo\'lsa.');
+      parts.push('⚠️ Bu kompaniyaga xat allaqachon yuborilgan' + (rec.emailSentDate ? ' (' + escOpt(rec.emailSentDate) + ')' : '') + '. Qayta yuborish faqat zarur bo\'lsa.');
     }
     var owner = getLeadOwner(rec);
     var mine = getCurrentMemberId();
     if(owner && mine && owner !== mine){
-      parts.push('👤 Bu lead <b>' + escOpt(memberName(owner)) + '</b>ga biriktirilgan. Uning leadiga email yuborishdan oldin kelishing.');
+      parts.push('👤 Bu kompaniya <b>' + escOpt(memberName(owner)) + '</b>ga biriktirilgan. Xat yuborishdan oldin u bilan kelishing.');
     }
     if(isReservedByOther(rec)){
       var r = getReservation(rec);
-      parts.push('🔒 Bu leadni hozir <b>' + escOpt(memberName(r.by)) + '</b> band qilgan.');
+      parts.push('🔒 Bu kompaniya bilan hozir <b>' + escOpt(memberName(r.by)) + '</b> ishlayapti.');
     }
     if(!parts.length) return '';
     return '<div style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:.74rem;line-height:1.5">'+
@@ -405,14 +405,14 @@
     var host = document.getElementById('icTeamToolbar');
     if(!host) return;
     var me = getCurrentMember();
-    var meOpts = ['<option value="">— Men kimman? —</option>'];
+    var meOpts = ['<option value="">Ismingizni tanlang</option>'];
     members().forEach(function(m){
       meOpts.push('<option value="'+m.id+'"'+(me && me.id===m.id?' selected':'')+'>'+escOpt(m.name)+' · '+escOpt(m.roleLabel)+'</option>');
     });
     host.innerHTML =
-      '<select id="icWhoAmI" onchange="setMyTeamMember(this.value)" title="Ushbu qurilmada kim ishlayapti" style="font-size:.7rem;font-weight:600;border:1px solid var(--ta-gray-200);border-radius:8px;padding:4px 8px;background:#fff;color:#1F2937;cursor:pointer">'+meOpts.join('')+'</select>'+
-      '<button id="icMyLeadsBtn" data-active="0" type="button" onclick="setOwnerFilter(\'mine\')" class="ic-filter">Mening leadlarim</button>'+
-      '<button id="icUnassignedBtn" data-active="0" type="button" onclick="setOwnerFilter(\'unassigned\')" class="ic-filter">Mas\'ulsiz</button>';
+      '<select id="icWhoAmI" onchange="setMyTeamMember(this.value)" title="Shu kompyuterda kim ishlayapti" style="font-size:.7rem;font-weight:600;border:1px solid var(--ta-gray-200);border-radius:8px;padding:4px 8px;background:#fff;color:#1F2937;cursor:pointer">'+meOpts.join('')+'</select>'+
+      '<button id="icMyLeadsBtn" data-active="0" type="button" onclick="setOwnerFilter(\'mine\')" class="ic-filter">Mening kompaniyalarim</button>'+
+      '<button id="icUnassignedBtn" data-active="0" type="button" onclick="setOwnerFilter(\'unassigned\')" class="ic-filter">Mas\'uli yo\'q</button>';
     updateOwnerFilterButtons();
   };
 

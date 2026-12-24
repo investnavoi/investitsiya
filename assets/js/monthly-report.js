@@ -24,7 +24,7 @@ function getReplyDays(rec){
   return uniqueDays([toLocalDay(rec.replyReceivedAt || rec.replyDate)].concat(getLogDays(rec, 'status', /Javob keldi/)));
 }
 
-function getDealDays(rec){ return uniqueDays(getLogDays(rec, 'status', /: (LOI|Shartnoma)/)); }
+function getDealDays(rec){ return uniqueDays(getLogDays(rec, 'status', /: (LOI|Niyat xati|Shartnoma)/)); }
 
 function shiftMonth(month, step){
   var parts = month.split('-');

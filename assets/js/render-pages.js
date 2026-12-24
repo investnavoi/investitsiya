@@ -294,18 +294,16 @@ function renderIcCharts(companies){
     if(!_chartEmpty && window._icChartsHash === _chartsHash){ return; } // o'zgarmadi va chart joyida
     window._icChartsHash = _chartsHash;
   } catch(_e){}
-  // Monthly chart for investor base — count UNIQUE companies per month (not contacts)
-  var months=['Yan','Fev','Mar','Apr','May','Iyu','Iyu','Avg','Sen','Okt','Noy','Dek'];
-  var monthlyGroups=new Array(12).fill(null).map(function(){return {};});
+  // Oxirgi 12 oy: har oyda qo'shilgan kompaniyalar (kontaktlar emas)
+  var MONTH_NAMES=['Yan','Fev','Mar','Apr','May','Iyn','Iyl','Avg','Sen','Okt','Noy','Dek'];
+  var today=new Date(), lastMonth=today.getFullYear()*12+today.getMonth();
+  var months=MONTH_NAMES.map(function(_,i){ return MONTH_NAMES[(lastMonth-11+i)%12]; });
+  var monthlyGroups=months.map(function(){return {};});
   companies.forEach(function(r){
-    var d = r.sana || r.date || r.createdAt || '';
-    if(!d) return;
-    var parts = String(d).split(/[.\-\/]/);
-    var m = parseInt(parts[1]||parts[0])-1;
-    if(m>=0&&m<12){
-      var k = (typeof getInvestorCompanyGroupKey === 'function') ? getInvestorCompanyGroupKey(r) : String(r.kompaniya||r.id||'').toLowerCase();
-      monthlyGroups[m][k] = true;
-    }
+    var added = parseItemDate(r);
+    if(!added) return;
+    var slot = added.getFullYear()*12+added.getMonth()-(lastMonth-11);
+    if(slot>=0&&slot<12) monthlyGroups[slot][getInvestorCompanyGroupKey(r)] = true;
   });
   var monthlyCounts = monthlyGroups.map(function(s){return Object.keys(s).length;});
   var el1=document.getElementById('ic-monthly-chart');
@@ -328,7 +326,7 @@ function renderIcCharts(companies){
     if(!c) return "Noma'lum";
     var parts = c.split(',');
     var name = parts.length > 1 ? parts[parts.length - 1].trim() : c.trim();
-    return name || "Noma'lum";
+    return uzCountryName(name) || "Noma'lum";
   };
   var COLORS = ['#3B4DFF','#14B88A','#FFB545','#8E7BFF','#FF7A6B','#3CC5F5','#8E7BFF','#eab308'];
   var donutOpts = function(vals, labels, totalLabel){
@@ -360,16 +358,6 @@ function renderIcCharts(companies){
   var periodVal = periodSel ? periodSel.value : 'month';
   var periodLabels = {all:'Barchasi', today:'Bugun', week:'Shu hafta', month:'Shu oy', quarter:'Shu chorak', year:'Shu yil'};
   var periodLabel = periodLabels[periodVal] || 'Shu oy';
-  var range = (typeof getCrmPeriodRange==='function') ? (function(){
-    var dummy = document.getElementById('crm-period-select');
-    var origVal = dummy ? dummy.value : null;
-    if(dummy) dummy.value = periodVal;
-    var r = getCrmPeriodRange();
-    if(dummy && origVal !== null) dummy.value = origVal;
-    return r;
-  })() : null;
-  var thisPeriod = (range && typeof inRange==='function') ? companies.filter(function(c){return inRange(c, range);}) : companies;
-
   var tallyCountries = function(arr){
     // Unique kompaniyalar bo'yicha sanaymiz (har kompaniyani 1 marta) — KPI bilan mos
     var seenGroups = {};
@@ -404,24 +392,7 @@ function renderIcCharts(companies){
     return { labels: topLabels, vals: topVals };
   };
 
-  var monthTally = tallyCountries(thisPeriod);
-  var el2 = document.getElementById('ic-country-donut');
-  if(el2 && typeof ApexCharts!=='undefined'){
-    if(monthTally.labels.length){
-      apexRender('ic-country-donut', el2, donutOpts(monthTally.vals, monthTally.labels, periodLabel));
-    } else {
-      el2.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:180px;color:var(--text3);font-size:.75rem">'+periodLabel+' davrida kompaniya yo\'q</div>';
-    }
-  }
-  // Update donut card title
-  var titleEl = document.querySelector('#ic-country-donut').closest('.chart-card');
-  var periodSubEl = titleEl && titleEl.querySelector('.chart-card-subtitle');
-  if(periodSubEl) periodSubEl.textContent = periodVal === 'all' ? 'Butun davr' : periodLabel + ' davomida qo\'shilganlar';
-  if(titleEl){
-    var titleHEl = titleEl.querySelector('.chart-card-title');
-    if(titleHEl) titleHEl.textContent = 'Davlatlar — '+periodLabel.toLowerCase();
-  }
-
+  document.getElementById('ic-donut-period').textContent = periodVal === 'all' ? 'Butun davr' : periodLabel + ' qo\'shilganlar';
   var totalTally = tallyCountries(companies);
   var el3 = document.getElementById('ic-country-donut-total');
   if(el3 && typeof ApexCharts!=='undefined' && totalTally.labels.length){

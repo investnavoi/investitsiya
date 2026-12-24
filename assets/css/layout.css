@@ -323,3 +323,26 @@ html #ic-tbody tr.ic-group-row td.ic-actions{padding-right:20px !important;paddi
 #bulkAiBtn{--tool:#6C46E8;--tool-hover:#5732CF;}
 #bulkSchedBtn{--tool:#3B4DFF;--tool-hover:#2637E0;}
 #bulkDeleteBtn{--tool:#C6304A;--tool-hover:#A8233B;}
+
+/* ── Tushunarli yozuvlar: belgi tagidagi nom, izohlar ── */
+.ic-act-cell{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;color:var(--text2);font-size:.75rem;font-weight:500;line-height:1.1;cursor:pointer;}
+.ic-actions > div{gap:12px;align-items:flex-start;}
+#icTableCard button:disabled{opacity:.45;cursor:not-allowed;}
+.finder-title{margin:0;font-size:1.15rem;}
+.finder-hint,.form-hint,.ld-hint{margin:6px 0 16px;color:var(--text2);font-size:.9rem;line-height:1.45;}
+.ld-panel h2:has(+ .ld-hint){margin-bottom:0;}
+.trade-summary{margin:4px 0 12px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:.9rem;line-height:1.45;}
+/* Email va mahsulot nomi kesilmay, to'liq ko'rinadi */
+html #ic-tbody td.ic-contact{max-width:300px;min-width:250px;white-space:normal;vertical-align:middle;}
+html #ic-tbody .ic-soha-cell{white-space:normal !important;overflow:visible !important;overflow-wrap:anywhere;}
+html #ic-tbody tr.ic-group-row td{white-space:normal;}
+html #ic-tbody tr.ic-group-row td.ic-actions{white-space:nowrap;}
+
+/* ── Silliq o'tish (motion.js): rang eski tugmadan yangisiga sirg'aladi ── */
+html .glide-to.glide-to.glide-to{position:relative;z-index:1;isolation:isolate;background:transparent !important;border-color:transparent !important;box-shadow:none !important;transition:none !important;}
+html .glide-to.glide-to.glide-to::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--glide-fill);transform-origin:0 0;pointer-events:none;}
+html .glide-still.glide-still.glide-still{transition:none !important;}
+/* Hamma tugmada rang asta o'zgaradi, bosilganda sal botadi */
+:where(button,.btn,[role="button"]){transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;}
+@media(prefers-reduced-motion:no-preference){:where(button,.btn):active:not(:disabled){transform:scale(.97);}}
+@media(prefers-reduced-motion:reduce){html :is(button,.btn,[role="button"]){transition-duration:.22s !important;}}

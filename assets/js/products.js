@@ -572,6 +572,12 @@ function syncProductSections(rms, prods){
       : 'bo\'lim keyin to\'ldiriladi';
   }
 
+  // Uchta katta karta ham shu raqamni ko'rsatadi
+  [['slideMetaBuild','build'], ['slideMetaAzot','azot'], ['slideMetaOther','other']].forEach(function(pair){
+    var raws = sectionRaws[pair[1]].length, products = sectionProds[pair[1]].length;
+    document.getElementById(pair[0]).textContent = raws || products ? raws + ' ta xomashyo • ' + products + ' ta mahsulot' : 'Hali to\'ldirilmagan';
+  });
+
   ['build','azot','other'].forEach(function(section){
     var body = document.getElementById('productSection' + section.charAt(0).toUpperCase() + section.slice(1) + 'Body');
     if(!body) return;
@@ -666,14 +672,11 @@ function resursSlideClick(section){
 function renderProducts(){
   var rms = DB.rawMaterials||[];
   var prods = DB.products||[];
-  document.getElementById('pr-k1').innerHTML = rms.length+'<span>ta</span>';
-  document.getElementById('pr-k2').innerHTML = prods.length+'<span>ta</span>';
-  var _uniqueCompanies = new Set();
-  getActiveInvestorRecords().forEach(function(r){
-    var _name = String(r && r.kompaniya || '').trim().toLowerCase();
-    if(_name) _uniqueCompanies.add(_name);
-  });
-  document.getElementById('pr-k4').innerHTML = _uniqueCompanies.size+'<span>ta</span>';
+  // Pastdagi uchta bo'lim yig'indisi: tepada boshqa, pastda boshqa raqam chiqmasin
+  var countIn = function(read){ return ['build','azot','other'].reduce(function(sum, section){ return sum + read(section).length; }, 0); };
+  document.getElementById('pr-k1').innerHTML = countIn(getSectionRawMaterials)+'<span>ta</span>';
+  document.getElementById('pr-k2').innerHTML = countIn(getSectionProducts)+'<span>ta</span>';
+  document.getElementById('pr-k4').innerHTML = buildWorkCompanies().length+'<span>ta</span>';
   // pr-k3 (Eksport) - already has "12" in HTML, add span dynamically if not wrapped
   var _k3 = document.getElementById('pr-k3');
   if(_k3 && _k3.innerHTML.indexOf('<span>') === -1){
@@ -1285,7 +1288,7 @@ function renderInvestorProductFilterPicker(){
     dd.dataset.signature = signature;
   }
   if(!pid){
-    display.textContent = '— Barcha sohalar —';
+    display.textContent = 'Barcha mahsulotlar';
     dd.querySelectorAll('.csd-item').forEach(function(item){ item.classList.remove('selected'); });
     if(clearBtn) clearBtn.style.display = 'none';
     return;
@@ -1303,7 +1306,7 @@ function renderInvestorProductFilterPicker(){
     });
     if(clearBtn) clearBtn.style.display = 'inline-flex';
   } else {
-    display.textContent = '— Barcha sohalar —';
+    display.textContent = 'Barcha mahsulotlar';
     if(clearBtn) clearBtn.style.display = 'none';
   }
 }
@@ -2017,7 +2020,7 @@ function _navoiTaCardHtml(r, idx, modeIsExporter, hs, prod){
     '</div>'+
     // Col 3: Lead topish + HS badge
     '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px">'+
-      '<button onclick="_navoiTaSaveAndFindLead('+idx+',this)" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:.78rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.35);white-space:nowrap">🔍 Lead topish</button>'+
+      '<button onclick="_navoiTaSaveAndFindLead('+idx+',this)" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:.78rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.35);white-space:nowrap">🔍 Kontakt topish</button>'+
       '<div>'+hsBadge+'</div>'+
     '</div>'+
     // Col 4: Status rows (har lead uchun 1 row)
@@ -2051,19 +2054,19 @@ window._navoiTaSaveAndFindLead = async function(idx, btn){
     if(typeof toast==='function') toast('⚠️ Kompaniya saqlash muvaffaqiyatsiz','error');
     return;
   }
-  if(btn){ btn.disabled = true; btn.textContent = '⏳ Lead izlash...'; btn.style.opacity = '.7'; }
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Kontakt izlanmoqda...'; btn.style.opacity = '.7'; }
   if(typeof window.findContactsForInvestorRecord === 'function'){
     try {
       await window.findContactsForInvestorRecord(rec.id, btn);
-      if(btn){ btn.textContent = '✅ Lead topildi'; btn.style.background = '#10b981'; }
+      if(btn){ btn.textContent = '✅ Kontakt topildi'; btn.style.background = '#10b981'; }
     } catch(e){
       console.error('Lead topish xato:', e);
-      if(btn){ btn.disabled = false; btn.textContent = '🔍 Lead topish'; btn.style.opacity = '1'; }
+      if(btn){ btn.disabled = false; btn.textContent = '🔍 Kontakt topish'; btn.style.opacity = '1'; }
       if(typeof toast === 'function') toast('❌ Lead topish xato: '+(e && e.message || ''),'error');
     }
   } else {
     if(typeof toast === 'function') toast('⚠️ Lead topish funksiyasi mavjud emas','error');
-    if(btn){ btn.disabled = false; btn.textContent = '🔍 Lead topish'; btn.style.opacity = '1'; }
+    if(btn){ btn.disabled = false; btn.textContent = '🔍 Kontakt topish'; btn.style.opacity = '1'; }
   }
 };
 function _navoiTaKpi(label, value, color){
@@ -2726,7 +2729,7 @@ function renderTradeListView(countryName, flowName, year){
   if(_tradeViewMode === 'uzexport'){
     if(tariffCol) tariffCol.textContent = 'Tarif (%)';
     if(titleEl) titleEl.textContent = 'O\'zbekistondan '+(countryName||'shu davlatga')+' eksport bo\'lgan';
-    if(lastCol) lastCol.textContent = 'Navoiy mos';
+    if(lastCol) lastCol.textContent = 'Navoiyda bormi';
     if(noteEl){
       if(_tradeUzExportMeta && _tradeUzExportMeta.emptyReason === 'same_country') noteEl.textContent = 'Tanlangan davlat O\'zbekiston bo\'lgani uchun bu bo\'lim bo\'sh.';
       else noteEl.textContent = 'UN Comtrade orqali O\'zbekistondan shu davlatga eksport qilingan mahsulotlar. Tarif ustuni WITS - UNCTAD TRAINS rasmiy ma\'lumotidan olinadi.'+((_tradeTariffMeta&&_tradeTariffMeta.isFallback)?(' Tarif ma\'lumoti '+_tradeTariffMeta.usedYear+' yildan olindi.'):'');
@@ -2735,7 +2738,7 @@ function renderTradeListView(countryName, flowName, year){
   } else {
     if(tariffCol) tariffCol.textContent = 'Tarif (%)';
     if(titleEl) titleEl.textContent = 'Mahsulotlar ro\'yxati';
-    if(lastCol) lastCol.textContent = 'Navoiy mos';
+    if(lastCol) lastCol.textContent = 'Navoiyda bormi';
     if(noteEl) noteEl.textContent = (countryName||'Tanlangan davlat')+' uchun '+flowName+' mahsulotlar ro\'yxati ('+year+'). Tarif ustuni WITS - UNCTAD TRAINS rasmiy ma\'lumotidan olinadi.'+((_tradeTariffMeta&&_tradeTariffMeta.isFallback)?(' Tarif ma\'lumoti '+_tradeTariffMeta.usedYear+' yildan olindi.'):'');
     if(matchBtn) matchBtn.style.display = '';
   }
@@ -3857,31 +3860,31 @@ function getEntrepreneurTgStatusMeta(ent, tgCooldown){
     var sentTitle = 'Yuborilgan';
     if(ent.tgDate) sentTitle += ': ' + ent.tgDate;
     if(ent.tgUser) sentTitle += ' (' + ent.tgUser + ')';
-    return {icon:'✅', color:'#059669', title:sentTitle};
+    return {icon:'✅', label:'Yuborilgan', color:'#059669', title:sentTitle};
   }
   var blockedUntil = ent.tgBlockedUntil ? new Date(ent.tgBlockedUntil).getTime() : 0;
   if(blockedUntil && blockedUntil > Date.now()){
     return {
-      icon:'⏳',
+      icon:'⏳', label:'Kutilmoqda',
       color:'#F59E0B',
       title:'Telegram cheklovi: ' + new Date(ent.tgBlockedUntil).toLocaleString('uz-UZ')
     };
   }
   if(ent.tgPreparedAt){
-    return {icon:'📇', color:'#2563EB', title:'Kontakt saqlandi, keyingi urinishda yuboriladi: ' + new Date(ent.tgPreparedAt).toLocaleString('uz-UZ')};
+    return {icon:'📇', label:'Navbatda', color:'#2563EB', title:'Kontakt saqlandi, keyingi urinishda yuboriladi: ' + new Date(ent.tgPreparedAt).toLocaleString('uz-UZ')};
   }
   if(ent.tgLastError){
-    return {icon:'⚠️', color:'#EF233C', title:'Oxirgi xato: ' + ent.tgLastError};
+    return {icon:'⚠️', label:'Xato', color:'#EF233C', title:'Oxirgi xato: ' + ent.tgLastError};
   }
   if(tgCooldown && tgCooldown.active && ent.matchedForum){
     return {
-      icon:'⏸',
+      icon:'⏸', label:'Pauzada',
       color:'#F59E0B',
       title:'Telegram batch pauzada: ' + formatTgDuration(tgCooldown.remainingMs)
     };
   }
-  if(ent.matchedForum) return {icon:'🟡', color:'#F59E0B', title:'Forumga mos, hali yuborilmagan'};
-  return {icon:'⚪', color:'var(--text3)', title:'Telegram yuborilmagan'};
+  if(ent.matchedForum) return {icon:'🟡', label:'Yuborilmagan', color:'#F59E0B', title:'Forumga mos, hali yuborilmagan'};
+  return {icon:'⚪', label:'Yuborilmagan', color:'var(--text3)', title:'Telegram yuborilmagan'};
 }
 
 function renderEntrepreneurTgStatusHtml(ent, tgMeta){
@@ -3890,7 +3893,7 @@ function renderEntrepreneurTgStatusHtml(ent, tgMeta){
       'style="background:'+(ent.tgReplySeen?'rgba(37,99,235,.12)':'rgba(124,58,237,.12)')+';color:'+(ent.tgReplySeen?'#2563EB':'#6C5CFF')+';border:1px solid rgba(37,99,235,.18);font-size:.58rem;padding:2px 6px" '+
       'title="'+tgEscapeAttr(tgMeta.title)+'">'+tgMeta.icon+'</button>';
   }
-  return '<span style="color:'+tgMeta.color+'" title="'+tgEscapeAttr(tgMeta.title)+'">'+tgMeta.icon+'</span>';
+  return '<span style="white-space:nowrap;color:'+tgMeta.color+'" title="'+tgEscapeAttr(tgMeta.title)+'">'+tgMeta.icon+' '+(tgMeta.label||'')+'</span>';
 }
 
 function getEntrepreneurReplySince(ent){
@@ -4280,7 +4283,7 @@ function renderEntrepreneurs(){
   tb.innerHTML = list.map(function(e,i){
     var tgMeta = getEntrepreneurTgStatusMeta(e, tgCooldown);
     var stIcon = renderEntrepreneurTgStatusHtml(e, tgMeta);
-    var replyCheckBtn = '<button class="btn btn-sm" onclick="checkSingleTelegramReply(\''+e.id+'\')" style="background:#2563EB;color:#fff;border:none;font-size:.72rem;padding:5px 9px;margin-right:2px" title="Telegram javobini tekshirish">💬</button>';
+    var replyCheckBtn = '<button class="btn btn-sm" onclick="checkSingleTelegramReply(\''+e.id+'\')" style="background:#2563EB;color:#fff;border:none;font-size:.72rem;padding:5px 9px;margin-right:2px" title="Telegram javobini tekshirish">Javobi</button>';
 
     // replyBadge built safely via data attribute to avoid apostrophe issues
     var replyBadgeHtml = e.tgReplyText && !e.tgReplySeen
@@ -4312,7 +4315,7 @@ function renderEntrepreneurs(){
       '<td style="font-size:.72rem;min-width:90px">'+replyBadge+'</td>'+
       '<td style="white-space:nowrap">'+
         replyCheckBtn+
-        '<button class="btn btn-sm" onclick="sendSingleTg(\''+e.id+'\')" style="background:#0088cc;color:#fff;border:none;font-size:.72rem;padding:5px 9px;margin-right:2px" title="Telegram xabar"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.32 14.617l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.828.942z"/></svg></button>'+
+        '<button class="btn btn-sm" onclick="sendSingleTg(\''+e.id+'\')" style="background:#0088cc;color:#fff;border:none;font-size:.72rem;padding:5px 9px;margin-right:2px" title="Telegram xabar"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L8.32 14.617l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.828.942z"/></svg> Yozish</button>'+
         '<button class="btn btn-danger btn-sm" onclick="deleteEntrepreneur(\''+e.id+'\')" style="font-size:.72rem;padding:5px 9px">🗑</button>'+
       '</td></tr>';
   }).join('');
@@ -4763,13 +4766,13 @@ function showForumEntrepreneurs(forumNom){
   document.getElementById('femTitle').innerHTML='🗓 <b>'+forumNom+'</b> — '+matched.length+' ta mos tadbirkor';
 
   if(!matched.length){
-    document.getElementById('femBody').innerHTML='<div style="text-align:center;padding:2rem;color:var(--text3)">Bu forumga mos tadbirkor topilmadi.<br>Avval "🔗 Moslashtirish" bosing.</div>';
+    document.getElementById('femBody').innerHTML='<div style="text-align:center;padding:2rem;color:var(--text3)">Bu forumga mos tadbirkor topilmadi.<br>Avval "Mos forumni topish"ni bosing.</div>';
   } else {
-    document.getElementById('femBody').innerHTML='<table style="width:100%;font-size:.75rem"><thead><tr><th>#</th><th>Ism</th><th>Tuman</th><th>📞 Telefon</th><th>Faoliyat</th><th>📨</th><th>Amal</th></tr></thead><tbody>'+
+    document.getElementById('femBody').innerHTML='<table style="width:100%;font-size:.75rem"><thead><tr><th>#</th><th>Ism</th><th>Tuman</th><th>📞 Telefon</th><th>Faoliyat</th><th>Telegram</th><th>Amal</th></tr></thead><tbody>'+
       matched.map(function(e,i){
         var tgMeta = getEntrepreneurTgStatusMeta(e, tgCooldown);
         var st = renderEntrepreneurTgStatusHtml(e, tgMeta);
-        var actionBtns = '<button class="btn btn-sm" onclick="checkSingleTelegramReply(\''+e.id+'\')" style="background:#2563EB;color:#fff;border:none;font-size:.55rem;padding:2px 6px;margin-right:2px" title="Telegram javobini tekshirish">💬</button>' +
+        var actionBtns = '<button class="btn btn-sm" onclick="checkSingleTelegramReply(\''+e.id+'\')" style="background:#2563EB;color:#fff;border:none;font-size:.55rem;padding:2px 6px;margin-right:2px" title="Telegram javobini tekshirish">Javobi</button>' +
           (e.tgReplyText ? '<button class="btn btn-sm" onclick="showEntrepreneurReply(\''+e.id+'\')" style="background:#6C5CFF;color:#fff;border:none;font-size:.55rem;padding:2px 6px" title="Telegram javobini ko\'rish">👁</button>' : '');
         return '<tr><td>'+(i+1)+'</td><td><b>'+e.name+'</b></td><td style="font-size:.65rem">'+(e.district||'—')+'</td><td>'+(e.phone||'—')+'</td><td style="font-size:.65rem">'+e.sector+'</td><td>'+st+'</td><td>'+actionBtns+'</td></tr>';
       }).join('')+'</tbody></table>';

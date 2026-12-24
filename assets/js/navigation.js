@@ -162,13 +162,13 @@ var PAGE_SUBTITLES={
   local:'Mahalliy tadbirkorlar va ularning loyihalari',
   zoom:'Onlayn uchrashuvlar va ularning natijalari',
   products:'Viloyat xomashyosi va undan ishlab chiqariladigan mahsulotlar',
-  finder:'Mahsulot bo\'yicha xorijiy importyor va eksportyorlarni toping',
+  finder:'Mahsulot bo\'yicha xorijiy xaridor, sotuvchi va investorlarni toping',
   investor:'Topilgan kompaniyalar, kontaktlar va yozishmalar',
   pipeline:'Xatlar, javoblar va jamoa natijalari',
   trade:'Davlatlar o\'rtasidagi savdo hajmi',
   forums:'Xalqaro forumlar va tadbirkorlar ro\'yxati',
   materialai:'Xomashyo bo\'yicha AI tahlil',
-  settings:'Tariflar, API kalitlar va integratsiyalar',
+  settings:'Narxlar, xizmat kalitlari va xabar yuborish',
   admin:'Ma\'lumot kiritish va Excel yuklash'
 };
 
