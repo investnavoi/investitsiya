@@ -15,12 +15,13 @@
 
   function formHtml(){
     return '<h2>Yangi lead topish</h2><form data-form>' +
-      '<label>Mahsulot<input name="product" required maxlength="120" list="leadProducts" placeholder="Masalan, granite slabs" autocomplete="off"></label>' +
+      '<div class="ld-field"><span>Mahsulot</span><div class="custom-select-wrap finder-search-input" id="leadProductWrap"><input type="hidden" name="product">' +
+        '<button type="button" class="custom-select-display is-placeholder" aria-haspopup="true" aria-expanded="false" aria-label="Mahsulot">Mahsulotni tanlang</button><div class="custom-select-dropdown"></div></div></div>' +
       '<label>Davlat<input name="country" required maxlength="60" list="leadCountries" placeholder="Masalan, Turkey" autocomplete="off"></label>' +
       '<label>Kim kerak<select name="goal"><option value="investor">Investor (ishlab chiqaruvchi)</option><option value="buyer">Xaridor (importyor)</option></select></label>' +
       '<label>Nechta<select name="count"><option>5</option><option>10</option></select></label>' +
       '<button type="submit" class="wk-go" data-search>Sayt o\'zi qidirsin</button></form>' +
-      '<datalist id="leadProducts"></datalist><datalist id="leadCountries">' + COUNTRIES.map(function(c){ return '<option value="' + c + '">'; }).join('') + '</datalist>' +
+      '<datalist id="leadCountries">' + COUNTRIES.map(function(c){ return '<option value="' + c + '">'; }).join('') + '</datalist>' +
       '<div class="ld-claude"><p><b>Muhim leadlar uchun Claude Code</b>Topshiriqni nusxalab Claude Code\'ga bering, u tayyorlagan leads.json faylni shu yerga yuklang. Xatlari ham birga keladi.</p>' +
       '<button type="button" class="wk-alt" data-copy>Topshiriqni nusxalash</button><button type="button" class="wk-alt" data-pick>Faylni yuklash</button>' +
       '<input type="file" accept=".json,.csv,.xlsx,.xls" data-file hidden></div>' +
@@ -76,7 +77,8 @@
 
   function search(){
     var query = readQuery();
-    if(!query.product || !query.country) return;
+    if(!query.product){ toast('Avval mahsulotni tanlang yoki yozing', 'error'); return; }
+    if(!query.country) return;
     return run('search', async function(){
       update({ rows: [] });
       var found = await searchLeads(query, records(), function(text){ update({ message: text }); });
@@ -116,14 +118,8 @@
     });
   }
 
-  function fillProducts(){
-    var names = (DB.rawMaterials || []).concat(DB.products || []).map(function(p){ return p.name_en || p.name_uz; });
-    document.getElementById('leadProducts').innerHTML = names.filter(function(n, i){ return n && names.indexOf(n) === i; }).slice(0, 400).map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
-  }
-
   host.innerHTML = formHtml();
   host.addEventListener('submit', function(e){ e.preventDefault(); search(); });
-  host.addEventListener('focusin', function(e){ if(e.target.name === 'product') fillProducts(); });
   host.addEventListener('change', function(e){
     if(e.target.matches('[data-file]')) return loadFile(e.target);
     if(!e.target.matches('[data-row]')) return;

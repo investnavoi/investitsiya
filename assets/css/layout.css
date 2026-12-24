@@ -245,8 +245,12 @@ html:not([data-bs-theme="dark"]) #investorGeoJvMap .jvm-region{fill:#80B9FF;}
 .tp-trigger{cursor:pointer;text-overflow:ellipsis;padding-right:34px !important;}
 #trade-country-wrap,#trade-partner-wrap{z-index:30 !important;}
 .tp-list{min-width:min(440px,86vw);max-height:440px !important;border-radius:20px !important;background:var(--card) !important;border-color:var(--border) !important;}
-.tp-head{position:sticky;top:0;z-index:1;display:flex;gap:8px;padding:12px;background:var(--card);}
-.tp-head .tp-search{flex:1;min-width:0;}
+.tp-list{overflow-x:hidden !important;}
+.tp-head{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--card);}
+html .page .pg-side .tp-head .tp-search{flex:1 1 0 !important;width:auto !important;min-width:0 !important;}
+html .page .pg-side .tp-head .tp-done{flex:none !important;width:auto !important;}
+.tp-picked{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}.tp-picked p{margin:0;font-size:.88rem;color:var(--text3);}
+.tp-clear{border:0;background:none;padding:5px 8px;color:var(--bad);font-size:.84rem;font-weight:600;}.tp-clear:hover{text-decoration:underline;}
 .tp-groups{padding:0 12px 12px;}
 .tp-group + .tp-group{border-top:1px solid var(--border);}
 .tp-group header{display:flex;align-items:center;justify-content:space-between;}

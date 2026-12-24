@@ -9,6 +9,8 @@ var TRADE_PICKERS = {
   country: { hidden:'trade-country', input:'trade-country-search', list:'trade-country-list', wrap:'trade-country-wrap', empty:'🔍 Eksportyor davlat yoki mintaqa' },
   partner: { hidden:'trade-partner-country', input:'trade-partner-search', list:'trade-partner-list', wrap:'trade-partner-wrap', empty:'🔍 Importyor davlat yoki mintaqa (ixtiyoriy)' }
 };
+var TRADE_NAMES_SHOWN = 3;            // shungacha davlat nomma-nom yoziladi, ko'pi sanab ko'rsatiladi
+var _tradeCountryAtOpen = '';
 var _tradeSelection = { country: [], partner: [] };
 var _tradeOpenGroups = { country: {}, partner: {} };
 var _tradePickerQuery = { country: '', partner: '' };
@@ -35,11 +37,11 @@ function getTradeContinents(){
   return groups;
 }
 
-/* "Osiyo (44 davlat)", "Osiyo: 43 ta davlat", "Xitoy" */
+/* "Xitoy", "Xitoy, Turkiya", "Osiyo (44 davlat)", "Osiyo: 43 ta davlat" */
 function describeTradeSelection(side){
   var codes = _tradeSelection[side];
   if(!codes.length) return '';
-  if(codes.length === 1) return _getTradeCountryNameByCode(codes[0]);
+  if(codes.length <= TRADE_NAMES_SHOWN) return codes.map(_getTradeCountryNameByCode).join(', ');
   var continents = getTradeContinents();
   var touched = Object.keys(continents).filter(function(name){
     return continents[name].some(function(code){ return codes.indexOf(code) !== -1; });
@@ -69,6 +71,7 @@ function refreshTradePicker(side){
 function openTradePicker(side, query){
   closeTradePicker(side === 'country' ? 'partner' : 'country');
   _tradePickerQuery[side] = query || '';
+  if(side === 'country') _tradeCountryAtOpen = _tradeSelection.country.join();
   document.getElementById(TRADE_PICKERS[side].list).style.display = 'block';
   document.getElementById(TRADE_PICKERS[side].wrap).classList.add('is-open');
   renderTradePicker(side);
@@ -78,9 +81,11 @@ function openTradePicker(side, query){
 
 function closeTradePicker(side){
   var list = document.getElementById(TRADE_PICKERS[side].list);
-  if(!list) return;
+  if(!list || list.style.display === 'none') return;
   list.style.display = 'none';
   document.getElementById(TRADE_PICKERS[side].wrap).classList.remove('is-open');
+  // Eski kod bitta davlat almashganini bilishi kerak
+  if(side === 'country' && _tradeSelection.country.length === 1 && _tradeSelection.country.join() !== _tradeCountryAtOpen) onTradeCountryChange();
 }
 
 function renderTradePicker(side){
@@ -103,7 +108,19 @@ function renderTradePicker(side){
   // "Qisman tanlangan" holati faqat JS orqali beriladi
   list.querySelectorAll('.tp-check[data-partial="1"]').forEach(function(box){ box.indeterminate = true; });
   var count = _tradeSelection[side].length;
-  list.querySelector('.tp-done').textContent = count > 1 ? 'Tayyor (' + count + ' davlat)' : 'Yopish';
+  list.querySelector('.tp-done').textContent = count ? 'Tayyor (' + count + ')' : 'Yopish';
+  list.querySelector('.tp-picked').innerHTML = tradePickedHtml(side);
+}
+
+/* Tanlanganlar tepada turadi: bosilsa ro'yxatdan chiqadi */
+function tradePickedHtml(side){
+  var codes = _tradeSelection[side];
+  if(!codes.length) return '<p>Bir yoki bir nechta davlatni belgilang</p>';
+  var chips = codes.length > 12 ? '<p>' + escHtml(describeTradeSelection(side)) + '</p>' : codes.map(function(code){
+    var name = escHtml(_getTradeCountryNameByCode(code));
+    return '<button type="button" class="tp-chip" aria-pressed="true" data-code="' + code + '" aria-label="' + name + ', olib tashlash">' + name + ' ×</button>';
+  }).join('');
+  return chips + '<button type="button" class="tp-clear">Tozalash</button>';
 }
 
 function tradeGroupHtml(side, name, countries, isSearch){
@@ -124,7 +141,7 @@ function tradeGroupHtml(side, name, countries, isSearch){
 function buildTradePickerShell(side, list){
   list.classList.add('tp-list');
   list.innerHTML = '<div class="tp-head"><input class="tp-search form-input" type="text" autocomplete="off" placeholder="Davlat yoki mintaqa qidirish..." aria-label="Davlat yoki mintaqa qidirish">' +
-    '<button type="button" class="btn btn-blue btn-sm tp-done">Yopish</button></div><div class="tp-groups"></div>';
+    '<button type="button" class="btn btn-blue btn-sm tp-done">Yopish</button><div class="tp-picked"></div></div><div class="tp-groups"></div>';
   list.querySelector('.tp-search').addEventListener('input', function(e){ _tradePickerQuery[side] = e.target.value; renderTradePicker(side); });
   list.querySelector('.tp-done').addEventListener('click', function(){ closeTradePicker(side); });
   list.addEventListener('change', function(e){
@@ -133,6 +150,7 @@ function buildTradePickerShell(side, list){
   list.addEventListener('click', function(e){
     var chip = e.target.closest('.tp-chip'), toggle = e.target.closest('.tp-toggle');
     if(chip) pickTradeCountry(side, chip.getAttribute('data-code'));
+    if(e.target.closest('.tp-clear')){ setTradeSelection(side, []); renderTradePicker(side); }
     if(toggle){
       var name = toggle.getAttribute('data-toggle');
       _tradeOpenGroups[side][name] = !_tradeOpenGroups[side][name];
@@ -144,24 +162,15 @@ function buildTradePickerShell(side, list){
 function toggleTradeRegion(side, name, isOn){
   var codes = getTradeContinents()[name] || [];
   var rest = _tradeSelection[side].filter(function(code){ return codes.indexOf(code) === -1; });
-  // Oldin bitta davlat tanlangan bo'lsa, mintaqa uning o'rnini egallaydi
-  if(isOn && _tradeSelection[side].length === 1) rest = [];
   setTradeSelection(side, isOn ? rest.concat(codes) : rest);
   renderTradePicker(side);
 }
 
-/* Bitta tanlovda davlat almashadi va ro'yxat yopiladi; mintaqa tanlanganda davlat qo'shiladi yoki chiqariladi */
+/* Har bosishda davlat qo'shiladi yoki chiqariladi; oyna "Tayyor" bosilguncha ochiq turadi */
 function pickTradeCountry(side, code){
-  var current = _tradeSelection[side];
-  if(current.length > 1){
-    var isOn = current.indexOf(code) !== -1;
-    setTradeSelection(side, isOn ? current.filter(function(c){ return c !== code; }) : current.concat(code));
-    renderTradePicker(side);
-    return;
-  }
-  setTradeSelection(side, [code]);
-  closeTradePicker(side);
-  if(side === 'country') onTradeCountryChange();
+  var current = _tradeSelection[side], isOn = current.indexOf(code) !== -1;
+  setTradeSelection(side, isOn ? current.filter(function(c){ return c !== code; }) : current.concat(code));
+  renderTradePicker(side);
 }
 
 /* ── Eski nomlar: boshqa joylar shu funksiyalarni chaqiradi ── */

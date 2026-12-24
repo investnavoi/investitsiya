@@ -891,6 +891,60 @@ function getImportAnalysisProductSelect(){
   return document.getElementById('finder-product-select') || document.getElementById('import-product-select');
 }
 
+/* Guruhlangan mahsulotlar ro'yxati: Qidiruv formasi va lead oynasi bir xil ro'yxatni ishlatadi */
+function productDropdownHtml(filterId, filterFn, pickFn){
+  var html = '<div class="csd-filter-wrap"><input type="text" class="csd-filter-input" id="'+filterId+'" placeholder="Mahsulot qidiring..." autocomplete="off" oninput="'+filterFn+'(this.value)" onclick="event.stopPropagation()"></div>';
+  html += '<div class="csd-filter-empty">Mahsulot topilmadi</div>';
+  ['build','azot','other'].forEach(function(section){
+    var sectionRaws = getSectionRawMaterials(section);
+    var sectionProds = getSectionProducts(section);
+    var sectionLabel = getProductSectionLabel(section);
+    var sectionIcon = getProductSectionIcon(section);
+    var sectionCount = sectionProds.length || 0;
+    html += '<div class="csd-group csd-group-section" data-section="'+section+'">';
+    html += '<div class="csd-group-head csd-section-head" onclick="toggleCsdGroup(this)"><span>'+sectionIcon+' '+escapeHtmlText(sectionLabel)+'</span><span class="csd-count">'+sectionCount+'</span><span class="csd-caret">▾</span></div>';
+    html += '<div class="csd-group-items csd-section-items">';
+
+    sectionRaws.forEach(function(raw){
+      var rawProds = sectionProds.filter(function(p){ return String(p.raw_id || '') === String(raw.id); });
+      var rawNameFull = raw.name_uz || raw.name_en || 'Nomsiz';
+      var rawName = (typeof cleanRawMaterialLabel === 'function') ? cleanRawMaterialLabel(rawNameFull) : rawNameFull;
+      html += '<div class="csd-group csd-group-raw" data-rawid="'+raw.id+'">';
+      html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)" title="'+escapeHtmlText(rawNameFull)+'"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+escapeHtmlText(rawName)+'</span><span class="csd-count">'+rawProds.length+'</span><span class="csd-caret">▾</span></div>';
+      html += '<div class="csd-group-items csd-raw-items">';
+      if(rawProds.length){
+        rawProds.forEach(function(p){
+          var _prBadge = (typeof renderProductPriorityBadge === 'function') ? renderProductPriorityBadge(p) : '';
+          html += '<div class="csd-item" data-pid="'+p.id+'" onclick="'+pickFn+'(this,\''+p.id+'\')">'+escapeHtmlText(formatBilingualProductName(p))+(p.hs_code?' ('+escapeHtmlText(p.hs_code)+')':'')+_prBadge+'</div>';
+        });
+      } else {
+        html += '<div class="csd-item" style="cursor:default;color:var(--text3)">Mahsulot topilmadi</div>';
+      }
+      html += '</div></div>';
+    });
+
+    var orphans = sectionProds.filter(function(p){
+      return !p.raw_id || !sectionRaws.some(function(r){ return String(r.id) === String(p.raw_id); });
+    });
+    if(orphans.length){
+      html += '<div class="csd-group csd-group-raw">';
+      html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Boshqa mahsulotlar</span><span class="csd-count">'+orphans.length+'</span><span class="csd-caret">▾</span></div>';
+      html += '<div class="csd-group-items csd-raw-items">';
+      orphans.forEach(function(p){
+        var _prBadge = (typeof renderProductPriorityBadge === 'function') ? renderProductPriorityBadge(p) : '';
+        html += '<div class="csd-item" data-pid="'+p.id+'" onclick="'+pickFn+'(this,\''+p.id+'\')">'+escapeHtmlText(formatBilingualProductName(p))+(p.hs_code?' ('+escapeHtmlText(p.hs_code)+')':'')+_prBadge+'</div>';
+      });
+      html += '</div></div>';
+    }
+
+    if(!sectionRaws.length && !orphans.length){
+      html += '<div class="csd-item" style="cursor:default;color:var(--text3)">Bu bo\'limda hozircha ma\'lumot yo\'q</div>';
+    }
+    html += '</div></div>';
+  });
+  return html;
+}
+
 function populateProductSelects(){
   var prods = DB.products||[];
   var raws = DB.rawMaterials||[];
@@ -913,56 +967,7 @@ function populateProductSelects(){
   // ═══ Custom collapsible dropdown uchun ═══
   var dd = document.getElementById('finder-dropdown');
   if(dd){
-    var html = '<div class="csd-filter-wrap"><input type="text" class="csd-filter-input" id="finder-dropdown-filter" placeholder="Mahsulot qidiring..." autocomplete="off" oninput="filterFinderDropdown(this.value)" onclick="event.stopPropagation()"></div>';
-    html += '<div class="csd-filter-empty">Mahsulot topilmadi</div>';
-    ['build','azot','other'].forEach(function(section){
-      var sectionRaws = getSectionRawMaterials(section);
-      var sectionProds = getSectionProducts(section);
-      var sectionLabel = getProductSectionLabel(section);
-      var sectionIcon = getProductSectionIcon(section);
-      var sectionCount = sectionProds.length || 0;
-      html += '<div class="csd-group csd-group-section" data-section="'+section+'">';
-      html += '<div class="csd-group-head csd-section-head" onclick="toggleCsdGroup(this)"><span>'+sectionIcon+' '+escapeHtmlText(sectionLabel)+'</span><span class="csd-count">'+sectionCount+'</span><span class="csd-caret">▾</span></div>';
-      html += '<div class="csd-group-items csd-section-items">';
-
-      sectionRaws.forEach(function(raw){
-        var rawProds = sectionProds.filter(function(p){ return String(p.raw_id || '') === String(raw.id); });
-        var rawNameFull = raw.name_uz || raw.name_en || 'Nomsiz';
-        var rawName = (typeof cleanRawMaterialLabel === 'function') ? cleanRawMaterialLabel(rawNameFull) : rawNameFull;
-        html += '<div class="csd-group csd-group-raw" data-rawid="'+raw.id+'">';
-        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)" title="'+escapeHtmlText(rawNameFull)+'"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+escapeHtmlText(rawName)+'</span><span class="csd-count">'+rawProds.length+'</span><span class="csd-caret">▾</span></div>';
-        html += '<div class="csd-group-items csd-raw-items">';
-        if(rawProds.length){
-          rawProds.forEach(function(p){
-            var _prBadge = (typeof renderProductPriorityBadge === 'function') ? renderProductPriorityBadge(p) : '';
-            html += '<div class="csd-item" data-pid="'+p.id+'" onclick="selectCsdItem(this,\''+p.id+'\')">'+escapeHtmlText(formatBilingualProductName(p))+(p.hs_code?' ('+escapeHtmlText(p.hs_code)+')':'')+_prBadge+'</div>';
-          });
-        } else {
-          html += '<div class="csd-item" style="cursor:default;color:var(--text3)">Mahsulot topilmadi</div>';
-        }
-        html += '</div></div>';
-      });
-
-      var orphans = sectionProds.filter(function(p){
-        return !p.raw_id || !sectionRaws.some(function(r){ return String(r.id) === String(p.raw_id); });
-      });
-      if(orphans.length){
-        html += '<div class="csd-group csd-group-raw">';
-        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Boshqa mahsulotlar</span><span class="csd-count">'+orphans.length+'</span><span class="csd-caret">▾</span></div>';
-        html += '<div class="csd-group-items csd-raw-items">';
-        orphans.forEach(function(p){
-          var _prBadge = (typeof renderProductPriorityBadge === 'function') ? renderProductPriorityBadge(p) : '';
-          html += '<div class="csd-item" data-pid="'+p.id+'" onclick="selectCsdItem(this,\''+p.id+'\')">'+escapeHtmlText(formatBilingualProductName(p))+(p.hs_code?' ('+escapeHtmlText(p.hs_code)+')':'')+_prBadge+'</div>';
-        });
-        html += '</div></div>';
-      }
-
-      if(!sectionRaws.length && !orphans.length){
-        html += '<div class="csd-item" style="cursor:default;color:var(--text3)">Bu bo\'limda hozircha ma\'lumot yo\'q</div>';
-      }
-      html += '</div></div>';
-    });
-    dd.innerHTML = html;
+    dd.innerHTML = productDropdownHtml('finder-dropdown-filter', 'filterFinderDropdown', 'selectCsdItem');
   }
 
   // Minglab option — faqat AI xatlar sahifasi ochiq bo'lsa to'ldiriladi
@@ -1020,8 +1025,9 @@ function toggleFinderDropdown(){
   }
 }
 
-function filterFinderDropdown(query){
-  var dd = document.getElementById('finder-dropdown');
+function filterFinderDropdown(query){ filterProductList(document.getElementById('finder-dropdown'), query); }
+
+function filterProductList(dd, query){
   if(!dd) return;
   var q = (query || '').trim().toLowerCase();
   var emptyMsg = dd.querySelector('.csd-filter-empty');
