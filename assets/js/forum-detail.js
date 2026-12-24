@@ -2965,6 +2965,28 @@ function buildInvestorCompanyGroupKey(rec){
   return [siteKey || 'no-company', countryKey, cityKey].join('|');
 }
 
+/* ── Jadvalda har kompaniyadan bitta asosiy kontakt; qolgani "Yana" tugmasi bilan ochiladi ── */
+var _icExpandedGroups = new Set();
+function orderIcContacts(recs){
+  if(recs.length < 2 || typeof pickWorkContact !== 'function') return recs;
+  var stage = Math.max.apply(null, recs.map(function(rec){ return getWorkContactStage(rec, {}); }));
+  var main = pickWorkContact(recs, stage);
+  return [main].concat(recs.filter(function(rec){ return rec !== main; }));
+}
+function toggleIcContacts(button){
+  var key = button.dataset.groupKey;
+  _icExpandedGroups = new Set(_icExpandedGroups.has(key)
+    ? Array.from(_icExpandedGroups).filter(function(item){ return item !== key; })
+    : Array.from(_icExpandedGroups).concat(key));
+  _renderInvestorCompaniesNow();
+  var next = Array.from(document.querySelectorAll('.ic-more')).find(function(item){ return item.dataset.groupKey === key; });
+  if(next) next.focus({ preventScroll: true });
+}
+function icMoreButtonHtml(key, hiddenCount, isExpanded){
+  return '<button type="button" class="ic-more" data-group-key="'+tgEscapeAttr(key)+'" aria-expanded="'+isExpanded+'" onclick="toggleIcContacts(this)">'+
+    (isExpanded ? 'Yig\'ish' : 'Yana '+hiddenCount+' ta')+'</button>';
+}
+
 _renderInvestorCompaniesMain = function(){
   // Avvalgi render'lardan qoldirilgan in-memory synthetic record'larni DB'dan olib tashlaymiz
   // (avvalgi bug — har render'da DB.investorCompanies o'sib boryotgan edi)
@@ -4143,7 +4165,11 @@ _renderInvestorCompaniesMain = function(){
       _seenLeadKeys[leadKey] = true;
       return true;
     });
-    recs = _dedupedRecs;
+    var _orderedRecs = orderIcContacts(_dedupedRecs);
+    var _isExpanded = _icExpandedGroups.has(group.key);
+    // Eksportyor ostida ochiladigan qatorlar to'liq chiqadi
+    var _canCollapse = _orderedRecs.length > 1 && !group._isHiddenChild;
+    recs = _canCollapse && !_isExpanded ? _orderedRecs.slice(0, 1) : _orderedRecs;
     recs.forEach(function(rec, recIdx){
       var isAiOpen = !!_investorAiOpen && String(_investorAiTargetId || '') === String(rec.id);
       var contact = {
@@ -4184,11 +4210,12 @@ _renderInvestorCompaniesMain = function(){
       // Faqat birinchi qator (parent)ga "—" qo'yiladi — har kompaniyada 1 ta dash
       if(!_hasVisibleContact && recIdx === 0) contactHtml += '<span style="color:var(--ta-gray-300)">—</span>';
       // "Lead topish" tugmasi — TradeAtlas va Jahon Tashqi Savdosi recordlar uchun
-      var _manbaLower = String(rec.manba || '').toLowerCase();
+      var _manbaLower = String(companyRec.manba || '').toLowerCase();
       var _isTaRec = _manbaLower.indexOf('tradeatlas') !== -1 || _manbaLower.indexOf('jahontashqisavdosi') !== -1 || _manbaLower === 'jts';
       if(_isTaRec && recIdx === 0){
-        contactHtml += '<div style="margin-top:8px;display:block"><button type="button" onclick="event.stopPropagation();findContactsForInvestorRecord(\''+rec.id+'\',this)" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.72rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 3px 8px rgba(124,58,237,.4);white-space:nowrap" title="Gemini orqali lead va email topish">🔍 Lead topish</button></div>';
+        contactHtml += '<div style="margin-top:8px;display:block"><button type="button" onclick="event.stopPropagation();findContactsForInvestorRecord(\''+companyRec.id+'\',this)" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.72rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 3px 8px rgba(124,58,237,.4);white-space:nowrap" title="Gemini orqali lead va email topish">🔍 Lead topish</button></div>';
       }
+      if(_canCollapse && recIdx === 0) contactHtml += icMoreButtonHtml(group.key, _orderedRecs.length - 1, _isExpanded);
       contactHtml += '</div>';
 
       var groupBorderStyle = recIdx === 0 ? 'border-top:2px solid transparent;' : '';
