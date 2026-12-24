@@ -2982,6 +2982,33 @@ function toggleIcContacts(button){
   var next = Array.from(document.querySelectorAll('.ic-more')).find(function(item){ return item.dataset.groupKey === key; });
   if(next) next.focus({ preventScroll: true });
 }
+var IC_ACTION_ICONS = {
+  send: '<path d="M17 20.5H7c-3 0-5-1.5-5-5v-7c0-3.5 2-5 5-5h10c3 0 5 1.5 5 5v7c0 3.5-2 5-5 5z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 9l-3.13 2.5c-1.03.82-2.72.82-3.75 0L7 9" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>',
+  schedule: '<path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.69 13.7h.01M15.69 16.7h.01M11.99 13.7h.02M11.99 16.7h.02M8.29 13.7h.02M8.29 16.7h.02" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  remove: '<path d="M21 5.98c-3.33-.33-6.68-.5-10.02-.5-1.98 0-3.96.1-5.94.3L3 5.98M8.5 4.97l.22-1.31C8.88 2.71 9 2 10.69 2h2.62c1.69 0 1.82.75 1.97 1.67l.22 1.3M18.85 9.14l-.65 10.07C18.09 20.78 18 22 15.21 22H8.79C6 22 5.91 20.78 5.8 19.21L5.15 9.14M10.33 16.5h3.33M9.5 12.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+function icActionButtonHtml(kind, title, onclick, content){
+  return '<button type="button" class="ic-act ic-act-'+kind+'" onclick="'+onclick+'" title="'+title+'" aria-label="'+title+'">'+
+    (content || '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'+IC_ACTION_ICONS[kind.split(' ')[0]]+'</svg>')+'</button>';
+}
+function icActionsHtml(rec){
+  if(!isAdmin) return '';
+  var isScheduled = !!(rec.emailSchedule && rec.emailSchedule.active);
+  return '<div>'+
+    (rec.email ? icActionButtonHtml('send', 'Xabar yuborish', 'openEmailModal(\''+rec.id+'\')') +
+      icActionButtonHtml('schedule'+(isScheduled ? ' is-on' : ''), isScheduled ? 'Rejalashtirilgan' : 'Email rejalashtirish', 'openScheduleModal(\''+rec.id+'\')') : '')+
+    icActionButtonHtml('ai', 'AI xat va tahlil', 'openInvestorAiWorkspace(\''+rec.id+'\')', 'AI')+
+    icActionButtonHtml('remove', 'O&#39;chirish', 'deleteRecord(\'investorCompanies\',\''+rec.id+'\')')+
+  '</div>';
+}
+/* Kompaniya qayerdan topilgani — tugma emas, oddiy yozuv */
+function icSourceHtml(rec, companyRec){
+  var source = String(rec.manba || rec.source || companyRec.manba || companyRec.source || '').toLowerCase();
+  var label = source.indexOf('apollo') !== -1 || ['csv-import', 'csv import', 'finder'].indexOf(source) !== -1 ? 'Apollo'
+    : source.indexOf('jahontashqisavdosi') !== -1 || source === 'jts' ? 'Jahon savdosi'
+    : source.indexOf('tradeatlas') !== -1 || source === 'trade' ? 'TradeAtlas' : '';
+  return label ? '<div class="ic-source">'+label+'</div>' : '';
+}
 function icMoreButtonHtml(key, hiddenCount, isExpanded){
   return '<button type="button" class="ic-more" data-group-key="'+tgEscapeAttr(key)+'" aria-expanded="'+isExpanded+'" onclick="toggleIcContacts(this)">'+
     (isExpanded ? 'Yig\'ish' : 'Yana '+hiddenCount+' ta')+'</button>';
@@ -3979,7 +4006,7 @@ _renderInvestorCompaniesMain = function(){
           '<button type="button" onclick="cancelInvestorSohaEdit()" style="background:var(--ta-gray-100);color:var(--ta-gray-700);border:none;border-radius:8px;padding:5px 10px;font-size:.7rem;cursor:pointer">Bekor</button>' +
         '</div>'
       : (sohaValue
-          ? '<div style="display:flex;align-items:flex-start;gap:6px;min-width:0"><span class="ic-soha-cell" style="font-size:.78rem;color:#1F2937;font-weight:500" title="'+tgEscapeAttr(sohaValue)+'">'+escHtml(sohaValue)+'</span>'+(isAdmin?'<button type="button" onclick="openInvestorSohaEdit(\''+sohaEditRecord.id+'\')" title="Soha tahrirlash" style="border:none;background:none;color:#3B4DFF;cursor:pointer;font-size:.82rem;line-height:1;padding:2px;flex-shrink:0">✏️</button>':'')+'</div>'
+          ? '<div style="display:flex;align-items:flex-start;gap:6px;min-width:0"><span class="ic-soha-cell" style="font-size:.78rem;color:#1F2937;font-weight:500" title="'+tgEscapeAttr(sohaValue)+'">'+escHtml(sohaValue)+'</span>'+(isAdmin?'<button type="button" onclick="openInvestorSohaEdit(\''+sohaEditRecord.id+'\')" title="Soha tahrirlash" aria-label="Soha tahrirlash" class="ic-edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button>':'')+'</div>'
           : (isAdmin
               ? '<button type="button" onclick="openInvestorSohaEdit(\''+sohaEditRecord.id+'\')" style="background:var(--ta-warning-50);color:var(--ta-warning-600);border:none;border-radius:8px;padding:5px 12px;font-size:.7rem;cursor:pointer;font-weight:500">Soha qo\'shish</button>'
               : '<span style="color:var(--ta-gray-300)">—</span>'));
@@ -4239,29 +4266,8 @@ _renderInvestorCompaniesMain = function(){
         html += '<td rowspan="'+recs.length+'" style="vertical-align:middle">'+sohaCell+'</td>';
       }
       /* Status badge va Action buttons — HAR LEAD UCHUN ALOHIDA (per-record, rowspan olib tashlandi) */
-      html += '<td style="vertical-align:middle">'+getEmailStatusBadge(rec)+'</td>';
-      var _abtn = 'width:30px;height:30px;border-radius:7px;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .2s ease;flex-shrink:0;';
-      var _srcBadge = '';
-      var _srcRaw = String(rec.manba || rec.source || companyRec.manba || companyRec.source || '').toLowerCase();
-      var _isApolloSource = _srcRaw.indexOf('apollo') !== -1 || _srcRaw === 'csv-import' || _srcRaw === 'csv import' || _srcRaw === 'finder';
-      var _isJtsSource = _srcRaw.indexOf('jahontashqisavdosi') !== -1 || _srcRaw === 'jts';
-      if(_isApolloSource){
-        _srcBadge = '<span title="Apollo" style="width:26px;height:26px;border-radius:7px;background:#FFE600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:4px"><img src="assets/apollo.ico" alt="Apollo" style="width:18px;height:18px;display:block"></span>';
-      } else if(_isJtsSource){
-        _srcBadge = '<span title="Jahon Tashqi Savdosi" style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 12h19M12 2.5c2.4 2.7 3.8 6 3.8 9.5s-1.4 6.8-3.8 9.5c-2.4-2.7-3.8-6-3.8-9.5s1.4-6.8 3.8-9.5z" stroke="currentColor" stroke-width="1.6"/></svg></span>';
-      } else if(_srcRaw.indexOf('tradeatlas') !== -1 || _srcRaw === 'trade'){
-        _srcBadge = '<span title="TradeAtlas" style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2637E0,#3B4DFF);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800;flex-shrink:0;margin-right:4px;letter-spacing:-.02em">TA</span>';
-      }
-      html += '<td class="ic-actions">' +
-        '<div>' +
-        _srcBadge +
-        (isAdmin
-          ? '<button style="'+_abtn+'background:transparent;padding:0" onclick="openInvestorAiWorkspace(\''+rec.id+'\')" title="AI xat va tahlil"><svg width="26" height="26" viewBox="0 0 24 24"><defs><radialGradient id="aiGrad'+rec.id+'" cx="50%" cy="40%" r="65%"><stop offset="0%" stop-color="#FFB554"/><stop offset="100%" stop-color="#F57C00"/></radialGradient></defs><circle cx="12" cy="12" r="11" fill="url(#aiGrad'+rec.id+')"/><text x="12" y="16" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#fff">Ai</text></svg></button>' +
-            (rec.email ? '<button style="'+_abtn+'background:#EFF4FF;color:#3B82F6" onclick="openEmailModal(\''+rec.id+'\')" title="Xabar yuborish" onmouseover="this.style.background=\'#3B82F6\';this.style.color=\'#fff\'" onmouseout="this.style.background=\'#EFF4FF\';this.style.color=\'#3B82F6\'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 20.5H7c-3 0-5-1.5-5-5v-7c0-3.5 2-5 5-5h10c3 0 5 1.5 5 5v7c0 3.5-2 5-5 5z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 9l-3.13 2.5c-1.03.82-2.72.82-3.75 0L7 9" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '') +
-            (rec.email ? '<button style="'+_abtn+'background:'+(rec.emailSchedule?.active?'#ECFDF5':'#F3F4F6')+';color:'+(rec.emailSchedule?.active?'#059669':'#6B7280')+'" onclick="openScheduleModal(\''+rec.id+'\')" title="Email rejalashtirish" onmouseover="this.style.background=\''+(rec.emailSchedule?.active?'#059669':'#6B7280')+'\';this.style.color=\'#fff\'" onmouseout="this.style.background=\''+(rec.emailSchedule?.active?'#ECFDF5':'#F3F4F6')+'\';this.style.color=\''+(rec.emailSchedule?.active?'#059669':'#6B7280')+'\'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 2v3M16 2v3M3.5 9.09h17M21 8.5V17c0 3-1.5 5-5 5H8c-3.5 0-5-2-5-5V8.5c0-3 1.5-5 5-5h8c3.5 0 5 2 5 5z" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.69 13.7h.01M15.69 16.7h.01M11.99 13.7h.02M11.99 16.7h.02M8.29 13.7h.02M8.29 16.7h.02" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '') +
-            '<button style="'+_abtn+'background:#FEF3F2;color:#EF4444" onclick="deleteRecord(\'investorCompanies\',\''+rec.id+'\')" title="O\'chirish" onmouseover="this.style.background=\'#EF4444\';this.style.color=\'#fff\'" onmouseout="this.style.background=\'#FEF3F2\';this.style.color=\'#EF4444\'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 5.98c-3.33-.33-6.68-.5-10.02-.5-1.98 0-3.96.1-5.94.3L3 5.98M8.5 4.97l.22-1.31C8.88 2.71 9 2 10.69 2h2.62c1.69 0 1.82.75 1.97 1.67l.22 1.3M18.85 9.14l-.65 10.07C18.09 20.78 18 22 15.21 22H8.79C6 22 5.91 20.78 5.8 19.21L5.15 9.14M10.33 16.5h3.33M9.5 12.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-          : '') +
-        '</div></td>';
+      html += '<td style="vertical-align:middle">'+getEmailStatusBadge(rec)+icSourceHtml(rec, companyRec)+'</td>';
+      html += '<td class="ic-actions">'+icActionsHtml(rec)+'</td>';
       html += '</tr>';
     });
 

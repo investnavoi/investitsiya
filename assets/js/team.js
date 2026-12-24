@@ -279,10 +279,6 @@
     var unBtn = document.getElementById('icUnassignedBtn');
     if(mineBtn) mineBtn.setAttribute('data-active', window._icOwnerFilter === 'mine' ? '1' : '0');
     if(unBtn) unBtn.setAttribute('data-active', window._icOwnerFilter === 'unassigned' ? '1' : '0');
-    if(mineBtn) mineBtn.style.background = window._icOwnerFilter === 'mine' ? '#3B4DFF' : 'var(--ta-gray-100)';
-    if(mineBtn) mineBtn.style.color = window._icOwnerFilter === 'mine' ? '#fff' : 'var(--ta-gray-700)';
-    if(unBtn) unBtn.style.background = window._icOwnerFilter === 'unassigned' ? '#D97706' : 'var(--ta-gray-100)';
-    if(unBtn) unBtn.style.color = window._icOwnerFilter === 'unassigned' ? '#fff' : 'var(--ta-gray-700)';
   }
   window.updateOwnerFilterButtons = updateOwnerFilterButtons;
 
@@ -304,11 +300,11 @@
       reserveHtml = '<span title="'+(byOther?'Boshqa a\'zo band qilgan':'Siz band qilgansiz')+'" style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:6px;background:'+(byOther?'#FEF3F2':'#ECFDF5')+';color:'+(byOther?'#DC2626':'#059669')+'">🔒 '+escOpt(memberName(resv.by))+'</span>'+
         (byOther ? '' : '<button type="button" onclick="event.stopPropagation();releaseLead(\''+rec.id+'\')" title="Bo\'shatish" style="border:none;background:none;color:#6B7280;cursor:pointer;font-size:.66rem;padding:0 2px">✕</button>');
     } else {
-      reserveHtml = '<button type="button" onclick="event.stopPropagation();reserveLead(\''+rec.id+'\')" title="Ustida ishlash uchun band qiling" style="border:1px solid var(--ta-gray-200);background:var(--ta-gray-50, #F9FAFB);color:#6B7280;cursor:pointer;font-size:.6rem;font-weight:600;padding:2px 7px;border-radius:6px">🔓 Band qilish</button>';
+      reserveHtml = '<button type="button" onclick="event.stopPropagation();reserveLead(\''+rec.id+'\')" title="Ustida ishlash uchun band qiling" class="ic-reserve">Band qilish</button>';
     }
     return '<div onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px">'+
         '<span style="width:7px;height:7px;border-radius:50%;background:'+dotColor+';flex:none"></span>'+
-        '<select onchange="event.stopPropagation();assignLeadOwner(\''+rec.id+'\',this.value)" title="Mas\'ulni tanlash" style="font-size:.64rem;font-weight:600;color:'+(owner?'#1F2937':'#9CA3AF')+';border:1px solid var(--ta-gray-200);border-radius:6px;padding:2px 6px;background:#fff;max-width:150px;cursor:pointer"'+
+        '<select onchange="event.stopPropagation();assignLeadOwner(\''+rec.id+'\',this.value)" title="Mas\'ulni tanlash" class="ic-owner" style="font-size:.64rem;font-weight:600;color:'+(owner?'#1F2937':'#9CA3AF')+';border:1px solid var(--ta-gray-200);border-radius:6px;padding:2px 6px;background:#fff;max-width:150px;cursor:pointer"'+
           (owner===mine?' data-mine="1"':'')+'>'+opts.join('')+'</select>'+
         reserveHtml+
       '</div>';
@@ -509,8 +505,8 @@
     });
     host.innerHTML =
       '<select id="icWhoAmI" onchange="setMyTeamMember(this.value)" title="Ushbu qurilmada kim ishlayapti" style="font-size:.7rem;font-weight:600;border:1px solid var(--ta-gray-200);border-radius:8px;padding:4px 8px;background:#fff;color:#1F2937;cursor:pointer">'+meOpts.join('')+'</select>'+
-      '<button id="icMyLeadsBtn" data-active="0" type="button" onclick="setOwnerFilter(\'mine\')" style="font-size:.7rem;font-weight:600;border:none;border-radius:8px;padding:5px 10px;cursor:pointer;background:var(--ta-gray-100);color:var(--ta-gray-700)">👤 Mening leadlarim</button>'+
-      '<button id="icUnassignedBtn" data-active="0" type="button" onclick="setOwnerFilter(\'unassigned\')" style="font-size:.7rem;font-weight:600;border:none;border-radius:8px;padding:5px 10px;cursor:pointer;background:var(--ta-gray-100);color:var(--ta-gray-700)">🅾️ Mas\'ulsiz</button>';
+      '<button id="icMyLeadsBtn" data-active="0" type="button" onclick="setOwnerFilter(\'mine\')" class="ic-filter">Mening leadlarim</button>'+
+      '<button id="icUnassignedBtn" data-active="0" type="button" onclick="setOwnerFilter(\'unassigned\')" class="ic-filter">Mas\'ulsiz</button>';
     updateOwnerFilterButtons();
   };
 

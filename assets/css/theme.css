@@ -205,9 +205,6 @@ option{color:#131B2E;background:#fff;}
 #ic-tbody tr.ic-group-row,#ic-tbody tr.ic-group-row td{background:transparent !important;}
 #ic-tbody tr.ic-row-parent,#ic-tbody tr.ic-row-child{border-left:0 !important;}
 .ta-btn[style*="background:"]{background:var(--card) !important;color:var(--text) !important;border:1px solid var(--border-strong) !important;}
-#bulkSendBtn{background:#3B4DFF !important;color:#fff !important;border-color:#3B4DFF !important;}
-#bulkDeleteBtn{background:var(--bad-soft) !important;color:var(--bad) !important;border-color:transparent !important;}
-#bulkAiBtn{background:var(--card) !important;color:var(--text) !important;border-color:var(--border-strong) !important;}
 .jvm-region{fill:#C6D3EA;}
 [data-bs-theme="dark"] .jvm-region{fill:#33415E;}
 
