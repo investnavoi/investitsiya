@@ -112,6 +112,13 @@ function meetingBoxHtml(rec, draft){
     '<form class="mt-form" data-meeting>' + meetingFieldsHtml(draft) + '<button type="submit" class="wk-go">Belgilash</button></form></div>';
 }
 
+/* Natijalar sahifasidan ish oynasiga o'tish: bosqich ro'yxati yoki aniq kompaniya */
+function openWorkFrom(stage, key){
+  showPage('investor');
+  openWorkStage(stage, { key: key || '' });
+  document.getElementById('workHost').scrollIntoView({ block: 'start' });
+}
+
 /* ── Taqvim (Natijalar → Uchrashuvlar) ── */
 (function(){
   'use strict';
@@ -150,10 +157,7 @@ function meetingBoxHtml(rec, draft){
 
   function openCompany(key){
     var company = companies.filter(function(c){ return c.key === key; })[0];
-    if(!company) return;
-    showPage('investor');
-    openWorkStage(company.stage, { key: key });
-    document.getElementById('workHost').scrollIntoView({ block: 'start' });
+    if(company) openWorkFrom(company.stage, key);
   }
 
   host.addEventListener('click', function(e){

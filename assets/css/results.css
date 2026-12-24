@@ -1,0 +1,43 @@
+/* ── Natijalar → Umumiy ── */
+.rs{display:grid;gap:20px;color:var(--text);}
+.rs-card{min-width:0;padding:28px 32px;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);}
+.rs-card h2{margin:0 0 18px;font-size:1.3rem;font-weight:600;}
+.rs-card header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}.rs-card header h2{margin:0;}
+.rs-note{margin:16px 0 0;color:var(--text3);font-size:.92rem;}
+.rs :is(.is-zero){color:var(--text3);}
+
+/* Bosqichlar: chapdan o'ngga yo'l */
+.rs-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none;}
+.rs-steps button{display:block;width:100%;height:100%;padding:20px 20px 20px 40px;border:0;color:#fff;text-align:left;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%,20px 50%);transition:filter .15s;}
+.rs-steps li:first-child button{padding-left:26px;border-radius:18px 0 0 18px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%);}
+.rs-steps li:last-child button{border-radius:0 18px 18px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,20px 50%);}
+.rs-steps li:nth-child(1) button{background:#3B4DFF;}.rs-steps li:nth-child(2) button{background:var(--sun);color:var(--sun-ink);}
+.rs-steps li:nth-child(3) button{background:#0B7F56;}.rs-steps li:nth-child(4) button{background:#6C46E8;}
+.rs-steps button:hover{filter:brightness(1.08);}
+.rs-steps b{display:block;font:600 2.2rem/1.1 var(--font-display);letter-spacing:-.04em;}.rs-steps span{display:block;margin-top:6px;font-weight:600;}.rs-steps small{font-size:.86rem;}
+
+.rs-periods{display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--bg2);}
+.rs-periods button{border:0;border-radius:99px;padding:9px 18px;background:none;color:var(--text2);font-weight:500;}
+.rs-periods button:hover{background:var(--card);}.rs-periods [aria-pressed="true"],.rs-periods [aria-pressed="true"]:hover{background:#3B4DFF;color:#fff;}
+.rs-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;}
+.rs-nums b{display:block;font:600 2.4rem/1.1 var(--font-display);letter-spacing:-.04em;}.rs-nums span{display:block;margin-top:4px;font-weight:500;}.rs-nums small{color:var(--text3);font-size:.86rem;}
+.rs-hint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding:18px 22px;border-radius:18px;background:var(--accent-soft);}.rs-hint p{margin:0;font-weight:500;}
+
+.rs-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;}.rs-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.rs-list,.rs-rank{margin:0;padding:0;list-style:none;}
+.rs-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:calc(100% + 24px);margin:0 -12px;padding:12px;border:0;border-radius:14px;background:none;color:var(--text);text-align:left;}
+.rs-list button:hover{background:var(--bg);}.rs-list b{font-weight:600;overflow-wrap:anywhere;}.rs-list span{grid-column:1;color:var(--text3);font-size:.9rem;overflow-wrap:anywhere;}
+.rs-list i{grid-column:2;grid-row:1 / span 2;align-self:center;font-style:normal;font-size:.9rem;font-weight:600;color:var(--accent-strong);text-align:right;}
+.rs-scroll{overflow-x:auto;}
+html .rs-table{width:100%;border-collapse:collapse;}
+html .rs-table :is(th,td){padding:12px 10px;border:0;border-bottom:1px solid var(--border);background:none !important;text-align:right;font-variant-numeric:tabular-nums;}
+html .rs-table thead th{color:var(--text3) !important;font-size:.86rem;font-weight:500;}html .rs-table :is(th,td):first-child{padding-left:14px;text-align:left;}html .rs-table tbody tr:last-child > *{border-bottom:0 !important;}
+html .rs-table tbody th{color:var(--text);font-weight:600;}html .rs-table tbody td{font-weight:600;}html .rs-table tbody .is-zero{font-weight:400;}html .rs-table .is-other th{color:var(--text3);font-weight:500;}
+.rs-rank li + li{margin-top:14px;}.rs-rank li > div:first-child{display:flex;justify-content:space-between;gap:12px;}.rs-rank b{font-weight:600;overflow-wrap:anywhere;}.rs-rank span{flex:none;color:var(--text2);font-variant-numeric:tabular-nums;}
+.rs-bar{height:8px;margin:6px 0 4px;border-radius:99px;background:var(--bg2);overflow:hidden;}.rs-bar i{display:block;height:100%;border-radius:99px;background:#3B4DFF;}
+.rs-rank small{color:var(--text3);font-size:.86rem;}
+@media(max-width:1100px){.rs-three{grid-template-columns:1fr;}}
+@media(max-width:999px){.rs-card{padding:22px 18px;}.rs-two{grid-template-columns:1fr;}.rs-nums{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .rs-steps{grid-template-columns:1fr;}.rs-steps li button,.rs-steps li:first-child button,.rs-steps li:last-child button{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center;padding:14px 18px;border-radius:14px;clip-path:none;}
+  .rs-steps b{grid-row:span 2;min-width:2.2em;font-size:1.7rem;}.rs-steps span{margin:0;}
+  .rs-periods{width:100%;}.rs-periods button{flex:1;padding:9px 4px;font-size:.82rem;white-space:nowrap;}}

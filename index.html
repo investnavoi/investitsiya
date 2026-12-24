@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="assets/css/theme.css?v=22">
 <link rel="stylesheet" href="assets/css/layout.css?v=29">
 <link rel="stylesheet" href="assets/css/workspace.css?v=18">
+<link rel="stylesheet" href="assets/css/results.css?v=1">
 <script src="assets/js/state.js?v=globus-v1"></script>
 <script src="assets/js/utils.js?v=globus-v1"></script>
 <script src="assets/js/default-data.js?v=globus-v1"></script>
@@ -60,14 +61,15 @@
 <script src="assets/js/auto-translate.js?v=globus-v1" defer></script>
 <script src="assets/js/admin-login.js?v=globus-v5" defer></script>
 <script src="assets/js/admin-forms.js?v=globus-v1" defer></script>
-<script src="assets/js/pipeline-crm.js?v=xat-2" defer></script>
+<script src="assets/js/pipeline-crm.js?v=natija-1" defer></script>
 <script src="assets/js/finder.js?v=globus-v1" defer></script>
 <script src="assets/js/globe.js?v=11" defer></script>
 <script src="assets/js/globe-map.js?v=3" defer></script>
 <script src="assets/js/workspace-data.js?v=8" defer></script>
 <script src="assets/js/letter-check.js?v=3" defer></script>
-<script src="assets/js/meetings.js?v=1" defer></script>
+<script src="assets/js/meetings.js?v=2" defer></script>
 <script src="assets/js/monthly-report.js?v=2" defer></script>
+<script src="assets/js/results.js?v=1" defer></script>
 <script src="assets/js/workspace-today.js?v=3" defer></script>
 <script src="assets/js/workspace.js?v=11" defer></script>
 <script src="assets/js/lead-intake.js?v=1" defer></script>
@@ -82,12 +84,12 @@
 <script src="assets/js/email-modal.js?v=lead-1" defer></script>
 <script src="assets/js/investor-companies.js?v=ish-1"></script>
 <script src="assets/js/excel-media.js?v=globus-v5" defer></script>
-<script src="assets/js/team.js?v=tugma-2"></script>
-<script src="assets/js/forum-detail.js?v=lead-1"></script>
+<script src="assets/js/team.js?v=natija-1"></script>
+<script src="assets/js/forum-detail.js?v=natija-1"></script>
 <script src="assets/js/intl-forums.js?v=globus-v1"></script>
 <script src="assets/js/csv-import.js?v=globus-v1" defer></script>
 <script src="assets/js/admin-lists.js?v=tez-1"></script>
-<script src="assets/js/navigation.js?v=top-2"></script>
+<script src="assets/js/navigation.js?v=natija-1"></script>
 <script src="assets/js/render-pages.js?v=globus-v8"></script>
 <script src="assets/js/app-init.js?v=tugma-1"></script>
 <script src="assets/js/gmail.js?v=globus-v1" defer></script>
@@ -1865,122 +1867,23 @@ setTimeout(function(){
 <!-- ===== PAGE: PIPELINE (M5+M6: Outreach + CRM) ===== -->
 <div class="page" id="page-pipeline">
   <div style="max-width:1600px;margin:0 auto;padding:1.2rem 1.8rem;">
-    <!-- TailAdmin-style header -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem">
-      <div>
-        <h2 style="font-size:1.1rem;font-weight:700;color:var(--text);margin:0;letter-spacing:-.02em">Analitika va CRM</h2>
-        <nav style="display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--text3);margin-top:4px">
-          <a href="javascript:void(0)" onclick="showPage(HOME_PAGE)" style="color:#3B4DFF;text-decoration:none">Bosh sahifa</a>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-          <span>Analitika va CRM</span>
-        </nav>
-      </div>
-      <div style="display:flex;gap:.5rem;align-items:center">
-        <select id="crm-period-select" onchange="renderCrmDashboard()" style="font-size:.68rem;padding:5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);cursor:pointer">
-          <option value="all">Barchasi</option>
-          <option value="today">Bugun</option>
-          <option value="week">Shu hafta</option>
-          <option value="month" selected>Shu oy</option>
-          <option value="quarter">Shu chorak</option>
-          <option value="year">Shu yil</option>
-        </select>
-        <button class="btn btn-ghost btn-sm" onclick="renderCrmDashboard()" style="font-size:.65rem;padding:4px 10px">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-        </button>
-      </div>
-    </div>
+    <!-- Investorlar jadvali davr filtri shu ro'yxat orqali hisoblanadi -->
+    <select id="crm-period-select" hidden aria-hidden="true"><option value="all">Barchasi</option><option value="today">Bugun</option><option value="week">Shu hafta</option><option value="month">Shu oy</option><option value="quarter">Shu chorak</option><option value="year">Shu yil</option></select>
 
     <!-- CRM Sub-tabs -->
-    <div class="pg-split is-tabs">
-    <div style="display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.2rem;overflow-x:auto" id="crm-tabs">
-      <button class="crm-tab active" onclick="switchCrmTab('dashboard')" id="crmtab-dashboard">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        Dashboard
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('funnel')" id="crmtab-funnel">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
-        Funnel
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('companies')" id="crmtab-companies">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        Kompaniyalar
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('meetings')" id="crmtab-meetings">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        Uchrashuvlar
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('activities')" id="crmtab-activities">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        Faoliyatlar
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('geo')" id="crmtab-geo">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
-        Geografiya
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('reports')" id="crmtab-reports">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        Hisobotlar
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('mailbox')" id="crmtab-mailbox">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        Mailbox
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('kanban')" id="crmtab-kanban">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-        Kanban
-      </button>
-      <button class="crm-tab" onclick="switchCrmTab('settings')" id="crmtab-settings">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-        Sozlamalar
-      </button>
+    <div>
+    <div style="display:flex;margin-bottom:20px;overflow-x:auto" id="crm-tabs">
+      <button type="button" class="crm-tab active" onclick="switchCrmTab('dashboard')" id="crmtab-dashboard">Umumiy</button>
+      <button type="button" class="crm-tab" onclick="switchCrmTab('meetings')" id="crmtab-meetings">Uchrashuvlar</button>
+      <button type="button" class="crm-tab" onclick="switchCrmTab('reports')" id="crmtab-reports">Oylik hisobot</button>
+      <button type="button" class="crm-tab" onclick="switchCrmTab('settings')" id="crmtab-settings">Sozlamalar</button>
     </div>
     <div class="pg-main">
 
     <!-- ═══ TAB: EXECUTIVE DASHBOARD ═══ -->
-    <div class="crm-section" id="crm-sec-dashboard">
-      <!-- KPI Tree -->
-      <div id="crm-kpi-tree" style="margin-bottom:1.4rem"></div>
+    <div class="crm-section" id="crm-sec-dashboard"></div>
 
-      <!-- Jamoa monitoringi (team.js) -->
-      <div id="team-dashboard"></div>
-
-      <!-- Top yo'nalishlar (full width, first) -->
-      <div style="margin-bottom:1rem">
-        <div class="tcard" style="border-radius:14px;">
-          <div class="tc-head" style="padding:.9rem 1.1rem .5rem"><div class="tc-title" style="font-size:.88rem;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>Top yo'nalishlar</div></div>
-          <div id="crm-industry-chart" style="padding:.8rem 1.1rem;min-height:220px"></div>
-        </div>
-      </div>
-
-      <!-- Lavozim + Qit'alar — side by side, smaller -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem" class="crm-chart-row">
-        <div class="tcard" style="border-radius:14px;">
-          <div class="tc-head" style="padding:.7rem 1rem .4rem"><div class="tc-title" style="font-size:.78rem;font-weight:700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0110 10"/><line x1="12" y1="12" x2="12" y2="2"/><line x1="12" y1="12" x2="22" y2="12"/></svg>Javob beruvchilar lavozimi</div></div>
-          <div id="crm-position-chart" style="padding:.6rem 1rem;min-height:180px;font-size:.75rem"></div>
-        </div>
-        <div class="tcard" style="border-radius:14px;">
-          <div class="tc-head" style="padding:.7rem 1rem .4rem"><div class="tc-title" style="font-size:.78rem;font-weight:700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Qit'alar bo'yicha taqsimot</div></div>
-          <div id="crm-continent-chart" style="padding:.6rem 1rem;min-height:180px;font-size:.75rem"></div>
-        </div>
-      </div>
-
-      <!-- Javob vaqti (davlat mahalliy vaqti bo'yicha) -->
-      <div style="margin-bottom:1rem">
-        <div class="tcard" style="border-radius:14px;">
-          <div class="tc-head" style="padding:.85rem 1.1rem .4rem"><div class="tc-title" style="font-size:.82rem;font-weight:700"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Javob kelgan vaqt (davlat mahalliy vaqti)</div><div style="font-size:.62rem;color:var(--text3);margin-top:2px;margin-left:22px">Kompaniyaning davlati vaqt zonasida javob kelgan soatlar taqsimoti</div></div>
-          <div id="crm-reply-hour-chart" style="padding:.4rem 1rem 1rem;min-height:240px;font-size:.75rem"></div>
-        </div>
-      </div>
-
-      <!-- Chart row 3: Latest Activities -->
-      <div style="margin-bottom:1rem">
-        <div class="tcard" style="border-radius:14px;">
-          <div class="tc-head" style="padding:.9rem 1.1rem .5rem"><div class="tc-title" style="font-size:.88rem;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>So'nggi faoliyatlar</div></div>
-          <div id="crm-latest-activities" style="padding:.6rem 1rem;max-height:280px;overflow-y:auto"></div>
-        </div>
-      </div>
-    </div>
-
+    <!-- Funnel, Kompaniyalar, Faoliyatlar, Geografiya, Mailbox va Kanban menyudan olingan: ma'lumoti yo'q yoki boshqa sahifani takrorlaydi -->
     <!-- ═══ TAB: FUNNEL & PIPELINE ═══ -->
     <div class="crm-section" id="crm-sec-funnel" style="display:none">
 
@@ -2251,6 +2154,7 @@ setTimeout(function(){
     <!-- ═══ TAB: REPORTS (Hisobotlar) ═══ -->
     <div class="crm-section" id="crm-sec-reports" style="display:none">
       <section id="monthlyReport" aria-label="Oylik hisobot"></section>
+      <div hidden>
 
       <!-- Period selector + export buttons -->
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem">
@@ -2417,6 +2321,7 @@ setTimeout(function(){
       </div>
 
     </div>
+    </div>
 
     <!-- ═══ TAB: MAILBOX ═══ -->
     <div class="crm-section" id="crm-sec-mailbox" style="display:none">
@@ -2562,7 +2467,8 @@ setTimeout(function(){
 
     <!-- ===== TAB: SETTINGS (Sozlamalar) ===== -->
     <div class="crm-section" id="crm-sec-settings" style="display:none">
-      <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:1.2rem;">⚙️ CRM Sozlamalari</h3>
+      <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:1.2rem;">Sozlamalar</h3>
+      <div hidden>
 
       <!-- 12.1 Pipeline bosqichlari -->
       <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:1.2rem;margin-bottom:1.2rem;">
@@ -2604,30 +2510,31 @@ setTimeout(function(){
 
       <!-- 12.5 Bildirishnoma sozlamalari -->
       <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:1.2rem;margin-bottom:1.2rem;">
-        <h4 style="font-size:.95rem;font-weight:700;margin-bottom:.8rem;">🔔 Bildirishnoma sozlamalari (Notifications)</h4>
+        <h4 style="font-size:.95rem;font-weight:700;margin-bottom:.8rem;">Bildirishnomalar</h4>
         <p style="font-size:.78rem;color:#64748b;margin-bottom:.8rem;">Qaysi hodisalarda bildirishnoma olishni sozlang</p>
         <div style="display:grid;gap:.6rem;" id="settings-notifications">
           <label style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;cursor:pointer;">
             <input type="checkbox" id="notif-new-reply" checked style="width:18px;height:18px;accent-color:#3b82f6;"> Yangi email javob kelganda
           </label>
-          <label style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;cursor:pointer;">
+          <label hidden>
             <input type="checkbox" id="notif-stage-change" checked style="width:18px;height:18px;accent-color:#3b82f6;"> Pipeline bosqich o'zgarganda
           </label>
-          <label style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;cursor:pointer;">
+          <label hidden>
             <input type="checkbox" id="notif-zoom-remind" checked style="width:18px;height:18px;accent-color:#3b82f6;"> Zoom uchrashuv eslatmasi (30 min oldin)
           </label>
-          <label style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;cursor:pointer;">
+          <label hidden>
             <input type="checkbox" id="notif-weekly-digest" checked style="width:18px;height:18px;accent-color:#3b82f6;"> Haftalik hisobot (Weekly Digest)
           </label>
-          <label style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;cursor:pointer;">
+          <label hidden>
             <input type="checkbox" id="notif-followup" checked style="width:18px;height:18px;accent-color:#3b82f6;"> Follow-up eslatmasi
           </label>
         </div>
       </div>
 
+      </div>
       <!-- 12.6 Gmail integratsiyasi -->
       <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:1.2rem;margin-bottom:1.2rem;">
-        <h4 style="font-size:.95rem;font-weight:700;margin-bottom:.8rem;">📧 Gmail sozlamalari (Email Integration)</h4>
+        <h4 style="font-size:.95rem;font-weight:700;margin-bottom:.8rem;">Gmail ulanishi</h4>
         <p style="font-size:.78rem;color:#64748b;margin-bottom:.8rem;">Gmail OAuth Client ID va integratsiya holati</p>
         <div style="display:flex;gap:.5rem;align-items:center;margin-bottom:.8rem;">
           <input type="text" id="settings-gmail-client-id" placeholder="Google OAuth Client ID..." style="flex:1;padding:.45rem .7rem;border:1px solid #d1d5db;border-radius:8px;font-size:.78rem;">
@@ -2638,18 +2545,18 @@ setTimeout(function(){
 
       <!-- 12.7 Ma'lumotlarni eksport/import -->
       <div style="background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:1.2rem;margin-bottom:1.2rem;">
-        <h4 style="font-size:.95rem;font-weight:700;margin-bottom:.8rem;">💾 Ma'lumotlar (Data Management)</h4>
-        <p style="font-size:.78rem;color:#64748b;margin-bottom:.8rem;">CRM ma'lumotlarini eksport yoki import qilish</p>
+        <h4 style="font-size:.95rem;font-weight:700;margin-bottom:.8rem;">Zaxira nusxa</h4>
+        <p style="font-size:.78rem;color:#64748b;margin-bottom:.8rem;">Bazani kompyuterga saqlash yoki saqlangan fayldan tiklash</p>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
           <button onclick="exportCrmData()" style="padding:.5rem 1rem;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:.82rem;cursor:pointer;">📥 Eksport (JSON)</button>
           <button onclick="document.getElementById('crm-import-file').click()" style="padding:.5rem 1rem;background:#059669;color:#fff;border:none;border-radius:8px;font-size:.82rem;cursor:pointer;">📤 Import (JSON)</button>
           <input type="file" id="crm-import-file" accept=".json" onchange="importCrmData(event)" style="display:none;">
-          <button onclick="resetCrmData()" style="padding:.5rem 1rem;background:#ef4444;color:#fff;border:none;border-radius:8px;font-size:.82rem;cursor:pointer;">🗑️ Barcha CRM ma'lumotlarini tozalash</button>
+          <button hidden onclick="resetCrmData()" style="padding:.5rem 1rem;background:#ef4444;color:#fff;border:none;border-radius:8px;font-size:.82rem;cursor:pointer;">🗑️ Barcha CRM ma'lumotlarini tozalash</button>
         </div>
       </div>
 
       <!-- Saqlash tugmasi -->
-      <div style="text-align:right;margin-top:1rem;">
+      <div hidden style="text-align:right;margin-top:1rem;">
         <button onclick="saveCrmSettings()" style="padding:.6rem 1.8rem;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(59,130,246,.3);">💾 Sozlamalarni saqlash</button>
       </div>
     </div><!-- /crm-sec-settings -->

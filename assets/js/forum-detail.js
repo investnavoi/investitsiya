@@ -3949,7 +3949,7 @@ _renderInvestorCompaniesMain = function(){
     if(sidebarBadge) sidebarBadge.textContent = window._icStats.jami;
   } catch(_e){}
   // Pipeline CRM mavjud bo'lsa qayta render
-  try { if(typeof renderCrmDashboard === 'function' && document.getElementById('crm-kpi-tree')) renderCrmDashboard(); } catch(_e){}
+  try { if(typeof renderCrmDashboard === 'function') renderCrmDashboard(); } catch(_e){}
   console.log('[KPI override] Jami:', visibleGroups.length, '| Tayyor:', vTayyor, '| Email:', vEmailSent+'/'+vHasEmail, '| Apollo:', Object.keys(visibleApolloGroups).length, '| TA:', Object.keys(visibleTaGroups).length);
   var icTotalPages = Math.max(1, Math.ceil(visibleGroups.length / IC_PAGE_SIZE));
   if(_icPage > icTotalPages) _icPage = icTotalPages;
