@@ -1,10 +1,27 @@
 /* ═══ GEMINI CONFIG (must be first) ═══ */
 // API kalit Firebase'dan yuklanadi, agar yo'q bo'lsa fallback
 var GEMINI_KEY = (window._apiKeys && window._apiKeys.gemini) || '';
-// Faqat ishlaydigan modellar — 2.0-flash va lite YOQILMAGAN, faqat 2.5-flash ishlaydi
-// Gemini 2.5 Flash first (250K token quota), Gemma as fallback
-// Gemma first — has much higher free-tier daily limit (14,400 RPD vs Gemini 2.5 Flash 250 RPD)
-const GEMINI_MODELS = ['gemma-3-27b-it','gemma-3-12b-it','gemma-3-4b-it','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite'];
+// Modellar — FAQAT shu yerda almashtiriladi (2026-12-23 da tekshirilgan).
+// O'chirilish sanalari: https://ai.google.dev/gemini-api/docs/deprecations
+// GEMINI_MODELS — tez va arzon: tarjima, qidiruv, qisqa JSON javoblar.
+const GEMINI_MODELS = ['gemini-3.5-flash-lite','gemini-4-hydrogen','gemini-3.8-flash','gemma-4-31b-it'];
+// GEMINI_MODELS_QUALITY — uzun matnlar: AI tahlil va xat zaxirasi.
+const GEMINI_MODELS_QUALITY = ['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite'];
+// GEMINI_MODELS_SEARCH — google_search bilan. Kalitlarning bepul tarifida hozir faqat birinchisi qidira oladi.
+const GEMINI_MODELS_SEARCH = ['gemini-2.5-flash-lite','gemini-3.5-flash-lite','gemini-3.8-flash'];
+const GEMINI_TIMEOUT_MS = 45000;
+// Yangi modellarda fikrlash tokenlari ham limitga kiradi — juda kichik limit javobni kesib qo'yadi
+const GEMINI_MIN_OUTPUT_TOKENS = 2048;
+
+function _withMinOutputTokens(body){
+  var cfg = (body && body.generationConfig) || {};
+  if(!cfg.maxOutputTokens || cfg.maxOutputTokens >= GEMINI_MIN_OUTPUT_TOKENS) return body;
+  return Object.assign({}, body, { generationConfig: Object.assign({}, cfg, { maxOutputTokens: GEMINI_MIN_OUTPUT_TOKENS }) });
+}
+// Modelning ichki fikrlash qismlarini tashlab, faqat javob matnini qaytaradi
+function _geminiPartsText(parts){
+  return (parts || []).filter(function(p){ return p && !p.thought; }).map(function(p){ return p.text || ''; }).join('');
+}
 
 function getGeminiKey(){
   if(window._apiKeys && window._apiKeys.gemini) return window._apiKeys.gemini;
@@ -36,19 +53,18 @@ async function callGemini(body, _retryCount, _keyIdx){
 
   // Tools (google_search) bo'lsa Gemma'ni o'tkazib yuboramiz — Gemma tools'ni qo'llamaydi
   var hasTools = body && Array.isArray(body.tools) && body.tools.length > 0;
-  for(var m=0; m<GEMINI_MODELS.length; m++){
+  var models = hasTools ? GEMINI_MODELS_SEARCH : GEMINI_MODELS;
+  for(var m=0; m<models.length; m++){
     try {
-      var modelName = GEMINI_MODELS[m];
-      // Tools bor bo'lsa Gemma modellarni skip qilamiz
-      if(hasTools && modelName.indexOf('gemma') !== -1) continue;
+      var modelName = models[m];
       // Gemma modellar JSON mode'ni qo'llab-quvvatlamaydi — clone qilib responseMimeType ni olib tashlaymiz
-      var bodyToSend = body;
+      var bodyToSend = _withMinOutputTokens(body);
       if(modelName.indexOf('gemma') !== -1 && body && body.generationConfig && (body.generationConfig.responseMimeType || body.generationConfig.responseSchema)){
         bodyToSend = JSON.parse(JSON.stringify(body));
         delete bodyToSend.generationConfig.responseMimeType;
         delete bodyToSend.generationConfig.responseSchema;
       }
-      var resp = await fetch(geminiUrl(modelName, key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(bodyToSend)});
+      var resp = await fetch(geminiUrl(modelName, key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(bodyToSend),signal:AbortSignal.timeout(GEMINI_TIMEOUT_MS)});
       if(resp.ok){
         var data = await resp.json();
         if(data.candidates && data.candidates[0]) return data;
@@ -60,6 +76,8 @@ async function callGemini(body, _retryCount, _keyIdx){
       // 429 = rate limit / quota
       if(resp.status === 429){
         var isQuota = errMsg.indexOf('quota') !== -1 || errMsg.indexOf('Quota') !== -1;
+        // Kvota har bir modelga alohida — avval keyingi modelni sinaymiz
+        if(isQuota && m + 1 < models.length){ console.warn('Gemini '+modelName+' kvotasi tugadi → keyingi model'); continue; }
         // Try next API key if quota exhausted
         if(isQuota && keyIdx + 1 < keys.length){
           console.warn('Gemini key #'+(keyIdx+1)+' kvota tugadi → key #'+(keyIdx+2)+' ga o\'tilmoqda');
@@ -80,8 +98,8 @@ async function callGemini(body, _retryCount, _keyIdx){
           return callGemini(body, retryCount+1, keyIdx);
         }
       }
-      console.log('Gemini '+GEMINI_MODELS[m]+' xato:', errMsg);
-    } catch(e){ console.log('Gemini '+GEMINI_MODELS[m]+' fetch error:',e); }
+      console.log('Gemini '+models[m]+' xato:', errMsg);
+    } catch(e){ console.log('Gemini '+models[m]+' fetch error:',e); }
   }
   throw new Error('Gemini API xato. 15 soniya kutib qayta urinib ko\'ring.');
 }
@@ -115,8 +133,8 @@ async function callGeminiStream(messages, opts, onChunk){
   var lastErr = null;
   for(var ki = 0; ki < keys.length; ki++){
     var key = keys[ki];
-    for(var m = 0; m < GEMINI_MODELS.length; m++){
-      var modelName = GEMINI_MODELS[m];
+    for(var m = 0; m < GEMINI_MODELS_QUALITY.length; m++){
+      var modelName = GEMINI_MODELS_QUALITY[m];
       // Gemma modellar systemInstruction'ni qo'llamaydi — clone qilib system'ni user'ga qo'shamiz
       var bodyToSend = body;
       if(modelName.indexOf('gemma') !== -1){
@@ -166,7 +184,7 @@ async function callGeminiStream(messages, opts, onChunk){
               var payload = JSON.parse(dataStr);
               var cand0 = (payload.candidates || [])[0] || {};
               var parts = ((cand0.content || {}).parts) || [];
-              var delta = parts.map(function(p){ return (p && p.text) || ''; }).join('');
+              var delta = _geminiPartsText(parts);
               if(cand0.finishReason) finishReason = String(cand0.finishReason);
               if(delta){ full += delta; if(typeof onChunk === 'function') onChunk(delta, full); }
             } catch(_pe){ /* malformed chunk — skip */ }
@@ -273,6 +291,6 @@ function safeParseJSON(raw){
 
 function geminiText(data){
   if(data && data.candidates && data.candidates[0] && data.candidates[0].content)
-    return data.candidates[0].content.parts[0].text || '';
+    return _geminiPartsText(data.candidates[0].content.parts);
   return '';
 }

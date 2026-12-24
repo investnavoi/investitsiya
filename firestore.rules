@@ -92,6 +92,20 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    /* CRM faoliyatlari, Ijro intizomi, World Bank keshi */
+    match /crmActivities/{id} {
+      allow read: if publicRead();
+      allow write: if isAdmin();
+    }
+    match /appMeta/{id} {
+      allow read: if publicRead();
+      allow write: if isAdmin();
+    }
+    match /worldBankData/{id} {
+      allow read: if publicRead();
+      allow write: if isAdmin();
+    }
+
     /* Settings — public read, admin write */
     match /settings/{id} {
       allow read: if publicRead();

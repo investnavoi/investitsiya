@@ -169,7 +169,7 @@ async function generateProductCompositionAI(product){
   var res = await callOpenAI(
     [ { role:'system', content:'You are a precise materials/chemistry expert. Return only valid JSON.' },
       { role:'user', content:prompt } ],
-    { model:(window.OPENAI_MODEL_MINI || 'gpt-4o-mini'), jsonMode:true, temperature:0.2, maxTokens:500, timeoutMs:30000 }
+    { model:OPENAI_MODEL_MINI, jsonMode:true, maxTokens:500, timeoutMs:30000 }
   );
   var parsed = (typeof safeParseOpenAIJson === 'function') ? safeParseOpenAIJson(res.content) : JSON.parse(res.content);
   var comps = (parsed && (parsed.components || parsed.composition || parsed.tarkib)) || [];
@@ -180,7 +180,7 @@ async function generateProductCompositionAI(product){
 }
 
 /* Tarkib uchun rang palitrasi. */
-var _COMPOSITION_COLORS = ['#465fff','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#ec4899','#84cc16'];
+var _COMPOSITION_COLORS = ['#3B4DFF','#10b981','#f59e0b','#8b5cf6','#ef4444','#06b6d4','#ec4899','#84cc16'];
 
 /* Registry — lazy AI enhancement uchun uid → product. */
 var _COMP_REGISTRY = {};
@@ -217,11 +217,11 @@ function buildProductCompositionHtml(product, opts){
   if(info.source === 'ai' || info.source === 'manual'){
     badge = '<span style="font-size:.56rem;color:#10b981;background:rgba(16,185,129,.1);padding:1px 6px;border-radius:6px;margin-left:6px">✓ aniq</span>';
   } else if(info.specific){
-    badge = '<span style="font-size:.56rem;color:#465fff;background:rgba(70,95,255,.1);padding:1px 6px;border-radius:6px;margin-left:6px">tipik tarkib</span>';
-    if(hasKey) aiBtn = '<button onclick="enhanceCompositionAI(\''+uid+'\')" style="margin-left:8px;font-size:.56rem;font-weight:700;color:#7c3aed;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:6px;padding:2px 8px;cursor:pointer">🧠 AI bilan aniqlashtirish</button>';
+    badge = '<span style="font-size:.56rem;color:#3B4DFF;background:rgba(59,77,255,.1);padding:1px 6px;border-radius:6px;margin-left:6px">tipik tarkib</span>';
+    if(hasKey) aiBtn = '<button onclick="enhanceCompositionAI(\''+uid+'\')" style="margin-left:8px;font-size:.56rem;font-weight:700;color:#6C5CFF;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:6px;padding:2px 8px;cursor:pointer">🧠 AI bilan aniqlashtirish</button>';
   } else {
     badge = '<span style="font-size:.56rem;color:#f59e0b;background:rgba(245,158,11,.12);padding:1px 6px;border-radius:6px;margin-left:6px">≈ taxminiy</span>';
-    if(hasKey) aiBtn = '<button onclick="enhanceCompositionAI(\''+uid+'\')" style="margin-left:8px;font-size:.56rem;font-weight:700;color:#7c3aed;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:6px;padding:2px 8px;cursor:pointer">🧠 Aniq tarkibni hisoblash</button>';
+    if(hasKey) aiBtn = '<button onclick="enhanceCompositionAI(\''+uid+'\')" style="margin-left:8px;font-size:.56rem;font-weight:700;color:#6C5CFF;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:6px;padding:2px 8px;cursor:pointer">🧠 Aniq tarkibni hisoblash</button>';
   }
 
   var titleRow = opts.hideTitle ? '' :
@@ -241,7 +241,7 @@ async function enhanceCompositionAI(uid){
   var product = _COMP_REGISTRY[uid];
   if(!el || !product) return;
   // Loading holati
-  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:.7rem;color:#7c3aed;padding:.4rem"><span style="width:14px;height:14px;border:2px solid #7c3aed;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin 0.7s linear infinite"></span> AI aniq tarkibni hisoblamoqda...</div>';
+  el.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:.7rem;color:#6C5CFF;padding:.4rem"><span style="width:14px;height:14px;border:2px solid #6C5CFF;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin 0.7s linear infinite"></span> AI aniq tarkibni hisoblamoqda...</div>';
   try {
     await generateProductCompositionAI(product);  // kesh yoziladi
     el.outerHTML = buildProductCompositionHtml(product);  // kesh'dan ANIQ qayta render

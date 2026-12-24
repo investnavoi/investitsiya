@@ -43,9 +43,30 @@ function dateToDisplay(s){
   return s;
 }
 function fmtMoney(v){const n=parseFloat(v)||0;if(n>=1e6)return`$${(n/1e6).toFixed(1)}M`;if(n>=1000)return`$${(n/1000).toFixed(0)}K`;return`$${n}`;}
+// Vaqt + tasodifiy son: ikki xodim bir vaqtda qo'shsa ham ID to'qnashmaydi.
+// (Date.now()*1000 Number.MAX_SAFE_INTEGER dan kichik, ID raqam bo'lib qoladi.)
 function nextId(arr){
-  const nums = (arr||[]).map(r=>Number(r&&r.id)).filter(n=>Number.isFinite(n));
-  return nums.length ? Math.max(...nums)+1 : 1;
+  const fresh = Date.now()*1000 + Math.floor(Math.random()*1000);
+  return (arr||[]).reduce((max,r)=>{
+    const n = Number(r&&r.id);
+    return Number.isSafeInteger(n) && n >= max ? n+1 : max;
+  }, fresh);
+}
+// Yangi yozuvni qo'shadi; baza rad etsa ro'yxatdan qaytarib oladi va false qaytaradi.
+const _pendingNewRecords = new Set();
+async function saveNewRecord(colName, rec){
+  if(_pendingNewRecords.has(colName)) return false; // tugma ikki marta bosilgan
+  _pendingNewRecords.add(colName);
+  DB[colName] = [...(DB[colName]||[]), rec];
+  try {
+    const isSaved = typeof fbSave!=='function' || await fbSave(colName, rec);
+    if(isSaved) return true;
+    DB[colName] = DB[colName].filter(r=>r!==rec);
+    if(typeof setLocalCollectionBackup==='function') setLocalCollectionBackup(colName, DB[colName]);
+    return false;
+  } finally {
+    _pendingNewRecords.delete(colName);
+  }
 }
 function getInitials(name=''){return(name.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase())||'??';}
 function v(id){const el=document.getElementById(id);return el?el.value.trim():'';}
@@ -86,7 +107,7 @@ function toast(msg,type='success'){
     w.style.cssText = 'position:fixed!important;bottom:20px!important;right:20px!important;z-index:2147483647!important;display:flex!important;flex-direction:column-reverse!important;gap:8px!important;pointer-events:none!important;max-width:400px!important;';
     (document.body || document.documentElement).appendChild(w);
   }
-  var colors = {success:'linear-gradient(135deg,#059669,#06D6A0)', error:'linear-gradient(135deg,#dc2626,#EF233C)', info:'linear-gradient(135deg,#4361EE,#4895ef)', loading:'linear-gradient(135deg,#334155,#475569)'};
+  var colors = {success:'linear-gradient(135deg,#059669,#06D6A0)', error:'linear-gradient(135deg,#dc2626,#EF233C)', info:'linear-gradient(135deg,#3B4DFF,#4895ef)', loading:'linear-gradient(135deg,#5C689B,#7280B5)'};
   var d=document.createElement('div');
   d.innerHTML=msg;
   d.style.cssText = 'padding:12px 18px!important;border-radius:10px!important;font-size:13px!important;font-weight:600!important;color:#fff!important;box-shadow:0 8px 30px rgba(0,0,0,.4)!important;max-width:380px!important;pointer-events:auto!important;background:'+(colors[type]||colors.success)+'!important;animation:navNotifIn .25s ease!important;';

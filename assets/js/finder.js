@@ -225,7 +225,7 @@ function renderFinderTargetFilters(){
     var isOpen = !!_finderTargetOpenGroups[group.name] || search.length>0;
     var div = document.createElement('div');
     if(group.isCore){
-      div.style.cssText = 'background:linear-gradient(135deg,rgba(70,95,255,.04),rgba(70,95,255,.08));border:1px solid rgba(70,95,255,.15);border-radius:8px;margin-bottom:4px';
+      div.style.cssText = 'background:linear-gradient(135deg,rgba(59,77,255,.04),rgba(59,77,255,.08));border:1px solid rgba(59,77,255,.15);border-radius:8px;margin-bottom:4px';
     } else {
       div.style.cssText = 'border-top:1px solid #F3F4F6;padding:0';
     }
@@ -237,18 +237,18 @@ function renderFinderTargetFilters(){
     var left = document.createElement('span');
     left.style.cssText = 'display:flex;align-items:center;gap:10px';
     var cb = document.createElement('div');
-    cb.style.cssText = 'width:15px;height:15px;border-radius:4px;border:1.5px solid '+(allChecked?'#465fff':'#D1D5DB')+';background:'+(allChecked?'#465fff':'#fff')+';display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s';
+    cb.style.cssText = 'width:15px;height:15px;border-radius:4px;border:1.5px solid '+(allChecked?'#3B4DFF':'#D1D5DB')+';background:'+(allChecked?'#3B4DFF':'#fff')+';display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s';
     if(allChecked) cb.innerHTML = '<span style="color:#fff;font-size:9px;font-weight:700">✓</span>';
-    else if(someChecked) { cb.style.background='#465fff'; cb.style.borderColor='#465fff'; cb.innerHTML='<span style="color:#fff;font-size:9px;font-weight:700">−</span>'; }
+    else if(someChecked) { cb.style.background='#3B4DFF'; cb.style.borderColor='#3B4DFF'; cb.innerHTML='<span style="color:#fff;font-size:9px;font-weight:700">−</span>'; }
     cb.addEventListener('click', function(e){ e.stopPropagation(); toggleFinderTargetGroupAll(group.name); renderFinderTargetFilters(); });
     var nameSpan = document.createElement('span');
-    nameSpan.style.cssText = 'font-size:.78rem;font-weight:'+(group.isCore?'600':'500')+';color:'+(group.isCore?'#465fff':'#344054');
+    nameSpan.style.cssText = 'font-size:.78rem;font-weight:'+(group.isCore?'600':'500')+';color:'+(group.isCore?'#3B4DFF':'#344054');
     nameSpan.textContent = group.name;
     left.appendChild(cb); left.appendChild(nameSpan);
     var right = document.createElement('span');
     right.style.cssText = 'display:flex;align-items:center;gap:6px';
     var countSpan = document.createElement('span');
-    countSpan.style.cssText = 'font-size:.65rem;font-weight:600;background:'+(group.isCore?'#465fff':'#EFF4FF')+';color:'+(group.isCore?'#fff':'#465fff')+';padding:2px 7px;border-radius:5px;min-width:36px;text-align:center';
+    countSpan.style.cssText = 'font-size:.65rem;font-weight:600;background:'+(group.isCore?'#3B4DFF':'#EFF4FF')+';color:'+(group.isCore?'#fff':'#3B4DFF')+';padding:2px 7px;border-radius:5px;min-width:36px;text-align:center';
     countSpan.textContent = selCount+'/'+allC.length;
     var arrowSpan = document.createElement('span');
     arrowSpan.style.cssText = 'color:#9CA3AF;transition:transform .2s;transform:rotate('+(isOpen?'90':'0')+'deg);display:flex;align-items:center';
@@ -262,7 +262,7 @@ function renderFinderTargetFilters(){
       filteredC.forEach(function(country){
         var checked = _finderTargetCountries.indexOf(country)!==-1;
         var lbl = document.createElement('label');
-        lbl.style.cssText = 'display:flex;align-items:center;gap:3px;padding:3px 8px;background:'+(checked?'rgba(70,95,255,.1)':'#F9FAFB')+';border-radius:6px;font-size:.68rem;cursor:pointer;border:1px solid '+(checked?'rgba(70,95,255,.3)':'#E5E7EB')+';color:#344054;font-weight:500;transition:all .15s';
+        lbl.style.cssText = 'display:flex;align-items:center;gap:3px;padding:3px 8px;background:'+(checked?'rgba(59,77,255,.1)':'#F9FAFB')+';border-radius:6px;font-size:.68rem;cursor:pointer;border:1px solid '+(checked?'rgba(59,77,255,.3)':'#E5E7EB')+';color:#344054;font-weight:500;transition:all .15s';
         var ccb = document.createElement('input');
         ccb.type = 'checkbox'; ccb.checked = checked; ccb.style.display = 'none';
         ccb.addEventListener('change', (function(c){ return function(){ toggleFinderTargetCountry(c); renderFinderTargetFilters(); }; })(country));
@@ -391,9 +391,9 @@ function renderFinderSourceFilters(){
     var left = document.createElement('span');
     left.style.cssText = 'display:flex;align-items:center;gap:10px';
     var cb = document.createElement('div');
-    cb.style.cssText = 'width:15px;height:15px;border-radius:4px;border:1.5px solid '+(allChecked?'#465fff':'#D1D5DB')+';background:'+(allChecked?'#465fff':'#fff')+';display:flex;align-items:center;justify-content:center;cursor:'+(availableC.length===0?'not-allowed':'pointer')+';flex-shrink:0;transition:all .15s'+(availableC.length===0?';opacity:.5':'');
+    cb.style.cssText = 'width:15px;height:15px;border-radius:4px;border:1.5px solid '+(allChecked?'#3B4DFF':'#D1D5DB')+';background:'+(allChecked?'#3B4DFF':'#fff')+';display:flex;align-items:center;justify-content:center;cursor:'+(availableC.length===0?'not-allowed':'pointer')+';flex-shrink:0;transition:all .15s'+(availableC.length===0?';opacity:.5':'');
     if(allChecked) cb.innerHTML = '<span style="color:#fff;font-size:9px;font-weight:700">✓</span>';
-    else if(someChecked) { cb.style.background='#465fff'; cb.style.borderColor='#465fff'; cb.innerHTML='<span style="color:#fff;font-size:9px;font-weight:700">−</span>'; }
+    else if(someChecked) { cb.style.background='#3B4DFF'; cb.style.borderColor='#3B4DFF'; cb.innerHTML='<span style="color:#fff;font-size:9px;font-weight:700">−</span>'; }
     cb.addEventListener('click', function(e){ e.stopPropagation(); if(availableC.length>0) toggleFinderSourceContinentAll(cont); });
     var nameSpan = document.createElement('span');
     nameSpan.style.cssText = 'font-size:.78rem;font-weight:500;color:#344054';
@@ -402,7 +402,7 @@ function renderFinderSourceFilters(){
     var right = document.createElement('span');
     right.style.cssText = 'display:flex;align-items:center;gap:6px';
     var countSpan = document.createElement('span');
-    countSpan.style.cssText = 'font-size:.65rem;font-weight:600;background:#EFF4FF;color:#465fff;padding:2px 7px;border-radius:5px;min-width:36px;text-align:center';
+    countSpan.style.cssText = 'font-size:.65rem;font-weight:600;background:#EFF4FF;color:#3B4DFF;padding:2px 7px;border-radius:5px;min-width:36px;text-align:center';
     var selCount = availableC.filter(function(c){ return _finderSourceCountries.indexOf(c)!==-1; }).length;
     countSpan.textContent = availableC.length;
     var arrowSpan = document.createElement('span');
@@ -418,7 +418,7 @@ function renderFinderSourceFilters(){
         var blocked = blockedCountries.indexOf(country)!==-1;
         var checked = _finderSourceCountries.indexOf(country)!==-1;
         var lbl = document.createElement('label');
-        lbl.style.cssText = 'display:flex;align-items:center;gap:3px;padding:3px 8px;background:'+(blocked?'rgba(148,163,184,.10)':checked?'rgba(70,95,255,.1)':'#F9FAFB')+';border-radius:6px;font-size:.68rem;cursor:'+(blocked?'not-allowed':'pointer')+';border:1px solid '+(blocked?'rgba(148,163,184,.25)':checked?'rgba(70,95,255,.3)':'#E5E7EB')+';color:#344054;font-weight:500;transition:all .15s;opacity:'+(blocked?'.55':'1');
+        lbl.style.cssText = 'display:flex;align-items:center;gap:3px;padding:3px 8px;background:'+(blocked?'rgba(148,163,184,.10)':checked?'rgba(59,77,255,.1)':'#F9FAFB')+';border-radius:6px;font-size:.68rem;cursor:'+(blocked?'not-allowed':'pointer')+';border:1px solid '+(blocked?'rgba(148,163,184,.25)':checked?'rgba(59,77,255,.3)':'#E5E7EB')+';color:#344054;font-weight:500;transition:all .15s;opacity:'+(blocked?'.55':'1');
         var ccb = document.createElement('input');
         ccb.type='checkbox'; ccb.checked=checked; ccb.disabled=blocked; ccb.style.display='none';
         ccb.addEventListener('change', (function(c){ return function(){ toggleFinderSourceCountry(c); }; })(country));
@@ -971,8 +971,8 @@ async function showTradeAtlasPreSearchConfirm(prod, meta, targetCountries, sourc
               '<div style="font-size:.75rem;font-weight:800;color:'+(firmsActive?'#0F766E':'#1a1a2e')+';margin-bottom:2px">🏢 Firmalar (arzon)</div>'+
               '<div style="font-size:.62rem;color:#64748B;line-height:1.35">Faqat kompaniya + aloqa. Hajm/qiymat <u>yo\'q</u>.</div>'+
             '</button>'+
-            '<button type="button" data-mode="shipments" class="taModeBtn" style="text-align:left;padding:.7rem .85rem;border-radius:10px;cursor:pointer;border:'+(shipActive?'1.5px solid #4361EE':'1.5px solid #E5E7EB')+';background:'+(shipActive?'rgba(67,97,238,.08)':'#fff')+';transition:all .15s">'+
-              '<div style="font-size:.75rem;font-weight:800;color:'+(shipActive?'#4361EE':'#1a1a2e')+';margin-bottom:2px">📦 Shipmentlar (aniq)</div>'+
+            '<button type="button" data-mode="shipments" class="taModeBtn" style="text-align:left;padding:.7rem .85rem;border-radius:10px;cursor:pointer;border:'+(shipActive?'1.5px solid #3B4DFF':'1.5px solid #E5E7EB')+';background:'+(shipActive?'rgba(59,77,255,.08)':'#fff')+';transition:all .15s">'+
+              '<div style="font-size:.75rem;font-weight:800;color:'+(shipActive?'#3B4DFF':'#1a1a2e')+';margin-bottom:2px">📦 Shipmentlar (aniq)</div>'+
               '<div style="font-size:.62rem;color:#64748B;line-height:1.35">Hajm + FOB qiymat + davlatlar. Kredit ko\'proq.</div>'+
             '</button>'+
           '</div>'+
@@ -982,10 +982,10 @@ async function showTradeAtlasPreSearchConfirm(prod, meta, targetCountries, sourc
     function _bodyCardsHtml(){
       // Shipments mode'da limit input ko'rinadi (kredit tejash uchun)
       var limitBlock = (selectedApiMode === 'shipments') ?
-        '<div style="padding:.75rem .85rem;border-radius:10px;background:linear-gradient(135deg,rgba(67,97,238,.06),rgba(124,58,237,.04));border:1px solid rgba(67,97,238,.2);margin-bottom:1rem">'+
+        '<div style="padding:.75rem .85rem;border-radius:10px;background:linear-gradient(135deg,rgba(59,77,255,.06),rgba(124,58,237,.04));border:1px solid rgba(59,77,255,.2);margin-bottom:1rem">'+
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap">'+
             '<div style="flex:1;min-width:200px">'+
-              '<div style="font-size:.7rem;font-weight:700;color:#1E3A8A;margin-bottom:2px">📦 Yuklab olish chegarasi (kredit tejash uchun)</div>'+
+              '<div style="font-size:.7rem;font-weight:700;color:#2637E0;margin-bottom:2px">📦 Yuklab olish chegarasi (kredit tejash uchun)</div>'+
               '<div style="font-size:.62rem;color:#475569">Bo\'sh qoldiring = barcha '+shipTxt+' shipmentni yuklab oladi. Aks holda faqat ko\'rsatilgan miqdor.</div>'+
             '</div>'+
             '<div style="display:flex;align-items:center;gap:6px">'+
@@ -1003,7 +1003,7 @@ async function showTradeAtlasPreSearchConfirm(prod, meta, targetCountries, sourc
       return ''+
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1rem">'+
           '<div style="padding:.85rem;border-radius:12px;background:rgba(15,118,110,.08);border:1px solid rgba(15,118,110,.25)" title="Bu HS kod uchun TradeAtlas\'da topilgan firmalar soni (eksportyor + importyor)"><div style="font-size:.6rem;color:#115E59;font-weight:700;letter-spacing:.04em">KOMPANIYALAR</div><div style="font-size:1.3rem;font-weight:800;color:#0F766E;margin-top:2px">'+firmsTxt+'</div><div style="font-size:.55rem;color:#115E59;margin-top:2px;opacity:.7">Topilgan firmalar</div></div>'+
-          '<div style="padding:.85rem;border-radius:12px;background:rgba(67,97,238,.08);border:1px solid rgba(67,97,238,.2)" title="Belgilangan davlatlar va sanalar oraligida TradeAtlas\'dagi shipment yozuvlari soni"><div style="font-size:.6rem;color:#1E3A8A;font-weight:700;letter-spacing:.04em">SHIPMENTLAR</div><div style="font-size:1.3rem;font-weight:800;color:#4361EE;margin-top:2px">'+shipTxt+'</div><div style="font-size:.55rem;color:#1E3A8A;margin-top:2px;opacity:.7">Yuk tashish yozuvlari</div></div>'+
+          '<div style="padding:.85rem;border-radius:12px;background:rgba(59,77,255,.08);border:1px solid rgba(59,77,255,.2)" title="Belgilangan davlatlar va sanalar oraligida TradeAtlas\'dagi shipment yozuvlari soni"><div style="font-size:.6rem;color:#2637E0;font-weight:700;letter-spacing:.04em">SHIPMENTLAR</div><div style="font-size:1.3rem;font-weight:800;color:#3B4DFF;margin-top:2px">'+shipTxt+'</div><div style="font-size:.55rem;color:#2637E0;margin-top:2px;opacity:.7">Yuk tashish yozuvlari</div></div>'+
           '<div style="padding:.85rem;border-radius:12px;background:linear-gradient(135deg,rgba(217,119,6,.12),rgba(245,158,11,.08));border:1px solid rgba(217,119,6,.25)" title="Yuklab olish uchun sarflanadigan TradeAtlas krediti — Firmalar rejimi: 1 firma = 1 kredit; Shipmentlar rejimi: 1 shipment ≈ 1 kredit"><div style="font-size:.6rem;color:#9A3412;font-weight:700;letter-spacing:.04em">TAXMINIY KREDIT</div><div style="font-size:1.3rem;font-weight:800;color:#D97706;margin-top:2px">'+_creditTxtForMode(selectedApiMode)+'</div><div style="font-size:.55rem;color:#9A3412;margin-top:2px;opacity:.7">Yuklab olish narxi</div></div>'+
         '</div>'+
         limitBlock;
@@ -1085,11 +1085,11 @@ async function showTradeAtlasPreSearchConfirm(prod, meta, targetCountries, sourc
 
     function _breakdownHtml(){
       if(!breakdownState.loaded && !breakdownState.loading){
-        return '<div style="margin-bottom:1rem"><button id="taBreakdownBtn" type="button" style="width:100%;padding:.7rem .95rem;border-radius:10px;border:1.5px dashed #4361EE;background:rgba(67,97,238,.04);color:#4361EE;font-weight:700;cursor:pointer;font-size:.8rem;transition:all .15s">📊 Davlat taqsimoti (kreditsiz)</button></div>';
+        return '<div style="margin-bottom:1rem"><button id="taBreakdownBtn" type="button" style="width:100%;padding:.7rem .95rem;border-radius:10px;border:1.5px dashed #3B4DFF;background:rgba(59,77,255,.04);color:#3B4DFF;font-weight:700;cursor:pointer;font-size:.8rem;transition:all .15s">📊 Davlat taqsimoti (kreditsiz)</button></div>';
       }
       var head = '<div style="margin-bottom:1rem;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden">'+
         '<div style="padding:.55rem .85rem;background:#F8FAFC;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between">'+
-          '<div style="font-size:.7rem;font-weight:800;color:#1E3A8A">📊 Davlat taqsimoti'+(breakdownState.loading?' (yuklanyapti...)':'')+'</div>'+
+          '<div style="font-size:.7rem;font-weight:800;color:#2637E0">📊 Davlat taqsimoti'+(breakdownState.loading?' (yuklanyapti...)':'')+'</div>'+
           '<div style="font-size:.65rem;color:#64748B;font-weight:600">'+breakdownState.rows.length+' davlat / jami '+Number(breakdownState.total).toLocaleString()+' shipment</div>'+
         '</div>';
       if(breakdownState.err){
@@ -1108,8 +1108,8 @@ async function showTradeAtlasPreSearchConfirm(prod, meta, targetCountries, sourc
         return '<div style="padding:6px 10px;border-top:1px solid #F1F5F9;display:grid;grid-template-columns:28px 40px 1fr 70px 50px;gap:8px;align-items:center;font-size:.72rem">'+
           '<span>'+flag+'</span>'+
           '<span style="font-weight:700;color:#1a1a2e">'+escHtml(r.code)+'</span>'+
-          '<div style="height:8px;background:#F1F5F9;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#4361EE,#7C3AED);border-radius:4px"></div></div>'+
-          '<span style="font-weight:700;color:#1E3A8A;text-align:right">'+Number(r.count).toLocaleString()+'</span>'+
+          '<div style="height:8px;background:#F1F5F9;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#3B4DFF,#6C5CFF);border-radius:4px"></div></div>'+
+          '<span style="font-weight:700;color:#2637E0;text-align:right">'+Number(r.count).toLocaleString()+'</span>'+
           '<span style="color:#64748B;text-align:right">'+pctTotal+'%</span>'+
         '</div>';
       }).join('');
@@ -1138,7 +1138,7 @@ async function showTradeAtlasPreSearchConfirm(prod, meta, targetCountries, sourc
         '<div style="background:#F8FAFC;border-radius:10px;padding:.85rem;margin-bottom:1rem;font-size:.78rem;color:#475569;line-height:1.55">'+
           '<div style="margin-bottom:.35rem"><strong>📦 Mahsulot:</strong> '+escHtml(prod.name_en||prod.name_uz||'—')+' <span style="color:#64748B">(HS '+escHtml(hsCode||'—')+')</span></div>'+
           '<div style="margin-bottom:.35rem"><strong style="color:#0F766E">🎯 Maqsad davlatlar:</strong> '+escHtml(targetSummary || '—')+' <span style="color:#64748B;font-size:.7rem">(import qiluvchi)</span></div>'+
-          '<div><strong style="color:#7C3AED">🌐 Manba davlatlar:</strong> '+sourceSummary+' <span style="color:#64748B;font-size:.7rem">(eksport qiluvchi)</span></div>'+
+          '<div><strong style="color:#6C5CFF">🌐 Manba davlatlar:</strong> '+sourceSummary+' <span style="color:#64748B;font-size:.7rem">(eksport qiluvchi)</span></div>'+
         '</div>'+
         worldBlock + _modeToggleHtml() + _bodyCardsHtml() + _breakdownHtml() + errBlock +
         '<div style="display:flex;gap:.7rem;justify-content:flex-end;flex-wrap:wrap">'+
@@ -1263,7 +1263,7 @@ async function showTradeAtlasUsageDialog(){
     bodyHtml =
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1rem">'+
         '<div style="padding:.85rem;border-radius:12px;background:linear-gradient(135deg,rgba(5,150,105,.12),rgba(6,214,160,.08));border:1px solid rgba(5,150,105,.25)"><div style="font-size:.6rem;color:#065F46;font-weight:700;letter-spacing:.04em">QOLDI</div><div style="font-size:1.3rem;font-weight:800;color:#059669;margin-top:2px">'+remTxt+'</div></div>'+
-        '<div style="padding:.85rem;border-radius:12px;background:rgba(67,97,238,.08);border:1px solid rgba(67,97,238,.2)"><div style="font-size:.6rem;color:#1E3A8A;font-weight:700;letter-spacing:.04em">SARFLANDI</div><div style="font-size:1.3rem;font-weight:800;color:#4361EE;margin-top:2px">'+usedTxt+'</div></div>'+
+        '<div style="padding:.85rem;border-radius:12px;background:rgba(59,77,255,.08);border:1px solid rgba(59,77,255,.2)"><div style="font-size:.6rem;color:#2637E0;font-weight:700;letter-spacing:.04em">SARFLANDI</div><div style="font-size:1.3rem;font-weight:800;color:#3B4DFF;margin-top:2px">'+usedTxt+'</div></div>'+
         '<div style="padding:.85rem;border-radius:12px;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.25)"><div style="font-size:.6rem;color:#475569;font-weight:700;letter-spacing:.04em">JAMI LIMIT</div><div style="font-size:1.3rem;font-weight:800;color:#334155;margin-top:2px">'+limTxt+'</div></div>'+
       '</div>'+
       (usage.limit ? ('<div style="height:8px;border-radius:999px;background:rgba(148,163,184,.15);overflow:hidden;margin-bottom:1rem"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#059669,#06D6A0)"></div></div>') : '');
@@ -3933,6 +3933,11 @@ function guessEmailFromDomain(fullName, website){
   return first + '@' + domain;
 }
 
+// Kalit/ruxsat/kredit xatosi — boshqa davlatlarni sinash foydasiz, qidiruv to'xtaydi
+function apolloIsFatalError(err){
+  return /api key|unauthorized|forbidden|credit|permission|access|\b40[123]\b/i.test(String((err && err.message) || ''));
+}
+
 async function apolloFinderSearchCountry(prod, country, perCountry, meta, sourceScope, targetCountries, strategy){
   var apolloKey = getApolloApiKey();
   if(!apolloKey) throw new Error('Apollo API key topilmadi. Sozlamalar sahifasiga kiriting.');
@@ -5085,7 +5090,7 @@ function _legacyRenderFinderTable_v3(results){
       row += '<td><button type="button" onclick="openFinderContactDetail('+sourceIdx+','+contactIdx+')" class="btn btn-ghost btn-sm" style="font-size:.68rem;padding:5px 10px">Batafsil</button></td>';
       row += '<td>'+renderFinderContactEmailStatus(sourceIdx, contactIdx, contact)+'</td>';
       row += '<td><div style="display:flex;gap:6px;align-items:center;white-space:nowrap">'+
-        '<button class="btn btn-sm" onclick="openFinderContactAi('+sourceIdx+','+contactIdx+')" title="AI tahlil va xat" style="background:linear-gradient(135deg,#7C3AED,#4361EE);color:#fff;border:none">🤖</button>'+
+        '<button class="btn btn-sm" onclick="openFinderContactAi('+sourceIdx+','+contactIdx+')" title="AI tahlil va xat" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none">🤖</button>'+
         (contact.email ? '<button class="btn btn-blue btn-sm" onclick="openFinderContactEmail('+sourceIdx+','+contactIdx+')" title="Xat yuborish">📧</button>' : '')+
         (contact.email ? '<button class="btn btn-sm" onclick="openFinderContactSchedule('+sourceIdx+','+contactIdx+')" title="Rejalashtirish" style="background:var(--bg2);color:var(--text2);border:1px solid var(--border)">📅</button>' : '')+
         '<button class="btn btn-danger btn-sm" onclick="deleteFinderContactResult('+sourceIdx+','+contactIdx+')" title="Kontaktni olib tashlash">🗑</button>'+
@@ -5102,7 +5107,7 @@ function _legacyRenderFinderTable_v3(results){
         }
         rows.push(
           '<tr class="finder-ai-inline-row">'+
-            '<td colspan="12" style="padding:0;background:rgba(67,97,238,.03)">'+
+            '<td colspan="12" style="padding:0;background:rgba(59,77,255,.03)">'+
               '<div style="padding:.85rem 1rem .35rem">'+inlineBlocks+'</div>'+
             '</td>'+
           '</tr>'
@@ -5173,7 +5178,7 @@ function _fmtTaCounterpartCell(item){
   if(role === 'exporters'){
     arrow = '<span style="color:#059669;font-weight:800;margin-right:3px" title="Eksport qildi (target tomonga)">→</span>';
   } else if(role === 'importers'){
-    arrow = '<span style="color:#7C3AED;font-weight:800;margin-right:3px" title="Import qildi (manba tomondan)">←</span>';
+    arrow = '<span style="color:#6C5CFF;font-weight:800;margin-right:3px" title="Import qildi (manba tomondan)">←</span>';
   }
   // Counterpart-ning roli — asosiy item importer bo'lsa, counterpart exporter va aksincha
   var counterpartRole = (role === 'importers') ? 'exporters' : (role === 'exporters' ? 'importers' : '');
@@ -5208,7 +5213,7 @@ function _fmtTaCounterpartCell(item){
       };
       var payloadJson = encodeURIComponent(JSON.stringify(payload));
       return '<div style="font-size:.65rem;line-height:1.35;margin-bottom:2px">'+
-        arrow+'<b onclick="openTaCounterpartDetail(\''+payloadJson+'\')" style="color:var(--text);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(67,97,238,.3);text-underline-offset:2px" title="Batafsil ko\'rish">'+escHtml(String(cp.name || '').slice(0, 22))+'</b> '+
+        arrow+'<b onclick="openTaCounterpartDetail(\''+payloadJson+'\')" style="color:var(--text);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(59,77,255,.3);text-underline-offset:2px" title="Batafsil ko\'rish">'+escHtml(String(cp.name || '').slice(0, 22))+'</b> '+
         '<span style="color:var(--text3)">'+(flag || cp.countryCode || '')+'</span>'+
         (qtyTxt || valTxt ? '<div style="font-size:.58rem;color:var(--text3);margin-left:14px">'+(qtyTxt?qtyTxt+' kg ':'')+(valTxt?'· '+valTxt:'')+'</div>' : '')+
       '</div>';
@@ -5243,7 +5248,7 @@ function _fmtTaRoleBadge(item){
     return '<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(5,150,105,.12);color:#059669;font-size:.55rem;font-weight:800;letter-spacing:.04em;margin-top:2px">📤 EKSPORT</span>';
   }
   if(role === 'importers'){
-    return '<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(124,58,237,.12);color:#7C3AED;font-size:.55rem;font-weight:800;letter-spacing:.04em;margin-top:2px">📥 IMPORT</span>';
+    return '<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(124,58,237,.12);color:#6C5CFF;font-size:.55rem;font-weight:800;letter-spacing:.04em;margin-top:2px">📥 IMPORT</span>';
   }
   return '';
 }
@@ -5264,8 +5269,8 @@ function openTaCounterpartDetail(payloadJson){
   var role = String(data.role || '').toLowerCase();
   var isImp = role === 'importers';
   var roleLabel = isImp ? '📥 IMPORTYOR KOMPANIYA' : (role === 'exporters' ? '📤 EKSPORTYOR KOMPANIYA' : 'KOMPANIYA');
-  var roleColor = isImp ? '#7C3AED' : (role === 'exporters' ? '#059669' : '#465fff');
-  var roleBg = isImp ? 'rgba(124,58,237,.08)' : (role === 'exporters' ? 'rgba(5,150,105,.08)' : 'rgba(70,95,255,.08)');
+  var roleColor = isImp ? '#6C5CFF' : (role === 'exporters' ? '#059669' : '#3B4DFF');
+  var roleBg = isImp ? 'rgba(124,58,237,.08)' : (role === 'exporters' ? 'rgba(5,150,105,.08)' : 'rgba(59,77,255,.08)');
   var flag = (typeof getFinderCountryFlag === 'function' && data.country) ? getFinderCountryFlag(data.country) : '';
   var label = (typeof getFinderCountryLabel === 'function' && data.country) ? getFinderCountryLabel(data.country) : (data.country || '');
   var qty = Number(data.totalQty || 0);
@@ -5275,7 +5280,7 @@ function openTaCounterpartDetail(payloadJson){
   var docs = Number(data.docCount || 0);
   // Aks tomon (parent kompaniya) info
   var parentRole = isImp ? 'eksportyor' : 'importyor';
-  var parentColor = isImp ? '#059669' : '#7C3AED';
+  var parentColor = isImp ? '#059669' : '#6C5CFF';
   var parentArrow = isImp ? '←' : '→';
   var parentLabel = isImp ? 'Manba (kimdan olgan)' : 'Maqsad (kimga sotgan)';
   // Modal HTML
@@ -5296,7 +5301,7 @@ function openTaCounterpartDetail(payloadJson){
   }
   if(data.web){
     var webUrl = data.web.indexOf('http') === 0 ? data.web : 'https://'+data.web;
-    contactsHtml += '<div style="display:flex;gap:8px;align-items:center;font-size:.8rem;color:#1F2937;margin-bottom:6px"><span style="color:#7C3AED;font-weight:700">🌐</span><a href="'+escHtml(webUrl)+'" target="_blank" rel="noopener" style="color:#7C3AED;text-decoration:none">'+escHtml(data.web)+'</a></div>';
+    contactsHtml += '<div style="display:flex;gap:8px;align-items:center;font-size:.8rem;color:#1F2937;margin-bottom:6px"><span style="color:#6C5CFF;font-weight:700">🌐</span><a href="'+escHtml(webUrl)+'" target="_blank" rel="noopener" style="color:#6C5CFF;text-decoration:none">'+escHtml(data.web)+'</a></div>';
   }
   if(data.linkedin){
     var liUrl = data.linkedin.indexOf('http') === 0 ? data.linkedin : 'https://'+data.linkedin;
@@ -5316,7 +5321,7 @@ function openTaCounterpartDetail(payloadJson){
     '</div>'+
     '<div style="padding:1.25rem">'+
       // Parent (aks tomon)
-      '<div style="background:rgba(70,95,255,.04);border-left:3px solid '+parentColor+';padding:.75rem 1rem;border-radius:0 8px 8px 0;margin-bottom:1rem">'+
+      '<div style="background:rgba(59,77,255,.04);border-left:3px solid '+parentColor+';padding:.75rem 1rem;border-radius:0 8px 8px 0;margin-bottom:1rem">'+
         '<div style="font-size:.6rem;font-weight:700;color:'+parentColor+';letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px">'+parentArrow+' '+parentLabel+'</div>'+
         '<div style="font-size:.85rem;font-weight:700;color:#111827">'+escHtml(data.parentName || '—')+'</div>'+
         (data.parentCountry?'<div style="font-size:.7rem;color:#6B7280;margin-top:2px">'+(typeof getFinderCountryFlag==='function'?getFinderCountryFlag(data.parentCountry)+' ':'')+escHtml(data.parentCountry)+'</div>':'')+
@@ -5347,13 +5352,13 @@ function _fmtTaSectionHeader(role, count){
   var isImp = role === 'importers';
   var label = isImp ? '📥 Importyor kompaniyalar' : '📤 Eksportyor kompaniyalar';
   var bg = isImp ? 'linear-gradient(90deg,rgba(124,58,237,.12),rgba(124,58,237,.04))' : 'linear-gradient(90deg,rgba(5,150,105,.12),rgba(5,150,105,.04))';
-  var color = isImp ? '#7C3AED' : '#059669';
+  var color = isImp ? '#6C5CFF' : '#059669';
   var sub = isImp ? 'Mahsulotni manba davlatdan import qilgan firmalar' : 'Mahsulotni maqsad davlatga eksport qilgan firmalar';
   // Section'ga qarab column nomlari (rol = ushbu sektorning satrlari, partner = aks tomon)
   var rowLabel = isImp ? '📥 Importyor kompaniya' : '📤 Eksportyor kompaniya';
   var partnerLabel = isImp ? '📤 Eksportyor kompaniya' : '📥 Importyor kompaniya';
-  var rowColor = isImp ? '#7C3AED' : '#059669';
-  var partnerColor = isImp ? '#059669' : '#7C3AED';
+  var rowColor = isImp ? '#6C5CFF' : '#059669';
+  var partnerColor = isImp ? '#059669' : '#6C5CFF';
   var subHeadCellStyle = 'padding:.45rem .55rem;background:#F9FAFB;border-bottom:1px solid var(--border);font-size:.62rem;font-weight:700;letter-spacing:.04em;color:var(--text3);text-transform:uppercase';
   var bannerRow = '<tr class="finder-section-header" aria-hidden="true">'+
     '<td colspan="11" style="padding:.6rem .9rem;background:'+bg+';border:none;border-left:3px solid '+color+'">'+
@@ -5384,6 +5389,15 @@ function _fmtTaSectionHeader(role, count){
 }
 
 // Final override: keep one company row-group and show multiple contacts under that company.
+// Faqat qidiruv natijalari ro'yxatini tozalaydi — investorlar bazasiga tegmaydi
+function clearFinderResultList(){
+  if(!_finderResults.length){ toast('Ro\'yxat bo\'sh', 'info'); return; }
+  if(!confirm('Qidiruv natijalari ro\'yxati tozalansinmi?\n\nInvestorlar bazasidagi yozuvlar o\'chmaydi.')) return;
+  _finderResults = [];
+  renderFinderTable(_finderResults);
+  toast('Qidiruv natijalari tozalandi');
+}
+
 function renderFinderTable(results){
   // ═══ CRM sync (data-loss guard) ═══
   // Finder natijalarini DB.finderResults'ga va local backup'ga ko'chiramiz, shunda
@@ -5442,7 +5456,7 @@ function renderFinderTable(results){
       if(contactRowIdx === 0){
         row += '<td rowspan="'+rowspan+'"><input type="checkbox" class="fc-check" data-idx="'+sourceIdx+'" checked></td>';
         row += '<td rowspan="'+rowspan+'">'+(i+1)+'</td>';
-        row += '<td rowspan="'+rowspan+'"><div onclick="openFinderContactDetail('+sourceIdx+',0)" style="cursor:pointer;padding:4px 6px;border-radius:8px;transition:background .15s" onmouseover="this.style.background=\'rgba(70,95,255,.06)\'" onmouseout="this.style.background=\'\'" title="Batafsil"><b>'+escHtml(r.kompaniya || '—')+'</b>'+(r.website ? '<div style="font-size:.55rem;color:var(--text3)">'+escHtml(r.website)+'</div>' : '')+_fmtTaRoleBadge(r)+'</div></td>';
+        row += '<td rowspan="'+rowspan+'"><div onclick="openFinderContactDetail('+sourceIdx+',0)" style="cursor:pointer;padding:4px 6px;border-radius:8px;transition:background .15s" onmouseover="this.style.background=\'rgba(59,77,255,.06)\'" onmouseout="this.style.background=\'\'" title="Batafsil"><b>'+escHtml(r.kompaniya || '—')+'</b>'+(r.website ? '<div style="font-size:.55rem;color:var(--text3)">'+escHtml(r.website)+'</div>' : '')+_fmtTaRoleBadge(r)+'</div></td>';
         row += '<td rowspan="'+rowspan+'">'+getFinderCountryFlag(r.davlat)+' '+getFinderCountryLabel(r.davlat)+'</td>';
         row += '<td rowspan="'+rowspan+'" style="font-size:.7rem;white-space:nowrap">'+_fmtTaSanaCell(r)+'</td>';
         row += '<td rowspan="'+rowspan+'" style="font-size:.7rem;white-space:nowrap">'+_fmtTaHajmCell(r)+'</td>';
@@ -5454,7 +5468,7 @@ function renderFinderTable(results){
       var _hasAnyEmail = !!(String(r.email || '').trim() || (state.contact && String(state.contact.email || '').trim()));
       // TradeAtlas firma + email yo'q + birinchi qator → tugma
       if(_isTradeAtlasItem && !_hasAnyEmail && contactRowIdx === 0){
-        _contactCellHtml += '<div style="margin-top:8px"><button id="findLeadBtn-'+sourceIdx+'" type="button" onclick="event.stopPropagation();findContactsForFinderItem('+sourceIdx+')" style="background:linear-gradient(135deg,#7C3AED,#465fff);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:.7rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 2px 8px rgba(124,58,237,.35);white-space:nowrap" title="Apollo + Gemini orqali lead va email topish">🔍 Lead topish</button></div>';
+        _contactCellHtml += '<div style="margin-top:8px"><button id="findLeadBtn-'+sourceIdx+'" type="button" onclick="event.stopPropagation();findContactsForFinderItem('+sourceIdx+')" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:.7rem;font-weight:700;cursor:pointer;display:inline-block;box-shadow:0 2px 8px rgba(124,58,237,.35);white-space:nowrap" title="Apollo + Gemini orqali lead va email topish">🔍 Lead topish</button></div>';
       }
       row += '<td>'+_contactCellHtml+'</td>';
       if(contactRowIdx === 0){
@@ -5480,7 +5494,7 @@ function renderFinderTable(results){
         }
         rows.push(
           '<tr class="finder-ai-inline-row">'+
-            '<td colspan="4" style="padding:0;background:rgba(67,97,238,.03)">'+
+            '<td colspan="4" style="padding:0;background:rgba(59,77,255,.03)">'+
               '<div style="padding:.85rem 1rem .35rem">'+inlineBlocks+'</div>'+
             '</td>'+
           '</tr>'
@@ -5491,7 +5505,7 @@ function renderFinderTable(results){
       rows.push(
         '<tr class="finder-company-separator" aria-hidden="true">'+
           '<td colspan="11" style="padding:0;border:none;background:transparent">'+
-            '<div style="height:3px;margin:4px 0;border-radius:999px;background:linear-gradient(90deg,transparent 0%,rgba(67,97,238,.18) 12%,rgba(67,97,238,.55) 35%,rgba(245,124,0,.7) 50%,rgba(67,97,238,.55) 65%,rgba(67,97,238,.18) 88%,transparent 100%);box-shadow:0 0 6px rgba(245,124,0,.15)"></div>'+
+            '<div style="height:3px;margin:4px 0;border-radius:999px;background:linear-gradient(90deg,transparent 0%,rgba(59,77,255,.18) 12%,rgba(59,77,255,.55) 35%,rgba(245,124,0,.7) 50%,rgba(59,77,255,.55) 65%,rgba(59,77,255,.18) 88%,transparent 100%);box-shadow:0 0 6px rgba(245,124,0,.15)"></div>'+
           '</td>'+
         '</tr>'
       );

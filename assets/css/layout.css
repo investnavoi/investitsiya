@@ -1,0 +1,292 @@
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT — fon nuri, yuqori menyu, globusli sarlavha va shu
+   uslubdagi komponentlar. Ranglar theme.css dan olinadi.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Fon ── */
+html body{background:linear-gradient(180deg,#E3EDFF 0,#F3F7FF 620px,#F8FAFF 100%) !important;}
+body::before{content:"";position:absolute;z-index:0;right:-120px;top:-160px;width:900px;height:900px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 42% 42%,#fff 0,#CDE0FF 40%,#D8D4FF 60%,transparent 71%);filter:blur(30px);}
+html{overflow-x:clip;}html body{overflow-x:clip;position:relative;}
+.main-content{position:relative;z-index:1;}
+[data-bs-theme="dark"] body{background:linear-gradient(180deg,#232C63 0,#1C2450 620px) !important;}
+[data-bs-theme="dark"] body::before{background:radial-gradient(circle at 42% 42%,#4452A8 0,#3A4590 40%,transparent 70%);opacity:.6;}
+
+/* ── Yuqori menyu ── */
+.main-content > .position-relative:first-child{position:sticky !important;top:0;z-index:1030;}
+html nav.iq-navbar.iq-navbar{background:rgba(236,243,255,.72) !important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:0 !important;min-height:84px;}
+[data-bs-theme="dark"] nav.iq-navbar.iq-navbar{background:rgba(35,44,99,.8) !important;}
+.iq-navbar .navbar-inner{max-width:1680px;margin:0 auto;gap:16px;flex-wrap:nowrap;}
+.top-brand{font:600 1.02rem/1 var(--font-display);letter-spacing:-.035em;color:var(--text) !important;white-space:nowrap;text-decoration:none;}
+.top-nav{display:flex;gap:2px;list-style:none;margin:0 auto;padding:5px;border-radius:99px;background:var(--card);box-shadow:0 8px 28px rgba(70,90,200,.13);}
+.top-nav button{border:0;background:none;padding:10px 16px;border-radius:99px;font-weight:500;font-size:.92rem;color:var(--text2);white-space:nowrap;transition:background .15s,color .15s;}
+.top-nav button:hover{color:var(--accent);background:var(--card-sunken);}
+.top-nav button.on{background:#3B4DFF;color:#fff;}
+.top-nav [data-bs-toggle]::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-3px) rotate(45deg);}
+.top-nav .dropdown-menu{margin-top:10px !important;min-width:240px;}
+.dropdown-menu{border-radius:20px !important;padding:8px !important;border-color:var(--border) !important;}
+.dropdown-item{border-radius:12px !important;padding:10px 14px !important;font-weight:500;}
+.dropdown-item.on{background:var(--accent-soft);color:var(--accent-strong);}
+#navbarContent{flex:none !important;}
+#tnDate,.iq-navbar .caption-sub-title{display:none !important;}
+#currentLangLabel{background:var(--card) !important;border-radius:99px !important;}
+#navAvatar{background:#3B4DFF !important;}
+@media(min-width:1200px){
+  aside.sidebar,.sidebar-hover-zone,#taSidebarToggle{display:none !important;}
+  .main-content,aside.sidebar.sidebar-mini ~ .main-content{margin-left:0 !important;}
+}
+@media(min-width:1200px) and (max-width:1439px){.top-nav button{padding:10px 12px;font-size:.88rem;}.iq-navbar .caption{display:none !important;}}
+@media(max-width:1199.98px){.top-nav{display:none;}.top-brand{flex:1;}html nav.iq-navbar.iq-navbar{min-height:68px;}}
+
+/* ── Sahifa ── */
+.content-inner{max-width:1680px;margin:0 auto !important;}
+.page{max-width:none;}
+.topbar-heading{padding:26px 0 0;}
+.topbar-heading h1{font:500 clamp(1.7rem,3.2vw,2.9rem)/1.12 var(--font-display);letter-spacing:-.05em;color:var(--text);white-space:normal !important;}
+.topbar-heading p{display:block !important;margin-top:8px;font-size:1.02rem;color:var(--text2);}
+body[data-page="investor"] .topbar-heading{display:none;}
+.form-title,.tc-title,.chart-card-title,.ta-card-title,.import-map-title,.modal-title{letter-spacing:-.015em;}
+
+/* ── Globusli sarlavha ── */
+.globe-hero{position:relative;height:430px;}
+#investorGlobe{position:absolute;right:0;top:-56px;width:600px;height:600px;cursor:pointer;touch-action:pan-y;}
+#investorGlobe:active{cursor:grabbing;}
+.globe-hero-text{position:relative;padding-top:56px;max-width:660px;pointer-events:none;}
+.globe-hero-text .btn{pointer-events:auto;margin-top:28px;padding:15px 28px !important;font-size:1rem !important;box-shadow:0 14px 32px rgba(59,77,255,.32) !important;}
+.globe-hero h2{font:500 clamp(2.3rem,5vw,4.6rem)/1.04 var(--font-display);letter-spacing:-.06em;margin:0;color:var(--text);}
+.globe-hero h2 em{font-style:normal;background:linear-gradient(90deg,#3B4DFF,#4C8DFF 55%,#8E7BFF);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.globe-hero p{margin:20px 0 0;font-size:1.12rem;color:var(--text2);max-width:440px;}
+#page-investor .kpi-grid{position:relative;z-index:1;}
+
+/* ── Qidiruv: bo'sh holat ── */
+.finder-intro{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:24px;align-items:center;margin-top:16px;padding:20px 12px;}
+.finder-intro h2{font:500 clamp(1.5rem,2.6vw,2.3rem)/1.15 var(--font-display);letter-spacing:-.05em;margin:0 0 28px;}
+.finder-intro ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:18px;}
+.finder-intro li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;column-gap:16px;align-items:center;}
+.finder-intro li::before{content:counter(s);grid-row:span 2;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:500 1.05rem var(--font-display);background:var(--card);color:var(--accent);box-shadow:var(--shadow);}
+.finder-intro li b{font-size:1.05rem;}.finder-intro li span{color:var(--text3);}
+#finderGlobe{width:100%;aspect-ratio:1;max-width:520px;cursor:pointer;touch-action:pan-y;}
+
+/* ── Kartalar ── */
+.tcard,.widget,.form-card,.ta-card,.chart-card,.stat-card,.ckpi,.card,.import-map-card,.data-card,.forum-card,.intl-forum-card,.kanban-col{border:1px solid #fff !important;border-radius:var(--radius) !important;box-shadow:var(--shadow) !important;background:var(--card) !important;}
+[data-bs-theme="dark"] :is(.tcard,.widget,.form-card,.ta-card,.chart-card,.stat-card,.ckpi,.card,.import-map-card,.data-card,.forum-card,.intl-forum-card,.kanban-col){border-color:var(--border) !important;}
+.data-card,.forum-card,.intl-forum-card{overflow:hidden;transition:transform .2s,box-shadow .2s !important;}
+.data-card:hover,.forum-card:hover,.intl-forum-card:hover{transform:translateY(-3px) !important;box-shadow:var(--shadow-md) !important;}
+.kpi-grid .kpi-card,.ta-metric,.ta-metric--modern{border-color:#fff !important;padding:20px 22px !important;}
+[data-bs-theme="dark"] :is(.kpi-grid .kpi-card,.ta-metric){border-color:var(--border) !important;}
+.kpi-val,.ta-metric-val,.ta-metric--modern .ta-metric-val,.ckpi-val,.stat-card-val{font-family:var(--font-display) !important;font-weight:500 !important;letter-spacing:-.055em !important;}
+.kpi-icon,.ta-metric-icon{border-radius:50% !important;}
+.kpi-card.c4 .kpi-icon,.ta-metric-icon.red{background:var(--accent-soft) !important;color:var(--accent) !important;}
+.tc-head,.ta-card-head{padding:20px 24px;}
+.org-card{border-radius:18px !important;border-color:var(--border) !important;}
+/* Karta boshlari: to'q ko'k o'rniga och */
+.dc-top,.fc-top,.reply-drawer-head,.zoom-detail-head{background:linear-gradient(120deg,#E8EDFF,#DCEBFF) !important;border:0 !important;}
+[data-bs-theme="dark"] :is(.dc-top,.fc-top,.reply-drawer-head,.zoom-detail-head){background:var(--bg2) !important;}
+:is(.dc-top,.fc-top,.reply-drawer-head,.zoom-detail-head) *{color:var(--text) !important;}
+:is(.dc-top,.fc-top) :is([class*="date"],[class*="badge"]){background:var(--card) !important;border:0 !important;color:var(--accent-strong) !important;}
+:is(.reply-drawer-avatar,.zoom-detail-avatar,#fdIcon){background:var(--card) !important;}
+:is(.reply-drawer-close,.zoom-detail-close){background:var(--card) !important;}
+
+/* ── Tugmalar ── */
+.btn,.ta-btn,.prod-act-btn,.finder-search-btn,.finder-action-alt,.send-btn{border-radius:99px !important;}
+.btn-blue,.btn-primary,.ta-btn-primary,.prod-act-primary,.finder-search-btn,.send-btn{background:#3B4DFF !important;border-color:#3B4DFF !important;color:#fff !important;}
+.btn-blue:hover,.btn-primary:hover,.ta-btn-primary:hover,.prod-act-primary:hover,.finder-search-btn:hover,.send-btn:hover:not(:disabled){background:#2637E0 !important;border-color:#2637E0 !important;}
+.btn-green,.btn-ghost,.btn-outline,.btn-secondary,.ta-btn-outline,.ta-btn-success,.prod-act-ghost,.finder-action-alt{border-color:var(--border-strong) !important;}
+.btn.btn-sm,.ta-btn-sm{padding:9px 16px !important;}
+/* Inline gradient bilan bo'yalgan tugmalar bitta tilga keltiriladi */
+:is(.page,.modal,.modal-overlay,.investor-modal) :is(.btn,.ta-btn,button)[style*="linear-gradient"]:not(.finder-search-btn){background:var(--accent-soft) !important;color:var(--accent-strong) !important;box-shadow:none !important;border:1px solid transparent !important;border-radius:99px !important;}
+:is(.page,.modal,.modal-overlay,.investor-modal) :is(.btn,.ta-btn,button)[style*="linear-gradient"]:hover{border-color:var(--accent) !important;}
+:is(.page,.modal,.modal-overlay,.investor-modal) :is(.btn,.ta-btn,button)[style*="linear-gradient"] span{background:transparent !important;color:inherit !important;}
+.page button[title]:not(.btn){border-radius:12px;}
+.badge,.ta-badge{border-radius:99px !important;padding:4px 12px !important;}
+.intl-region-btn,.prod-chip,.anx-chip{border-radius:99px !important;}
+.intl-region-btn.active,.prod-chip.is-active{background:#3B4DFF !important;border-color:#3B4DFF !important;color:#fff !important;}
+
+/* ── Forma, jadval, tab ── */
+.page .form-input,.page .form-control,.page .form-select,.page select,.page textarea,.page .custom-select-display,.form-input,.form-textarea{border-radius:var(--radius-sm) !important;border-color:var(--border-strong) !important;}
+.finder-search .finder-pill-inline{border-radius:var(--radius-sm) !important;}
+.form-title-icon{border-radius:50% !important;background:var(--accent-soft) !important;border:0 !important;}
+.page table thead th{background:var(--card) !important;color:var(--text3) !important;font-weight:500 !important;}
+.page table tbody tr:hover{background:var(--card-sunken);}
+.tscroll{border-radius:0 0 var(--radius) var(--radius);}
+.crm-tab,.atab{border:0 !important;border-radius:99px !important;padding:10px 18px !important;margin:0 !important;font-weight:500;}
+.crm-tab.active,.atab.active{background:#3B4DFF !important;color:#fff !important;}
+.atab.active svg,.crm-tab.active svg{color:#fff !important;opacity:1;}
+#crm-tabs,#page-admin .admin-tabs{gap:4px !important;border:0 !important;padding:5px !important;border-radius:99px !important;background:var(--card) !important;box-shadow:var(--shadow);width:fit-content;max-width:100%;overflow-x:auto;}
+.kanban-col-head{background:transparent !important;color:var(--text) !important;font-size:.95rem !important;font-weight:600 !important;padding:16px 18px 8px !important;}
+.kanban-count{background:var(--accent-soft) !important;color:var(--accent-strong) !important;}
+.kanban-card{border-radius:16px !important;border:1px solid var(--border) !important;box-shadow:none !important;}
+.kanban-card-score{background:var(--accent-soft) !important;color:var(--accent-strong) !important;}
+
+/* ── Oynalar ── */
+.modal,.modal-content,.ta-modal,.tmodal{border-radius:28px !important;}
+.modal-overlay{background:rgba(40,54,130,.32) !important;backdrop-filter:blur(8px);}
+.chat-panel{border-radius:28px !important;border-color:#fff !important;box-shadow:var(--shadow-md) !important;}
+.chat-head{background:linear-gradient(120deg,#3B4DFF,#5B7BFF) !important;}
+.chat-msg.user,.chat-send{background:#3B4DFF !important;}
+#chatFab{box-shadow:0 10px 28px rgba(59,77,255,.32) !important;}
+
+@media(max-width:900px){
+  .globe-hero{height:auto;padding-bottom:0;margin-bottom:-24px;}
+  .globe-hero-text{padding-top:18px;}
+  #investorGlobe{position:relative;right:auto;top:0;display:block;width:min(100%,460px);height:auto;aspect-ratio:1;margin:0 auto;}
+  .globe-hero{display:flex;flex-direction:column-reverse;}
+  .finder-intro{grid-template-columns:minmax(0,1fr);}
+  #finderGlobe{margin:0 auto;max-width:380px;}
+}
+@media(max-width:600px){
+  :root{--radius:20px;}
+  canvas#investorGlobe,canvas#finderGlobe{max-height:none !important;}
+  .globe-hero h2{font-size:2.3rem !important;}.finder-intro h2{font-size:1.5rem !important;}
+  .globe-hero-text .btn{margin-top:20px;}
+  .kpi-grid .kpi-card,.ta-metric,.ta-metric--modern{padding:14px !important;}
+  #crm-tabs,#page-admin .admin-tabs{border-radius:20px !important;}
+}
+body:not([data-page="investor"])::before{opacity:.5;}
+@media(min-width:901px){#page-investor .kpi-grid{grid-template-columns:2fr 1fr 1.15fr 1fr !important;}}
+.page :is(span,div)[style*="linear-gradient(135deg,#059669,#047857)"],.page :is(span,div)[style*="linear-gradient(135deg,#059669,#06D6A0)"]{background:var(--ok-soft) !important;color:var(--ok) !important;box-shadow:none !important;border-radius:99px !important;}
+
+/* ── Sayqal ── */
+html{background:#F8FAFF;}html[data-bs-theme="dark"]{background:#1C2450;}
+html body{min-height:100vh;background-repeat:no-repeat !important;}
+#crm-sec-reports select{width:auto !important;min-width:180px;}
+#emailModal,#bulkEmailModal,#repliesModal,#gmailSetupModal,#forumEntrepreneursModal,#embassyModal,#crm-qact-modal,#crm-int-modal,.email-overlay,.login-overlay{background:rgba(40,54,130,.32) !important;backdrop-filter:blur(8px);z-index:10050 !important;}
+.email-modal-overlay,.reply-overlay{background:rgba(40,54,130,.32) !important;backdrop-filter:blur(8px);}
+div[style*="position:fixed"]:is([style*="rgba(0,0,0,.5)"],[style*="rgba(0,0,0,.45)"],[style*="rgba(15,23,42,.55)"],[style*="rgba(15,22,41,.6)"]){background:rgba(40,54,130,.32) !important;backdrop-filter:blur(8px);}
+.sidebar-mobile-backdrop{background:rgba(40,54,130,.32) !important;}
+.modal-overlay{z-index:10060 !important;}
+#deleteModal{z-index:10090 !important;}
+.reply-drawer{z-index:10070 !important;}
+.sidebar .brand-name{font-family:var(--font-display);font-weight:600;}
+@media(max-width:1199.98px){.sidebar .nav-item .nav-link.active:not(.static-item){background:#3B4DFF !important;color:#fff !important;border-radius:99px !important;}.sidebar .nav-item .nav-link.active :is(.icon,.item-name){color:#fff !important;}}
+@media(min-width:901px) and (max-width:1380px){#investorGlobe{width:560px;height:560px;top:-40px;right:-20px;}.globe-hero h2{font-size:3.5rem;}.globe-hero-text{max-width:520px;}}
+.mailbox-kpi-grid{background:none !important;padding:0 !important;gap:14px !important;margin-bottom:16px !important;}
+.mailbox-kpi-grid::before,.mailbox-kpi-grid::after{display:none !important;}
+.mailbox-kpi-grid > .mailbox-kpi,.mailbox-head{background:var(--card) !important;border:1px solid var(--border) !important;border-radius:var(--radius) !important;box-shadow:var(--shadow) !important;}
+.mailbox-kpi-value{background:none !important;color:var(--text) !important;-webkit-text-fill-color:currentColor !important;font-family:var(--font-display);font-weight:500 !important;}
+#page-pipeline div:has(> table),#page-pipeline .mailbox-shell > div > div{border-radius:var(--radius);}
+
+/* ── Rang: to'yingan fon, rangli ko'rsatkichlar, bo'yalgan jadval boshi ── */
+:root{--tone-blue:linear-gradient(135deg,#2F43F5,#4F6BFF);--tone-green:linear-gradient(135deg,#066B50,#0A8462);--tone-amber:linear-gradient(135deg,#FFB52E,#FFD062);--tone-violet:linear-gradient(135deg,#5B35D9,#7B5BF2);}
+html:not([data-bs-theme="dark"]){background:#DFE8FF;}
+html:not([data-bs-theme="dark"]) body{background:linear-gradient(180deg,#BCD0FF 0,#D3DFFF 460px,#DFE8FF 1000px) !important;}
+html:not([data-bs-theme="dark"]) body::before{background:radial-gradient(circle at 42% 42%,#E6F6FF 0,#8FCBFF 38%,#B3A2FF 60%,transparent 71%);}
+html:not([data-bs-theme="dark"]) body:not([data-page="investor"])::before{opacity:.75;}
+html:not([data-bs-theme="dark"]) nav.iq-navbar.iq-navbar{background:rgba(196,213,255,.78) !important;}
+html:not([data-bs-theme="dark"]) .topbar-heading p,html:not([data-bs-theme="dark"]) .globe-hero p{color:#34406F;}
+
+html body[data-page] .page[id] .kpi-grid .kpi-card,html .page .ta-metric:has(.ta-metric-icon){border:0 !important;backdrop-filter:none;-webkit-backdrop-filter:none;}
+html body[data-page] .page[id] .kpi-grid .kpi-card.c1,html .page .ta-metric:has(.ta-metric-icon.blue){background:var(--tone-blue) !important;box-shadow:0 14px 30px rgba(47,67,245,.28) !important;}
+html body[data-page] .page[id] .kpi-grid .kpi-card.c2,html .page .ta-metric:has(.ta-metric-icon.green){background:var(--tone-green) !important;box-shadow:0 14px 30px rgba(6,107,80,.26) !important;}
+html body[data-page] .page[id] .kpi-grid .kpi-card.c3,html .page .ta-metric:has(.ta-metric-icon.orange){background:var(--tone-amber) !important;box-shadow:0 14px 30px rgba(230,150,20,.28) !important;}
+html body[data-page] .page[id] .kpi-grid .kpi-card.c4,html .page .ta-metric:has(.ta-metric-icon.red){background:var(--tone-violet) !important;box-shadow:0 14px 30px rgba(91,53,217,.28) !important;}
+.page .kpi-card:is(.c1,.c2,.c4) :is(.kpi-label,.kpi-val,.kpi-trend),.page .kpi-card:is(.c1,.c2,.c4) .kpi-val *,.page .ta-metric:has(.ta-metric-icon:is(.blue,.green,.red)) :is(.ta-metric-label,.ta-metric-val,.ta-metric-trend){color:#fff !important;}
+.page .kpi-card.c3 :is(.kpi-label,.kpi-val,.kpi-trend),.page .kpi-card.c3 .kpi-val *,.page .ta-metric:has(.ta-metric-icon.orange) :is(.ta-metric-label,.ta-metric-val,.ta-metric-trend){color:#3D2600 !important;}
+.page .kpi-card:is(.c1,.c2,.c4) .kpi-icon,.page .ta-metric-icon:is(.blue,.green,.red){background:rgba(255,255,255,.2) !important;color:#fff !important;}
+.page .kpi-card.c3 .kpi-icon,.page .ta-metric-icon.orange{background:rgba(255,255,255,.5) !important;color:#6B4300 !important;}
+
+html:not([data-bs-theme="dark"]) .page table thead th{background:#DCE4FF !important;color:#2A3A8C !important;font-weight:600 !important;}
+html:not([data-bs-theme="dark"]) .page table tbody tr:hover{background:#EEF2FF;}
+html:not([data-bs-theme="dark"]) :is(.tc-head,.ta-card-head){background:linear-gradient(100deg,#E3E9FF,#EFEBFF);}
+.page .ta-metric:has(.ta-metric-icon:is(.blue,.green,.red)) .ta-metric-val *{color:#fff !important;}.page .ta-metric:has(.ta-metric-icon.orange) .ta-metric-val *{color:#3D2600 !important;}
+/* Manba belgilari (Apollo, TradeAtlas, JTS) — ko'k karta ustida oq */
+#page-investor .kpi-card.c1 :is([onclick*="apollo"],[onclick*="tradeatlas"],[onclick*="jts"]){background:rgba(255,255,255,.94) !important;border-radius:14px !important;}
+#page-investor .kpi-card.c1 :is([onclick*="apollo"],[onclick*="tradeatlas"],[onclick*="jts"]):hover{background:#fff !important;}
+#page-investor .kpi-card.c1 :is([onclick*="apollo"],[onclick*="tradeatlas"],[onclick*="jts"]) :is(div,span){color:#1B2559 !important;}
+.resurs-slide{background:linear-gradient(135deg,#2F43F5,#6C5CFF) !important;}
+:is(.tc-head,.ta-card-head){border-radius:var(--radius) var(--radius) 0 0;}
+@media(max-width:600px){#page-investor .kpi-card :is(.kpi-trend,.kpi-val){white-space:normal !important;overflow-wrap:anywhere;}#page-investor .kpi-card.c3 .kpi-val{font-size:1.15rem !important;}#page-investor .kpi-card .kpi-trend{font-size:.75rem !important;}}
+@media(min-width:901px){.globe-hero h2{font-size:clamp(2.8rem,4vw,3.8rem);}.globe-hero-text{max-width:760px;}}
+@media(min-width:901px) and (max-width:1380px){#page-investor .kpi-grid{grid-template-columns:2.7fr 1fr 1.25fr 1.1fr !important;}#page-investor .kpi-grid .kpi-card{padding:16px !important;}}
+/* Nur doim globus ortida tursin (keng ekranda ham) */
+@media(min-width:901px){body::before{right:max(-150px,calc(50vw - 990px));}}
+@media(min-width:901px) and (max-width:1380px){.globe-hero-text{max-width:520px;}}
+
+/* ── Qidiruv globusi: nur aynan globus ortida ── */
+body[data-page="finder"]::before{display:none;}
+.finder-intro{position:relative;margin-top:0;padding:8px 12px;}
+.finder-intro::before{content:"";position:absolute;z-index:-1;top:50%;right:0;width:600px;height:600px;border-radius:50%;pointer-events:none;transform:translateY(-50%) scale(1.3);background:radial-gradient(circle,#E6F6FF 0,#8FCBFF 42%,#B3A2FF 60%,transparent 70%);filter:blur(28px);opacity:.85;}
+[data-bs-theme="dark"] .finder-intro::before{background:radial-gradient(circle,#4452A8 0,#3A4590 45%,transparent 70%);opacity:.6;}
+@media(min-width:901px){.finder-intro{grid-template-columns:minmax(0,1fr) 600px;}#finderGlobe{max-width:600px;}}
+@media(min-width:901px) and (max-width:1200px){.finder-intro{grid-template-columns:minmax(0,1fr) 460px;}.finder-intro::before{width:460px;height:460px;}}
+@media(max-width:900px){.finder-intro::before{top:auto;bottom:0;right:50%;width:380px;height:380px;transform:translateX(50%) scale(1.15);}}
+@media(min-width:901px){.finder-intro{align-items:start;padding-top:0;}.finder-intro > :not(canvas){align-self:center;}#finderGlobe{margin-top:-24px;}}
+
+/* ── Investorlar bazasi: grafiklar va xarita doim ko'rinadi ── */
+#investorGeoJvMap{position:relative;width:100%;height:440px;}
+#page-investor .ic-stats{margin-bottom:16px !important;}
+#icTableCard{scroll-margin-top:100px;}
+html:not([data-bs-theme="dark"]) #investorGeoMapCard{background:#F3F7FF;border-color:var(--border);}
+html:not([data-bs-theme="dark"]) #investorGeoJvMap .jvm-region{fill:#80B9FF;}
+@media(max-width:600px){#investorGeoJvMap{height:300px;}}
+@media(max-width:600px){html #page-investor #investorGeoJvMap,html #page-investor #investorGeoJvMap .jvm-container{height:190px !important;min-height:0 !important;}html #page-investor #investorGeoMapCard{min-height:0 !important;height:auto !important;}}
+
+/* ── Globus xaritaga yoyilganda ── */
+.globe-map{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;color:var(--text);background:linear-gradient(180deg,#C4D6FF,#E6EDFF);}
+.globe-map[open]{display:flex;flex-direction:column;}
+[data-bs-theme="dark"] .globe-map{background:linear-gradient(180deg,#2A3575,#1C2450);}
+.globe-map::backdrop{background:rgba(40,54,130,.32);}
+.globe-map header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px 32px 8px;}
+.globe-map h2{margin:0;font:500 clamp(1.4rem,2.6vw,2.3rem)/1.15 var(--font-display);letter-spacing:-.05em;}
+.globe-map-meta{margin:6px 0 0;color:var(--text2);}
+.globe-map-scroll{flex:1;min-height:0;overflow:auto;}
+.globe-map-stage{position:relative;}
+.globe-map .globe-map-stage canvas{display:block;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;}
+.globe-map-marks{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .25s;}
+.globe-map.is-flat .globe-map-marks{opacity:1;pointer-events:auto;}
+.globe-map-mark{position:absolute;border:0;padding:0;border-radius:99px;background:#fff;color:#1B2559;font:600 13.5px/26px var(--font);text-align:center;white-space:nowrap;box-shadow:0 3px 10px rgba(40,60,170,.16);transition:background .15s,color .15s;}
+.globe-map-mark b{color:#3B4DFF;}
+.globe-map-mark:hover,.globe-map-mark:focus-visible{background:#3B4DFF;color:#fff;z-index:2;}
+.globe-map-mark:is(:hover,:focus-visible) b{color:#fff;}
+.globe-map-mark.is-dot{width:16px;height:16px;transform:translate(-50%,-50%);background:#1B2559;border:3px solid #fff;}
+.globe-map-navoi{position:absolute;transform:translate(-50%,-41px);padding:4px 14px;border-radius:99px;background:#3B4DFF;color:#fff;font:600 14px/20px var(--font-display);letter-spacing:-.03em;pointer-events:none;}
+@media(max-width:600px){.globe-map header{padding:16px 16px 4px;}}
+
+/* ── Savdo: davlat/mintaqa tanlash va mintaqa jadvali ── */
+.tp-trigger{cursor:pointer;text-overflow:ellipsis;padding-right:34px !important;}
+#trade-country-wrap,#trade-partner-wrap{z-index:30 !important;}
+.tp-list{min-width:min(440px,86vw);max-height:440px !important;border-radius:20px !important;background:var(--card) !important;border-color:var(--border) !important;}
+.tp-head{position:sticky;top:0;z-index:1;display:flex;gap:8px;padding:12px;background:var(--card);}
+.tp-head .tp-search{flex:1;min-width:0;}
+.tp-groups{padding:0 12px 12px;}
+.tp-group + .tp-group{border-top:1px solid var(--border);}
+.tp-group header{display:flex;align-items:center;justify-content:space-between;}
+.tp-group label{flex:1;display:flex;align-items:center;gap:10px;padding:10px 4px;margin:0;font-weight:500;color:var(--text);cursor:pointer;}
+.tp-check{width:18px;height:18px;accent-color:#3B4DFF;cursor:pointer;}
+.tp-toggle{display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px 6px 10px 20px;color:var(--text3);}
+.tp-toggle b{padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-strong);font-size:.8rem;}
+.tp-toggle span{font-size:1.2rem;line-height:1;transition:transform .15s;}
+.tp-toggle[aria-expanded="true"] span{transform:rotate(90deg);}
+.tp-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 14px;}
+.tp-chip{border:1px solid var(--border);background:var(--card-sunken);color:var(--text2);border-radius:99px;padding:5px 12px;font-size:.84rem;}
+.tp-chip:hover{border-color:var(--accent);}
+.tp-chip[aria-pressed="true"]{background:#3B4DFF;border-color:#3B4DFF;color:#fff;}
+.tp-empty{padding:16px;text-align:center;color:var(--text3);}
+.tr-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.tr-progress{height:6px;margin:16px 24px 0;border-radius:99px;background:var(--bg2);overflow:hidden;}
+.tr-progress div{height:100%;width:0;border-radius:99px;background:#3B4DFF;transition:width .3s;}
+.tr-note{margin:0;padding:12px 24px;font-size:.88rem;color:var(--text2);}
+.tr-table :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums;}
+.tr-table tfoot td{position:sticky;bottom:0;background:var(--accent-soft);color:var(--text);font-weight:700;padding:12px 10px;}
+html:not([data-bs-theme="dark"]) .tr-table tfoot td{background:#DCE4FF;}[data-bs-theme="dark"] .tr-table tfoot td{background:#33407C;}
+.tr-muted{color:var(--text3);font-size:.84rem;}.tr-bad{color:var(--bad);font-size:.84rem;}
+.tr-views{display:flex;gap:6px;padding:16px 24px;}
+.tr-views button{border:1px solid var(--border-strong);background:var(--card);color:var(--text2);border-radius:99px;padding:9px 18px;font-weight:500;}
+.tr-views button[aria-pressed="true"]{background:#3B4DFF;border-color:#3B4DFF;color:#fff;}
+#tradeKpis .kpi-text{font-size:1.1rem !important;line-height:1.3 !important;letter-spacing:-.03em !important;}
+#trade-partner-clear{width:24px !important;height:24px !important;background:var(--bg2) !important;color:var(--text) !important;font-size:1rem !important;align-items:center;justify-content:center;}
+html #page-trade #trade-country-wrap,html #page-trade #trade-partner-wrap{z-index:1 !important;}html #page-trade :is(#trade-country-wrap,#trade-partner-wrap).is-open{z-index:40 !important;}
+
+/* ── Kompaniyalar jadvali: Amal tugmalari o'ng chetda, ustun bo'ylab tekis ── */
+#icTableCard .ic-actions{width:1%;white-space:nowrap;vertical-align:middle;padding-left:16px !important;padding-right:24px !important;}
+#icTableCard th.ic-actions{text-align:right;}
+.ic-actions > div{display:flex;gap:6px;align-items:center;justify-content:flex-end;}
+.ic-actions > div > *{width:32px !important;height:32px !important;margin:0 !important;flex:none;}
+/* Hamma qatorda bor tugmalar (manba, AI, o'chirish) o'ngda bir chiziqda; email tugmalari ulardan chapda */
+.ic-actions [title="Xabar yuborish"]{order:1;}.ic-actions [title="Email rejalashtirish"]{order:2;}
+.ic-actions > div > span:first-child{order:3;}.ic-actions [title="AI xat va tahlil"]{order:4;}.ic-actions [title="O'chirish"]{order:5;}
+@media(min-width:601px){
+  #icTableCard .ic-actions{position:sticky;right:0;z-index:1;}
+  html #ic-tbody tr.ic-group-row td.ic-actions{background:var(--card) !important;}
+}
+html #ic-tbody tr.ic-group-row td.ic-actions{padding-right:20px !important;padding-left:16px !important;}
+#icTableCard th.ic-actions{padding-right:20px !important;}

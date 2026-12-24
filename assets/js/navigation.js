@@ -136,14 +136,41 @@ function toggleSidebarSection(section){
   }
 }
 
+// Tashriflar bo'limi (investorlar, tadbirkorlar, Zoom) saytdan olib tashlangan.
+// Bazadagi yozuvlar saqlanadi va CRM hisobotlarida ishlatiladi; eski havolalar bosh sahifaga olib boradi.
+var HOME_PAGE = 'investor';
+var REMOVED_PAGES = ['overview','investors','local','zoom','work'];
+
+function setBadgeCount(id, count){
+  var el = document.getElementById(id);
+  if(el) el.textContent = count;
+}
+
 var _showPageRaf = 0;
 function showPage(id){
+  if(REMOVED_PAGES.indexOf(id) !== -1) id = HOME_PAGE;
   if(id==='admin'&&!isAdmin){openAdminOrLogin();return;}
   if(_showPageRaf) cancelAnimationFrame(_showPageRaf);
   _showPageRaf = requestAnimationFrame(function(){
     _showPageInner(id);
   });
 }
+
+// Har bir sahifa nima uchun kerakligi — sarlavha ostida ko'rinadi
+var PAGE_SUBTITLES={
+  investors:'Viloyatga kelgan xorijiy investorlar va ular muhokama qilgan loyihalar',
+  local:'Mahalliy tadbirkorlar va ularning loyihalari',
+  zoom:'Onlayn uchrashuvlar va ularning natijalari',
+  products:'Viloyat xomashyosi va undan ishlab chiqariladigan mahsulotlar',
+  finder:'Mahsulot bo\'yicha xorijiy importyor va eksportyorlarni toping',
+  investor:'Topilgan kompaniyalar, kontaktlar va yozishmalar',
+  pipeline:'Xatlar, javoblar va jamoa natijalari',
+  trade:'Davlatlar o\'rtasidagi savdo hajmi',
+  forums:'Xalqaro forumlar va tadbirkorlar ro\'yxati',
+  materialai:'Xomashyo bo\'yicha AI tahlil',
+  settings:'Tariflar, API kalitlar va integratsiyalar',
+  admin:'Ma\'lumot kiritish va Excel yuklash'
+};
 
 function _showPageInner(id){
   document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
@@ -156,6 +183,9 @@ function _showPageInner(id){
   var sidebarLink = document.querySelector('#tab-' + id);
   if(sidebarLink) sidebarLink.classList.add('active');
   currentPage=id;
+  document.body.setAttribute('data-page', id);
+  document.querySelectorAll('#topNav [data-page]').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-page') === id); });
+  document.querySelectorAll('#topNav [data-group]').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-group').split(' ').indexOf(id) !== -1); });
   // URL parametrini yangilash (sahifa yangilanganda shu bo'limda qolish uchun)
   try{
     var url = new URL(window.location.href);
@@ -171,14 +201,18 @@ function _showPageInner(id){
     investor:'Investorlar bazasi',
     products:'Mahsulotlar',
     import:'Import Tahlili',
-    finder:'Kompaniya qidiruvi',
-    pipeline:'Outreach statistikasi',
-    trade:'Jahon tashqi savdosi',
+    finder:'Kompaniya qidirish',
+    pipeline:'Natijalar',
+    trade:'Savdo',
     settings:'Sozlamalar',
-    admin:'Admin Panel'
+    materialai:'Xomashyo AI tahlili',
+    ailetter:'AI xatlar',
+    admin:'Admin panel'
   };
   var titleEl=document.getElementById('topbarTitle');
   if(titleEl) titleEl.textContent=titles[id]||id;
+  var subEl=document.getElementById('topbarSub');
+  if(subEl) subEl.textContent=PAGE_SUBTITLES[id]||'';
 
   // Re-trigger page enter animation — CSS class toggle (reflow yo'q)
   if(pg){
@@ -196,8 +230,9 @@ function _showPageInner(id){
   else if(id==='zoom')renderZoom();
   else if(id==='forums'){renderForums();renderIntlForums();}
   else if(id==='investor'){
+    if(window.renderWorkspace) window.renderWorkspace();
     renderInvestorCompanies();
-    var geoCompanies = window._pendingInvestorGeoCompanies || (DB.investorCompanies||[]).concat(DB.finderResults||[]);
+    var geoCompanies = window._pendingInvestorGeoCompanies || getActiveInvestorRecords().concat(DB.finderResults||[]);
     window._pendingInvestorGeoCompanies = null;
     setTimeout(function(){ renderInvestorGeoCard(geoCompanies); }, 150);
   }

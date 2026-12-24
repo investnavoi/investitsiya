@@ -41,7 +41,7 @@ function renderOverview(){
   const total=DB.investors.length||1;
   const entries=Object.entries(sohalar).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const progEl=document.getElementById('industryProg');
-  const chartColors=['#3a57e8','#059669','#f97316','#8b5cf6','#ef4444','#06b6d4'];
+  const chartColors=['#3B4DFF','#14B88A','#FFB545','#8E7BFF','#FF7A6B','#3CC5F5'];
   if(entries.length){
     progEl.innerHTML=entries.map(([k,val],i)=>`
       <div class="prog-item">
@@ -102,10 +102,10 @@ function renderOverviewCharts(year,month){
   }
 
   // Sparklines
-  spark('ov-spark1',invByMonth.slice(0,month),'#3a57e8');
-  spark('ov-spark2',zoomByMonth.slice(0,month),'#059669');
-  spark('ov-spark3',forumByMonth.slice(0,month),'#f97316');
-  spark('ov-spark4',[DB.local.length],'#8b5cf6');
+  spark('ov-spark1',invByMonth.slice(0,month),'#3B4DFF');
+  spark('ov-spark2',zoomByMonth.slice(0,month),'#14B88A');
+  spark('ov-spark3',forumByMonth.slice(0,month),'#FFB545');
+  spark('ov-spark4',[DB.local.length],'#8E7BFF');
 
   // Main area chart
   var mainEl=document.getElementById('ov-main-chart');
@@ -118,14 +118,14 @@ function renderOverviewCharts(year,month){
         {name:'Zoom',data:zoomByMonth},
         {name:'Forumlar',data:forumByMonth}
       ],
-      colors:['#3a57e8','#059669','#f97316'],
+      colors:['#3B4DFF','#14B88A','#FFB545'],
       stroke:{width:2.5,curve:'smooth'},
       fill:{type:'gradient',gradient:{shadeIntensity:1,opacityFrom:.35,opacityTo:.05}},
-      xaxis:{categories:months,labels:{style:{fontSize:'11px',colors:'#8A92A6'}},axisBorder:{show:false},axisTicks:{show:false}},
-      yaxis:{labels:{style:{fontSize:'11px',colors:'#8A92A6'}},min:0},
+      xaxis:{categories:months,labels:{style:{fontSize:'11px',colors:'#5C689B'}},axisBorder:{show:false},axisTicks:{show:false}},
+      yaxis:{labels:{style:{fontSize:'11px',colors:'#5C689B'}},min:0},
       grid:{borderColor:'rgba(0,0,0,.06)',strokeDashArray:4,xaxis:{lines:{show:false}},yaxis:{lines:{show:true}}},
       dataLabels:{enabled:false},
-      legend:{position:'top',horizontalAlign:'left',fontSize:'12px',fontWeight:600,labels:{colors:'#8A92A6'},markers:{width:8,height:8,radius:8}},
+      legend:{position:'top',horizontalAlign:'left',fontSize:'12px',fontWeight:600,labels:{colors:'#5C689B'},markers:{width:8,height:8,radius:8}},
       tooltip:{theme:'light',y:{formatter:function(v){return v+' ta'}}}
     });
   }
@@ -140,10 +140,10 @@ function renderOverviewCharts(year,month){
       apexRender('ov-country', countryEl, {
         chart:{type:'bar',height:250,toolbar:{show:false},fontFamily:'Inter, sans-serif'},
         series:[{name:'Investorlar',data:sorted.map(function(e){return e[1]})}],
-        colors:['#3a57e8'],
+        colors:['#3B4DFF'],
         plotOptions:{bar:{borderRadius:6,horizontal:true,barHeight:'60%',distributed:true}},
-        colors:['#3a57e8','#059669','#f97316','#8b5cf6','#06b6d4','#ef4444','#d946ef','#14b8a6'],
-        xaxis:{categories:sorted.map(function(e){return e[0]}),labels:{style:{fontSize:'11px',colors:'#8A92A6'}}},
+        colors:['#3B4DFF','#14B88A','#FFB545','#8E7BFF','#3CC5F5','#FF7A6B','#8E7BFF','#14b8a6'],
+        xaxis:{categories:sorted.map(function(e){return e[0]}),labels:{style:{fontSize:'11px',colors:'#5C689B'}}},
         yaxis:{labels:{style:{fontSize:'12px',fontWeight:600}}},
         grid:{borderColor:'rgba(0,0,0,.06)',xaxis:{lines:{show:true}},yaxis:{lines:{show:false}}},
         dataLabels:{enabled:true,style:{fontSize:'11px',fontWeight:700}},
@@ -161,17 +161,17 @@ function renderOverviewDonut(vals,labels,colors){
   var el=document.getElementById('ov-donut-chart');
   if(!el)return;
   apexRender('ov-donut', el, {
-    chart:{type:'donut',height:240,fontFamily:'Inter, sans-serif',dropShadow:{enabled:true,top:2,left:0,blur:8,color:'#4361EE',opacity:.18}},
+    chart:{type:'donut',height:240,fontFamily:'Inter, sans-serif',dropShadow:{enabled:false,top:2,left:0,blur:8,color:'#3B4DFF',opacity:.18}},
     series:vals,
     labels:labels,
     colors:colors,
     fill:{
       type:'gradient',
-      gradient:{shade:'dark',type:'diagonal2',shadeIntensity:.35,inverseColors:false,opacityFrom:1,opacityTo:1,stops:[0,100]}
+      gradient:{shade:'light',type:'diagonal2',shadeIntensity:.25,inverseColors:false,opacityFrom:1,opacityTo:1,stops:[0,100]}
     },
     plotOptions:{pie:{donut:{size:'65%',labels:{show:true,name:{fontSize:'13px',fontWeight:700},value:{fontSize:'18px',fontWeight:800},total:{show:true,label:'Jami',fontSize:'12px',fontWeight:600,formatter:function(w){return w.globals.seriesTotals.reduce(function(a,b){return a+b},0)}}}}}},
     dataLabels:{enabled:false},
-    legend:{position:'bottom',fontSize:'11px',fontWeight:600,labels:{colors:'#8A92A6'},markers:{width:8,height:8,radius:8}},
+    legend:{position:'bottom',fontSize:'11px',fontWeight:600,labels:{colors:'#5C689B'},markers:{width:8,height:8,radius:8}},
     stroke:{width:2,colors:['#fff']},
     tooltip:{theme:'light'}
   });
@@ -200,7 +200,7 @@ function renderInvestors(page){
     ? '$'+(totalVal/1000).toFixed(3).replace(/\.?0+$/,'')+'B'
     : '$'+totalVal.toFixed(2).replace(/\.?0+$/,'')+'M';
   document.getElementById('inv-k4').textContent = dispVal;
-  document.getElementById('badge-investors').textContent=inv.length;
+  setBadgeCount('badge-investors', inv.length);
 
   const tb=document.getElementById('inv-tbody');
   if(!inv.length){
@@ -221,7 +221,7 @@ function renderInvestors(page){
       <td>${r.maqsad||'—'}</td>
       <td><b>${r.kompaniya||'—'}</b></td>
       <td>${r.loyiha||'—'}</td>
-      <td class="td-num" style="color:#4361EE">${r.qiymat||'—'}</td>
+      <td class="td-num" style="color:#3B4DFF">${r.qiymat||'—'}</td>
       <td>${makomBadge(r.makom)}</td>
       <td>${r.hudud||'—'}</td>
       <td style="font-size:.69rem">${r.izoh||'—'}</td>
@@ -248,7 +248,7 @@ function renderInvCharts(inv){
       chart:{type:'area',height:280,toolbar:{show:false},fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1800,easing:'easeinout',dynamicAnimation:{enabled:true,speed:1500}}},
       series:[{name:'Investorlar',data:monthlyCounts}],
       xaxis:{categories:months},
-      colors:['#4361EE'],
+      colors:['#3B4DFF'],
       fill:{type:'gradient',gradient:{shadeIntensity:1,opacityFrom:.4,opacityTo:.05}},
       stroke:{curve:'smooth',width:2.5},
       dataLabels:{enabled:false},
@@ -264,10 +264,10 @@ function renderInvCharts(inv){
   var el2=document.getElementById('inv-country-donut');
   if(el2&&typeof ApexCharts!=='undefined'&&cLabels.length){
     apexRender('inv-country-donut', el2, {
-      chart:{type:'donut',height:260,fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1800,easing:'easeinout',dynamicAnimation:{enabled:true,speed:1500}},dropShadow:{enabled:true,top:2,left:0,blur:8,color:'#4361EE',opacity:.18}},
+      chart:{type:'donut',height:260,fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1800,easing:'easeinout',dynamicAnimation:{enabled:true,speed:1500}},dropShadow:{enabled:false,top:2,left:0,blur:8,color:'#3B4DFF',opacity:.18}},
       series:cVals,labels:cLabels,
-      colors:['#4361EE','#059669','#f97316','#8b5cf6','#ef4444','#06b6d4','#d946ef','#eab308'],
-      fill:{type:'gradient',gradient:{shade:'dark',type:'diagonal2',shadeIntensity:.35,inverseColors:false,opacityFrom:1,opacityTo:1,stops:[0,100]}},
+      colors:['#3B4DFF','#14B88A','#FFB545','#8E7BFF','#FF7A6B','#3CC5F5','#8E7BFF','#eab308'],
+      fill:{type:'gradient',gradient:{shade:'light',type:'diagonal2',shadeIntensity:.25,inverseColors:false,opacityFrom:1,opacityTo:1,stops:[0,100]}},
       stroke:{width:2,colors:['#fff']},
       legend:{position:'bottom',fontSize:'11px'},
       dataLabels:{enabled:false},
@@ -278,6 +278,9 @@ function renderInvCharts(inv){
 
 function renderIcCharts(companies){
   companies = Array.isArray(companies) ? companies : [];
+  // Grafiklar yashirin bo'lsa (ro'yxat ko'rinishi) chizmaymiz — nol o'lchamda bo'sh chiqib qoladi
+  var chartHost = document.getElementById('ic-monthly-chart');
+  if(chartHost && !chartHost.offsetWidth){ window._icChartsHash = null; return; }
   // ═══ Perf: bir xil ma'lumot uchun 3 ta ApexChart'ni qayta qurmaymiz ═══
   // (har renderInvestorCompanies chaqiruvida chart destroy+recreate qilish lag beradi).
   // Hash = company id'lar + tanlangan davr. O'zgarmasa — skip.
@@ -311,7 +314,7 @@ function renderIcCharts(companies){
       chart:{type:'area',height:180,toolbar:{show:false},fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1800,easing:'easeinout',dynamicAnimation:{enabled:true,speed:1500}}},
       series:[{name:'Kompaniyalar',data:monthlyCounts}],
       xaxis:{categories:months},
-      colors:['#059669'],
+      colors:['#14B88A'],
       fill:{type:'gradient',gradient:{shadeIntensity:1,opacityFrom:.4,opacityTo:.05}},
       stroke:{curve:'smooth',width:2.5},
       dataLabels:{enabled:false},
@@ -327,19 +330,18 @@ function renderIcCharts(companies){
     var name = parts.length > 1 ? parts[parts.length - 1].trim() : c.trim();
     return name || "Noma'lum";
   };
-  var COLORS = ['#4361EE','#059669','#f97316','#8b5cf6','#ef4444','#06b6d4','#d946ef','#eab308'];
+  var COLORS = ['#3B4DFF','#14B88A','#FFB545','#8E7BFF','#FF7A6B','#3CC5F5','#8E7BFF','#eab308'];
   var donutOpts = function(vals, labels, totalLabel){
     return {
-      chart:{type:'donut',height:180,fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1500},dropShadow:{enabled:true,top:2,left:0,blur:8,color:'#4361EE',opacity:.18}},
+      chart:{type:'donut',height:180,fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1500},dropShadow:{enabled:false,top:2,left:0,blur:8,color:'#3B4DFF',opacity:.18}},
       series:vals,labels:labels,
       colors:COLORS,
       fill:{
         type:'gradient',
         gradient:{
-          shade:'dark',
+          shade:'light',
           type:'diagonal2',
-          shadeIntensity:.35,
-          gradientToColors:['#1e3a8a','#065f46','#c2410c','#6b21a8','#991b1b','#0e7490','#a21caf','#854d0e'],
+          shadeIntensity:.25,
           inverseColors:false,
           opacityFrom:1,
           opacityTo:1,
@@ -413,6 +415,8 @@ function renderIcCharts(companies){
   }
   // Update donut card title
   var titleEl = document.querySelector('#ic-country-donut').closest('.chart-card');
+  var periodSubEl = titleEl && titleEl.querySelector('.chart-card-subtitle');
+  if(periodSubEl) periodSubEl.textContent = periodVal === 'all' ? 'Butun davr' : periodLabel + ' davomida qo\'shilganlar';
   if(titleEl){
     var titleHEl = titleEl.querySelector('.chart-card-title');
     if(titleHEl) titleHEl.textContent = 'Davlatlar — '+periodLabel.toLowerCase();
@@ -438,7 +442,7 @@ function renderInvPager(totalPages, total){
   const end = Math.min(_invPage*INV_PER_PAGE, total);
   let btns = '';
   for(let p=1;p<=totalPages;p++){
-    btns += `<button onclick="renderInvestors(${p})" style="min-width:32px;height:32px;border-radius:8px;border:1px solid ${p===_invPage?'#4361EE':'var(--border)'};background:${p===_invPage?'#4361EE':'var(--card)'};color:${p===_invPage?'#fff':'var(--text)'};font-size:.72rem;font-weight:600;cursor:pointer;transition:all .15s">${p}</button>`;
+    btns += `<button onclick="renderInvestors(${p})" style="min-width:32px;height:32px;border-radius:8px;border:1px solid ${p===_invPage?'#3B4DFF':'var(--border)'};background:${p===_invPage?'#3B4DFF':'var(--card)'};color:${p===_invPage?'#fff':'var(--text)'};font-size:.72rem;font-weight:600;cursor:pointer;transition:all .15s">${p}</button>`;
   }
   pager.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.3rem;border-top:1px solid var(--border);flex-wrap:wrap;gap:.5rem">
     <span style="font-size:.72rem;color:var(--text3)">${start}–${end} / ${total} ta yozuv</span>
@@ -460,7 +464,7 @@ function renderLocal(){
   document.getElementById('loc-k3').textContent=loc.filter(r=>r.holat==='Muzokarada').length;
   const total=loc.reduce((s,r)=>s+(parseFloat(r.summa)||0),0);
   document.getElementById('loc-k4').textContent=total>0?'$'+Math.round(total/1e6)+'M':'$0';
-  document.getElementById('badge-local').textContent=loc.length;
+  setBadgeCount('badge-local', loc.length);
 
   const tb=document.getElementById('loc-tbody');
   if(!loc.length){
@@ -491,10 +495,10 @@ function renderLocCharts(loc){
   var el1=document.getElementById('loc-status-chart');
   if(el1&&typeof ApexCharts!=='undefined'&&sLabels.length){
     apexRender('loc-status', el1, {
-      chart:{type:'donut',height:260,fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1800,easing:'easeinout',dynamicAnimation:{enabled:true,speed:1500}},dropShadow:{enabled:true,top:2,left:0,blur:8,color:'#4361EE',opacity:.18}},
+      chart:{type:'donut',height:260,fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1800,easing:'easeinout',dynamicAnimation:{enabled:true,speed:1500}},dropShadow:{enabled:false,top:2,left:0,blur:8,color:'#3B4DFF',opacity:.18}},
       series:sVals,labels:sLabels,
-      colors:['#059669','#f97316','#4361EE','#ef4444','#8b5cf6'],
-      fill:{type:'gradient',gradient:{shade:'dark',type:'diagonal2',shadeIntensity:.35,inverseColors:false,opacityFrom:1,opacityTo:1,stops:[0,100]}},
+      colors:['#14B88A','#FFB545','#3B4DFF','#FF7A6B','#8E7BFF'],
+      fill:{type:'gradient',gradient:{shade:'light',type:'diagonal2',shadeIntensity:.25,inverseColors:false,opacityFrom:1,opacityTo:1,stops:[0,100]}},
       stroke:{width:2,colors:['#fff']},
       legend:{position:'bottom',fontSize:'11px'},
       dataLabels:{enabled:false},
@@ -516,7 +520,7 @@ function renderLocCharts(loc){
       chart:{type:'bar',height:260,toolbar:{show:false},fontFamily:'Inter,sans-serif',animations:{enabled:true,speed:1800,easing:'easeinout',dynamicAnimation:{enabled:true,speed:1500}}},
       series:[{name:'Investitsiya ($M)',data:secVals}],
       xaxis:{categories:secLabels,labels:{style:{fontSize:'10px'}}},
-      colors:['#059669'],
+      colors:['#14B88A'],
       plotOptions:{bar:{borderRadius:6,horizontal:true}},
       dataLabels:{enabled:true,formatter:function(v){return v>0?'$'+v+'M':'';},style:{fontSize:'10px'}},
       grid:{borderColor:'var(--border)',strokeDashArray:4},
@@ -534,7 +538,7 @@ function renderZoom(){
   document.getElementById('zm-k2').textContent=zm.filter(r=>r.natijaHolat==='Ijobiy').length;
   document.getElementById('zm-k3').textContent=zm.reduce((s,r)=>s+(parseInt(r.ishtirokchi)||1),0);
   document.getElementById('zm-k4').textContent=new Set(zm.map(r=>r.davlat).filter(Boolean)).size;
-  document.getElementById('badge-zoom').textContent=zm.length;
+  setBadgeCount('badge-zoom', zm.length);
 
   const c=document.getElementById('zoom-cards');
   if(!zm.length){
@@ -605,7 +609,7 @@ function renderForums(){
           <div style="font-size:.67rem;font-weight:600;color:var(--text)">${r.holat||'—'}</div>
           <div style="display:flex;align-items:center;gap:4px">
             <span class="badge bdg-blue">${r.turi||'Forum'}</span>
-            ${docCount?`<span style="font-size:.6rem;background:rgba(67,97,238,.15);color:#4361EE;padding:2px 6px;border-radius:10px">📎${docCount}</span>`:''}
+            ${docCount?`<span style="font-size:.6rem;background:rgba(59,77,255,.15);color:#3B4DFF;padding:2px 6px;border-radius:10px">📎${docCount}</span>`:''}
             <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteRecord('forums',${r.id})">🗑</button>
           </div>
         </div>

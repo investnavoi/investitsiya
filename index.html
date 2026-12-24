@@ -5,27 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Navoiy Investitsiya — Boshqaruv Paneli</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" defer></script>
 <!-- ExcelJS — namuna shablonni style'lar bilan to'liq saqlash uchun -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://apis.google.com/js/api.js"></script>
-<script src="https://accounts.google.com/gsi/client"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+<script src="https://apis.google.com/js/api.js" defer></script>
+<script src="https://accounts.google.com/gsi/client" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-<script src="mapdata.js"></script>
-<script src="worldmap.js"></script>
-<script>
-if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main_settings){
-  window.simplemaps_worldmap_mapdata.main_settings.auto_load = "no";
-}
-</script>
 <!-- Firebase -->
 <!-- Firebase init -->
-<script type="module" src="assets/js/firebase-init.js?v=dataloss-guard-v3"></script>
-<script type="module" src="assets/js/firebase-auth.js"></script>
+<script type="module" src="assets/js/firebase-init.js?v=globus-v5"></script>
+<script type="module" src="assets/js/firebase-auth.js?v=globus-v1"></script>
 <!-- Hope UI CSS -->
 <link rel="stylesheet" href="assets/css/libs.min.css">
 <link rel="stylesheet" href="assets/css/hope-ui.min.css">
@@ -36,20 +29,21 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap/dist/css/jsvectormap.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/jsvectormap/dist/css/jsvectormap.min.css'">
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/js/jsvectormap.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/jsvectormap/dist/js/jsvectormap.min.js';document.head.appendChild(s)"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/jsvectormap/dist/maps/world.js';document.head.appendChild(s)"></script>
-<script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
-<script src="https://unpkg.com/globe.gl@2.34.4/dist/globe.gl.min.js"></script>
-<link rel="stylesheet" href="assets/css/main.css?v=scroll-maxcontent-v3">
-<script src="assets/js/state.js"></script>
-<script src="assets/js/utils.js"></script>
-<script src="assets/js/default-data.js?v=no-mock-seed-v1"></script>
-<script src="assets/js/api-config.js"></script>
-<script src="assets/js/gemini.js?v=stream-v2"></script>
-<script src="assets/js/openai.js?v=stream-timeout-v2"></script>
-<script src="assets/js/apollo-config.js"></script>
-<script src="assets/js/apollo.js" defer></script>
-<script src="assets/js/snov.js" defer></script>
-<script src="assets/js/ai-letter.js?v=priority-v7" defer></script>
-<script src="assets/js/settings.js?v=comtrade2-key-v1" defer></script>
+<link rel="stylesheet" href="assets/css/main.css?v=globus-v1">
+<link rel="stylesheet" href="assets/css/theme.css?v=21">
+<link rel="stylesheet" href="assets/css/layout.css?v=25">
+<link rel="stylesheet" href="assets/css/workspace.css?v=16">
+<script src="assets/js/state.js?v=globus-v1"></script>
+<script src="assets/js/utils.js?v=globus-v1"></script>
+<script src="assets/js/default-data.js?v=globus-v1"></script>
+<script src="assets/js/api-config.js?v=globus-v1"></script>
+<script src="assets/js/gemini.js?v=globus-v1"></script>
+<script src="assets/js/openai.js?v=globus-v1"></script>
+<script src="assets/js/apollo-config.js?v=globus-v1"></script>
+<script src="assets/js/apollo.js?v=globus-v1" defer></script>
+<script src="assets/js/snov.js?v=globus-v1" defer></script>
+<script src="assets/js/ai-letter.js?v=xat-2" defer></script>
+<script src="assets/js/settings.js?v=globus-v1" defer></script>
 <script>
 /* Inline stub — defer scripts hali yuklanmagan paytda foydalanuvchi bosib yuborsa, xato chiqmasin */
 (function(){
@@ -61,32 +55,41 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
   });
 })();
 </script>
-<script src="assets/js/error-handler.js?v=v1"></script>
-<script src="assets/js/theme-lang.js" defer></script>
-<script src="assets/js/auto-translate.js" defer></script>
-<script src="assets/js/admin-login.js" defer></script>
-<script src="assets/js/admin-forms.js" defer></script>
-<script src="assets/js/pipeline-crm.js?v=team-dash-v1" defer></script>
-<script src="assets/js/finder.js?v=crm-sync-v28" defer></script>
-<script src="assets/js/finder-world-map.js" defer></script>
-<script src="assets/js/import-analysis.js?v=priority-v37" defer></script>
-<script src="assets/js/product-composition.js?v=toggle-fix-v4" defer></script>
-<script src="assets/js/products.js?v=fix-recursion-v32" defer></script>
-<script src="assets/js/email-modal.js?v=presend-warn-v1" defer></script>
-<script src="assets/js/investor-companies.js?v=dedup-owner-v1"></script>
-<script src="assets/js/excel-media.js" defer></script>
-<script src="assets/js/team.js?v=team-owner-v1"></script>
-<script src="assets/js/forum-detail.js?v=team-owner-v7"></script>
-<script src="assets/js/intl-forums.js"></script>
-<script src="assets/js/csv-import.js" defer></script>
-<script src="assets/js/admin-lists.js"></script>
-<script src="assets/js/navigation.js?v=no-auto-trade-v1"></script>
-<script src="assets/js/render-pages.js?v=pie-others-v1"></script>
-<script src="assets/js/app-init.js?v=ijsave-persist-v1"></script>
-<script src="assets/js/gmail.js" defer></script>
-<script src="assets/js/embassy.js?v=real-products-only-v1" defer></script>
-<script src="assets/js/chatbot.js" defer></script>
-<script src="assets/js/chatbot-file.js" defer></script>
+<script src="assets/js/error-handler.js?v=globus-v1"></script>
+<script src="assets/js/theme-lang.js?v=globus-v1" defer></script>
+<script src="assets/js/auto-translate.js?v=globus-v1" defer></script>
+<script src="assets/js/admin-login.js?v=globus-v5" defer></script>
+<script src="assets/js/admin-forms.js?v=globus-v1" defer></script>
+<script src="assets/js/pipeline-crm.js?v=xat-2" defer></script>
+<script src="assets/js/finder.js?v=globus-v1" defer></script>
+<script src="assets/js/globe.js?v=11" defer></script>
+<script src="assets/js/globe-map.js?v=3" defer></script>
+<script src="assets/js/workspace-data.js?v=7" defer></script>
+<script src="assets/js/letter-check.js?v=3" defer></script>
+<script src="assets/js/meetings.js?v=1" defer></script>
+<script src="assets/js/monthly-report.js?v=2" defer></script>
+<script src="assets/js/workspace-today.js?v=3" defer></script>
+<script src="assets/js/workspace.js?v=10" defer></script>
+<script src="assets/js/import-analysis.js?v=globus-v1" defer></script>
+<script src="assets/js/product-composition.js?v=globus-v1" defer></script>
+<script src="assets/js/products.js?v=tez-3" defer></script>
+<script src="assets/js/trade-picker.js?v=3" defer></script>
+<script src="assets/js/trade-region.js?v=5" defer></script>
+<script src="assets/js/email-modal.js?v=xat-3" defer></script>
+<script src="assets/js/investor-companies.js?v=ish-1"></script>
+<script src="assets/js/excel-media.js?v=globus-v5" defer></script>
+<script src="assets/js/team.js?v=today-2"></script>
+<script src="assets/js/forum-detail.js?v=xat-4"></script>
+<script src="assets/js/intl-forums.js?v=globus-v1"></script>
+<script src="assets/js/csv-import.js?v=globus-v1" defer></script>
+<script src="assets/js/admin-lists.js?v=tez-1"></script>
+<script src="assets/js/navigation.js?v=top-2"></script>
+<script src="assets/js/render-pages.js?v=globus-v8"></script>
+<script src="assets/js/app-init.js?v=globus-v1"></script>
+<script src="assets/js/gmail.js?v=globus-v1" defer></script>
+<script src="assets/js/embassy.js?v=xat-1" defer></script>
+<script src="assets/js/chatbot.js?v=xat-1" defer></script>
+<script src="assets/js/chatbot-file.js?v=globus-v1" defer></script>
 <style>
   /* Jahon tashqi savdosi — dropdown ko'rinishi tuzatildi */
   #page-trade .form-card{overflow:visible !important;}
@@ -97,8 +100,6 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
   #page-trade .form-card{position:relative;z-index:9000;}
   /* KPI grid pastda qoladi */
   #page-trade #tradeKpis{position:relative;z-index:1;isolation:auto !important;}
-  /* KPI cards'dagi backdrop-filter stacking context yaratmasligi uchun trade sahifasida */
-  #page-trade #tradeKpis > .kpi-card{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(255,255,255,.85) !important;}
   /* ═══ Eksportyor + Importyor dropdown — har doim eng yuqorida ═══ */
   #page-trade #trade-country-wrap,
   #page-trade #trade-partner-wrap{position:relative;z-index:9999;}
@@ -111,18 +112,6 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
     backdrop-filter:none !important;
     opacity:1 !important;
   }
-  #page-trade #trade-country-list > div,
-  #page-trade #trade-partner-list > div{color:#14233F !important;background:transparent;}
-  #page-trade #trade-country-list > div[style*="font-weight:700"],
-  #page-trade #trade-partner-list > div[style*="font-weight:700"]{background:#f1f5fb !important;color:#314567 !important;}
-  #page-trade #trade-country-label,
-  #page-trade #trade-partner-label{color:#14233F !important;}
-  #page-trade #trade-country-search,
-  #page-trade #trade-partner-search{caret-color:#14233F;}
-  #page-trade #trade-country-search:focus,
-  #page-trade #trade-partner-search:focus{color:#14233F !important;}
-  #page-trade #trade-country-search:focus + #trade-country-label,
-  #page-trade #trade-partner-search:focus + #trade-partner-label{display:none;}
   /* Native select dropdown options qora */
   #page-trade select.form-input,
   #page-trade select{color:#14233F !important;background:#fff !important;}
@@ -172,14 +161,14 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
 
   #authGate {
     position:fixed; inset:0; z-index:99998;
-    background:linear-gradient(135deg, #0f1629 0%, #1a2349 60%, #2d3f7a 100%);
+    background:radial-gradient(900px 700px at 75% 20%,#CFE0FF 0,#DED8FF 45%,transparent 75%),#EEF3FF;
     display:flex; align-items:center; justify-content:center;
     flex-direction:column; padding:2rem; overflow:auto;
   }
   #authGate .gate-card {
     background:#fff; border-radius:16px; padding:2.4rem 2rem;
     width:100%; max-width:420px;
-    box-shadow:0 30px 80px rgba(0,0,0,.4);
+    box-shadow:0 30px 80px rgba(70,90,200,.22);
     animation: gateFade .4s ease both;
   }
   #authGate .gate-brand {
@@ -187,13 +176,13 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
     margin-bottom:1.4rem;
   }
   #authGate .gate-brand img { width:44px; height:44px; border-radius:10px; }
-  #authGate .gate-brand-text { font-family:'Sora', sans-serif; font-weight:800; color:#0f1629; font-size:1.05rem; }
+  #authGate .gate-brand-text { font-family:var(--font); font-weight:800; color:#0f1629; font-size:1.05rem; }
   #authGate .gate-brand-sub { font-size:.68rem; color:#6B7280; }
-  #authGate h2 { font-family:'Sora',sans-serif; font-size:1.1rem; color:#0f1629; margin:0 0 .35rem; font-weight:700; text-align:center; }
+  #authGate h2 { font-family:var(--font); font-size:1.1rem; color:#0f1629; margin:0 0 .35rem; font-weight:700; text-align:center; }
   #authGate .gate-sub { font-size:.74rem; color:#64748b; text-align:center; margin-bottom:1.4rem; }
   #authGate label { display:block; font-size:.7rem; font-weight:600; color:#344054; margin-bottom:6px; }
   #authGate input { width:100%; padding:9px 12px; border:1.5px solid #E5E7EB; border-radius:8px; font-size:.82rem; outline:none; transition:border .15s, box-shadow .15s; box-sizing:border-box; }
-  #authGate input:focus { border-color:#465fff; box-shadow:0 0 0 3px rgba(70,95,255,.1); }
+  #authGate input:focus { border-color:#3B4DFF; box-shadow:0 0 0 3px rgba(59,77,255,.1); }
   #authGate .gate-field { margin-bottom:.85rem; }
   #authGate .gate-err {
     display:none; font-size:.72rem; color:#B91C1C;
@@ -202,13 +191,13 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
   }
   #authGate button.gate-submit {
     width:100%; padding:11px; border:none; border-radius:8px;
-    background:#465fff; color:#fff; font-size:.85rem; font-weight:600;
+    background:#3B4DFF; color:#fff; font-size:.85rem; font-weight:600;
     cursor:pointer; transition:background .15s;
   }
   #authGate button.gate-submit:hover { background:#3b50e0; }
   #authGate button.gate-submit:disabled { opacity:.6; cursor:wait; }
   #authGate .gate-forgot {
-    background:none; border:none; color:#465fff; font-size:.72rem;
+    background:none; border:none; color:#3B4DFF; font-size:.72rem;
     cursor:pointer; text-decoration:underline; margin-top:.6rem; display:block;
     width:100%; text-align:center;
   }
@@ -220,7 +209,7 @@ if(window.simplemaps_worldmap_mapdata && window.simplemaps_worldmap_mapdata.main
 <div id="authGate" aria-hidden="false">
   <div class="gate-card">
     <div class="gate-brand">
-      <img src="assets/logo.png" alt="Navoi" onerror="this.style.display='none'">
+      <span class="brand-mark" aria-hidden="true"></span>
       <div>
         <div class="gate-brand-text">Navoi Investment Portal</div>
         <div class="gate-brand-sub">Navoiy viloyati investitsiya bo'limi</div>
@@ -310,61 +299,28 @@ setTimeout(function(){
 </div>
 
 <!-- Firebase loading overlay -->
-<div id="fb-loading" style="display:none;position:fixed;inset:0;background:rgba(15,22,41,.85);z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:1rem">
-  <div style="width:48px;height:48px;border:4px solid rgba(255,255,255,.2);border-top-color:#3a57e8;border-radius:50%;animation:spin .8s linear infinite"></div>
-  <div style="color:#fff;font-size:.9rem;font-weight:600">Firebase ma'lumotlari yuklanmoqda...</div>
+<div id="fb-loading" style="display:none;position:fixed;inset:0;background:rgba(238,243,255,.94);z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:1rem">
+  <div style="width:48px;height:48px;border:4px solid rgba(255,255,255,.2);border-top-color:#3B4DFF;border-radius:50%;animation:spin .8s linear infinite"></div>
+  <div style="color:#1B2559;font-size:.95rem;font-weight:600">Ma'lumotlar yuklanmoqda...</div>
 </div>
 
 <!-- SIDEBAR -->
 <aside class="sidebar sidebar-default sidebar-white sidebar-base navs-rounded-all">
   <div class="sidebar-header d-flex align-items-center justify-content-start">
-    <a href="javascript:void(0)" class="navbar-brand" onclick="showPage('investors')" id="sidebarLogoLink">
+    <a href="javascript:void(0)" class="navbar-brand" onclick="showPage(HOME_PAGE)" id="sidebarLogoLink">
       <div class="logo-main">
-        <div class="logo-normal"><img src="assets/logo.png" alt="Navoi Invest AI" style="width:100%;height:auto;object-fit:contain"></div>
-        <div class="logo-mini"><img src="assets/logo.png" alt="NI" style="height:34px;object-fit:cover;object-position:left;width:34px"></div>
+        <div class="logo-normal brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Navoi Invest AI</span></div>
+        <div class="logo-mini"><span class="brand-mark" role="img" aria-label="Navoi Invest AI"></span></div>
       </div>
     </a>
   </div>
   <div class="sidebar-body pt-0 data-scrollbar">
     <div class="sidebar-list">
       <ul class="navbar-nav iq-main-menu" id="sidebar-menu">
-        <li class="nav-item static-item">
-          <a class="nav-link static-item" href="javascript:void(0)" onclick="toggleSidebarSection('bolimlar')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between">
-            <span class="default-icon">Bo'lim ma'lumotlari</span>
-            <svg id="bolimlar-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" style="transition:transform .2s;transform:rotate(-90deg)"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span class="mini-icon">-</span>
-          </a>
-        </li>
-        <!-- Dashboard / Overview — REMOVED -->
-
-        <!-- Investors -->
-        <li class="nav-item nav-bolimlar" style="display:none">
-          <a class="nav-link" href="javascript:void(0)" onclick="showPage('investors')" id="tab-investors">
-            <i class="icon"><svg class="icon-20" width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.4206 2.58413C12.877 1.80532 11.0404 1.80532 9.49691 2.58413L4.23742 5.24253C3.08438 5.82489 2.38013 6.99769 2.38013 8.27723V15.7228C2.38013 17.0023 3.08438 18.1751 4.23742 18.7575L9.49691 21.4159C11.0404 22.1947 12.877 22.1947 14.4206 21.4159L19.6801 18.7575C20.8331 18.1751 21.5373 17.0023 21.5373 15.7228V8.27723C21.5373 6.99769 20.8331 5.82489 19.6801 5.24253L14.4206 2.58413ZM11.9587 8.25C10.3019 8.25 8.95874 9.59315 8.95874 11.25C8.95874 12.9069 10.3019 14.25 11.9587 14.25C13.6156 14.25 14.9587 12.9069 14.9587 11.25C14.9587 9.59315 13.6156 8.25 11.9587 8.25Z" fill="currentColor"></path></svg></i>
-            <span class="item-name" data-i18n="nav_investors">Investorlar tashriflari</span>
-            <span class="sidebar-badge" id="badge-investors">0</span>
-          </a>
-        </li>
-        <!-- Local entrepreneurs -->
-        <li class="nav-item nav-bolimlar" style="display:none">
-          <a class="nav-link" href="javascript:void(0)" onclick="showPage('local')" id="tab-local">
-            <i class="icon"><svg class="icon-20" width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path opacity="0.4" d="M2 11.0786C2.05 13.4166 2.19 17.4156 2.21 17.8566C2.281 18.7996 2.642 19.7526 3.204 20.4246C3.986 21.3676 4.949 21.7886 6.292 21.7886C8.148 21.7986 10.194 21.7986 12.181 21.7986C14.176 21.7986 16.112 21.7986 17.747 21.7886C19.069 21.7886 20.064 21.3566 20.836 20.4246C21.398 19.7526 21.759 18.7896 21.81 17.8566C21.831 17.4856 21.96 13.4466 21.99 11.0786H2Z" fill="currentColor"></path><path d="M11.2451 15.3843V16.6783C11.2451 17.0923 11.5811 17.4283 11.9951 17.4283C12.4091 17.4283 12.7451 17.0923 12.7451 16.6783V15.3843C12.7451 14.9703 12.4091 14.6343 11.9951 14.6343C11.5811 14.6343 11.2451 14.9703 11.2451 15.3843Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M10.211 14.5565C10.211 13.5715 11.011 12.7715 11.996 12.7715C12.981 12.7715 13.781 13.5715 13.781 14.5565V15.8505C14.981 15.5035 16.036 14.8335 16.856 13.9125C17.191 13.5325 17.757 13.4785 18.155 13.7985C18.556 14.1135 18.6 14.6925 18.263 15.0735C16.783 16.7845 14.497 17.8555 11.991 17.8555C9.484 17.8555 7.198 16.7845 5.718 15.0735C5.381 14.6925 5.425 14.1135 5.826 13.7985C6.224 13.4785 6.79 13.5325 7.125 13.9125C7.945 14.8335 9.001 15.5035 10.211 15.8505V14.5565Z" fill="currentColor"></path><path d="M21.8091 8.33878C21.5841 7.33078 20.9431 5.11678 19.8151 3.89278C18.8781 2.87878 17.7081 2.29678 16.3121 2.21478C15.8291 2.18478 14.7881 2.14478 13.7221 2.11578C12.6691 2.08678 11.5891 2.06978 11.0491 2.06978H10.9241C10.3691 2.07078 9.23014 2.09078 8.12614 2.12178C7.07814 2.15078 6.05514 2.18878 5.59214 2.21778C4.21214 2.29978 3.04214 2.87878 2.10614 3.89278C0.977139 5.11778 0.337139 7.33078 0.112139 8.33878H21.8091Z" fill="currentColor"></path></svg></i>
-            <span class="item-name" data-i18n="nav_local">Mahalliy tadbirkorlar</span>
-            <span class="sidebar-badge" id="badge-local">0</span>
-          </a>
-        </li>
-        <!-- Zoom -->
-        <li class="nav-item nav-bolimlar" style="display:none">
-          <a class="nav-link" href="javascript:void(0)" onclick="showPage('zoom')" id="tab-zoom">
-            <i class="icon"><svg class="icon-20" width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path opacity="0.4" d="M21.25 8.48899C20.548 8.24299 19.78 8.44199 19.285 9.02099L17.15 11.4989V12.5009L19.285 14.978C19.78 15.558 20.548 15.757 21.25 15.511C21.952 15.265 22.45 14.625 22.5 13.88V10.12C22.45 9.37499 21.952 8.73499 21.25 8.48899Z" fill="currentColor"></path><path d="M14.59 7H6.41C4.52 7 3 8.52 3 10.41V13.59C3 15.48 4.52 17 6.41 17H14.59C16.48 17 18 15.48 18 13.59V10.41C18 8.52 16.48 7 14.59 7Z" fill="currentColor"></path></svg></i>
-            <span class="item-name" data-i18n="nav_zoom">Zoom uchrashuvlar</span>
-            <span class="sidebar-badge" id="badge-zoom">0</span>
-          </a>
-        </li>
         <!-- Outreach collapsible section -->
         <li class="nav-item static-item">
           <a class="nav-link static-item" href="javascript:void(0)" onclick="toggleSidebarSection('outreach')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between">
-            <span class="default-icon">Mahsulot outreach</span>
+            <span class="default-icon">Mahsulot va hamkorlar</span>
             <svg id="outreach-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" style="transition:transform .2s;transform:rotate(0deg)"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="mini-icon">-</span>
           </a>
@@ -381,7 +337,7 @@ setTimeout(function(){
         <li class="nav-item nav-outreach">
           <a class="nav-link" href="javascript:void(0)" onclick="showPage('finder')" id="tab-finder">
             <i class="icon"><svg class="icon-20" width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="11.7669" cy="11.7666" r="8.98856" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.0186 18.4851L21.5426 22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>
-            <span class="item-name">Kompaniya Qidiruvi</span>
+            <span class="item-name">Kompaniya qidiruvi</span>
           </a>
         </li>
         <!-- Investor Database -->
@@ -396,13 +352,13 @@ setTimeout(function(){
         <li class="nav-item nav-outreach">
           <a class="nav-link" href="javascript:void(0)" onclick="showPage('pipeline')" id="tab-pipeline">
             <i class="icon"><svg class="icon-20" width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path opacity="0.4" d="M18.8088 9.021C18.3573 9.021 17.7592 9.011 17.0146 9.011C15.1987 9.011 13.7055 7.508 13.7055 5.675V2.459C13.7055 2.206 13.5036 2 13.253 2H7.96363C5.49517 2 3.5 4.026 3.5 6.509V17.284C3.5 19.889 5.59022 22 8.16958 22H16.0463C18.5058 22 20.5 19.987 20.5 17.502V9.471C20.5 9.217 20.298 9.012 20.0474 9.013C19.5413 9.017 18.8088 9.021 18.8088 9.021Z" fill="currentColor"></path><path d="M16.0842 2.56737C15.7852 2.25637 15.2632 2.47037 15.2632 2.90137V5.53837C15.2632 6.64437 16.1742 7.55437 17.2802 7.55437C17.9772 7.56237 18.9452 7.56437 19.7672 7.56237C20.1882 7.56037 20.4022 7.05837 20.1102 6.75437C19.0552 5.65737 17.1662 3.69137 16.0842 2.56737Z" fill="currentColor"></path></svg></i>
-            <span class="item-name">Outreach statistikasi</span>
+            <span class="item-name">Natijalar va CRM</span>
           </a>
         </li>
         <!-- Forum outreach collapsible section -->
         <li class="nav-item static-item">
           <a class="nav-link static-item" href="javascript:void(0)" onclick="toggleSidebarSection('forumoutreach')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between">
-            <span class="default-icon">Forum outreach</span>
+            <span class="default-icon">Savdo va forumlar</span>
             <svg id="forumoutreach-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" style="transition:transform .2s;transform:rotate(0deg)"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="mini-icon">-</span>
           </a>
@@ -425,7 +381,7 @@ setTimeout(function(){
         <!-- Divider -->
         <li class="nav-item static-item">
           <a class="nav-link static-item disabled" href="#" tabindex="-1">
-            <span class="default-icon">Sozlamalar</span>
+            <span class="default-icon">Tizim</span>
             <span class="mini-icon">-</span>
           </a>
         </li>
@@ -460,9 +416,9 @@ setTimeout(function(){
     <!-- Navbar -->
     <nav class="nav navbar navbar-expand-xl navbar-light iq-navbar">
       <div class="container-fluid navbar-inner">
-        <a href="javascript:void(0)" class="navbar-brand d-xl-none" onclick="showPage('investors')" id="topbarLogoLink">
+        <a href="javascript:void(0)" class="navbar-brand d-xl-none" onclick="showPage(HOME_PAGE)" id="topbarLogoLink">
           <div class="logo-main">
-            <div class="logo-normal"><img src="assets/logo.png" alt="Navoi Invest AI" style="height:38px"></div>
+            <div class="logo-normal brand"><span class="brand-mark" role="img" aria-label="Navoi Invest AI"></span></div>
             <div class="logo-mini"><img src="assets/logo.png" alt="NI" style="height:28px;object-fit:cover;object-position:left;width:28px"></div>
           </div>
         </a>
@@ -470,12 +426,15 @@ setTimeout(function(){
           <svg class="ta-hamburger-open" width="16" height="12" viewBox="0 0 16 12" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M0.583 1C0.583 0.586 0.919 0.25 1.333 0.25H14.667C15.081 0.25 15.417 0.586 15.417 1C15.417 1.414 15.081 1.75 14.667 1.75H1.333C0.919 1.75 0.583 1.414 0.583 1ZM0.583 11C0.583 10.586 0.919 10.25 1.333 10.25H14.667C15.081 10.25 15.417 10.586 15.417 11C15.417 11.414 15.081 11.75 14.667 11.75H1.333C0.919 11.75 0.583 11.414 0.583 11ZM1.333 5.25C0.919 5.25 0.583 5.586 0.583 6C0.583 6.414 0.919 6.75 1.333 6.75H8C8.414 6.75 8.75 6.414 8.75 6C8.75 5.586 8.414 5.25 8 5.25H1.333Z" fill="currentColor"/></svg>
           <svg class="ta-hamburger-close" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display:none"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.22 7.28C5.927 6.988 5.927 6.514 6.22 6.221C6.513 5.928 6.987 5.928 7.28 6.221L12 10.939L16.718 6.221C17.01 5.928 17.485 5.928 17.778 6.221C18.071 6.514 18.071 6.988 17.778 7.281L13.06 12L17.778 16.719C18.071 17.011 18.071 17.486 17.778 17.779C17.485 18.072 17.01 18.072 16.718 17.779L12 13.061L7.28 17.779C6.987 18.072 6.513 18.072 6.22 17.779C5.927 17.486 5.927 17.012 6.22 16.719L10.938 12L6.22 7.28Z" fill="currentColor"/></svg>
         </button>
-        <h5 class="mb-0" id="topbarTitle" style="font-weight:600;font-size:.95rem">Investorlar tashriflari</h5>
+        <a class="top-brand" href="javascript:void(0)" onclick="showPage(HOME_PAGE)">Navoi Invest</a>
+        <ul class="top-nav" id="topNav" aria-label="Asosiy menyu">
+          <li><button type="button" data-page="products" onclick="showPage('products')">Mahsulotlar</button></li><li><button type="button" data-page="finder" onclick="showPage('finder')">Qidiruv</button></li><li><button type="button" data-page="investor" onclick="showPage('investor')">Investorlar bazasi</button></li><li><button type="button" data-page="pipeline" onclick="showPage('pipeline')">Natijalar</button></li><li><button type="button" data-page="trade" onclick="showPage('trade')">Savdo</button></li><li><button type="button" data-page="forums" onclick="showPage('forums')">Forumlar</button></li>
+        </ul>
         <div class="collapse navbar-collapse" id="navbarContent">
           <ul class="mb-2 navbar-nav ms-auto align-items-center navbar-list mb-lg-0">
             <!-- Date -->
             <li class="nav-item d-none d-lg-block">
-              <span class="nav-link py-0 px-2" id="tnDate" style="font-size:.8rem;color:#8A92A6"></span>
+              <span class="nav-link py-0 px-2" id="tnDate" style="font-size:.8rem;color:#5C689B"></span>
             </li>
             <!-- Language Switcher -->
             <li class="nav-item dropdown">
@@ -490,7 +449,7 @@ setTimeout(function(){
             </li>
             <!-- Theme Toggle -->
             <li class="nav-item">
-              <a href="javascript:void(0)" class="nav-link" id="themeToggle" onclick="toggleTheme()">
+              <a href="javascript:void(0)" class="nav-link" id="themeToggle" onclick="toggleTheme()" title="Yorug' / tungi ko'rinish" aria-label="Yorug' yoki tungi ko'rinish">
                 <svg class="icon-20" width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M12 18.5C15.5899 18.5 18.5 15.5899 18.5 12C18.5 8.41015 15.5899 5.5 12 5.5C8.41015 5.5 5.5 8.41015 5.5 12C5.5 15.5899 8.41015 18.5 12 18.5Z" fill="currentColor"/>
                   <path d="M19.14 19.14L19.01 19.01M19.01 4.99L19.14 4.86L19.01 4.99ZM4.86 19.14L4.99 19.01L4.86 19.14ZM12 2.08V2V2.08ZM12 22V21.92V22ZM2.08 12H2H2.08ZM22 12H21.92H22ZM4.99 4.99L4.86 4.86L4.99 4.99Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -508,7 +467,7 @@ setTimeout(function(){
               </a>
               <div class="p-0 sub-drop dropdown-menu dropdown-menu-end" aria-labelledby="ai-bell-drop" style="width:360px">
                 <div class="m-0 shadow-none card">
-                  <div class="py-3 card-header d-flex justify-content-between align-items-center" style="background:linear-gradient(135deg,#7C3AED,#465fff);border-radius:6px 6px 0 0">
+                  <div class="py-3 card-header d-flex justify-content-between align-items-center" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);border-radius:6px 6px 0 0">
                     <h5 class="mb-0 text-white" style="font-size:.9rem">🤖 Tayyor AI tahlillar</h5>
                     <button class="btn btn-sm btn-light" onclick="clearAiBellNotifications()" style="font-size:.6rem;padding:2px 8px">Tozalash</button>
                   </div>
@@ -546,7 +505,7 @@ setTimeout(function(){
                     <div class="p-3 text-center text-muted" style="font-size:.8rem">Gmail'ga ulaning - javoblar shu yerda ko'rinadi</div>
                   </div>
                   <div class="card-footer d-flex justify-content-between align-items-center py-2">
-                    <span style="font-size:.62rem;color:#8A92A6" id="notifLastCheck">Tekshirilmagan</span>
+                    <span style="font-size:.62rem;color:#5C689B" id="notifLastCheck">Tekshirilmagan</span>
                     <div class="d-flex gap-1 align-items-center">
                       <select id="pollIntervalSelect" onchange="changePollInterval()" class="form-select form-select-sm" style="font-size:.6rem;width:auto;padding:2px 20px 2px 6px">
                         <option value="30">30s</option><option value="60" selected>1 daq</option><option value="120">2 daq</option><option value="300">5 daq</option><option value="0">O'chiq</option>
@@ -560,7 +519,7 @@ setTimeout(function(){
             </li>
             <!-- Print -->
             <li class="nav-item d-none d-lg-block">
-              <a href="javascript:void(0)" class="nav-link" onclick="window.print()">
+              <a href="javascript:void(0)" class="nav-link" onclick="window.print()" title="Chop etish" aria-label="Chop etish">
                 <svg class="icon-20" width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path opacity="0.4" d="M7 5C7 3.89543 7.89543 3 9 3H15C16.1046 3 17 3.89543 17 5V7H7V5Z" fill="currentColor"/>
                   <path d="M5 9C3.89543 9 3 9.89543 3 11V15C3 16.1046 3.89543 17 5 17H7V19C7 20.1046 7.89543 21 9 21H15C16.1046 21 17 20.1046 17 19V17H19C20.1046 17 21 16.1046 21 15V11C21 9.89543 20.1046 9 19 9H5Z" fill="currentColor"/>
@@ -579,7 +538,8 @@ setTimeout(function(){
               <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                 <li><a class="dropdown-item" href="javascript:void(0)" onclick="showPage('settings')">Sozlamalar</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="javascript:void(0)" onclick="showPage('admin')">Admin Panel</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="showPage('admin')">Admin panel</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="logoutAdmin()">Hisobdan chiqish</a></li>
               </ul>
             </li>
           </ul>
@@ -588,6 +548,8 @@ setTimeout(function(){
     </nav>
   </div>
   <div class="container-fluid content-inner py-0 mt-3">
+
+<div class="topbar-heading"><h1 id="topbarTitle">Investorlar tashriflari</h1><p id="topbarSub"></p></div>
 
 <!-- ===== PAGES ===== -->
 
@@ -850,7 +812,7 @@ setTimeout(function(){
 <!-- ZOOM -->
 <div class="page" id="page-zoom">
   <div style="max-width:1600px;margin:0 auto;padding:1.8rem;">
-    <div class="page-hero" style="background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 50%,#5b21b6 100%);" data-aos="fade-up">
+    <div class="page-hero" style="background:linear-gradient(135deg,#6C5CFF 0%,#6C5CFF 50%,#5b21b6 100%);" data-aos="fade-up">
       <div class="pg-title" data-i18n="page_zoom_title">Zoom Uchrashuvlar</div>
       <div class="pg-sub" data-i18n="page_zoom_sub">Xorijiy investorlar bilan o'tkazilgan onlayn uchrashuvlar</div>
       <div class="pg-badge">Online</div>
@@ -989,24 +951,22 @@ setTimeout(function(){
 <!-- INVESTOR COMPANIES -->
 <div class="page" id="page-investor">
   <div style="max-width:1600px;margin:0 auto;padding:1.8rem;">
-    <div class="page-hero" style="background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 50%,#1e40af 100%);position:relative" data-aos="fade-up">
+    <div class="page-hero" style="background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 50%,#3B4DFF 100%);position:relative" data-aos="fade-up">
       <div class="pg-title" data-i18n="page_investor_title">Investorlar — Kompaniyalar Ro'yxati</div>
       <div class="pg-sub" data-i18n="page_investor_sub">Navoiy viloyati investitsiya loyihalari boshqaruvi</div>
       <div class="pg-badge">Baza</div>
     </div>
-    <div style="display:flex;justify-content:flex-end;align-items:center;height:0;overflow:visible;position:relative;z-index:5">
-      <select id="ic-period-select" onchange="renderInvestorCompanies()" style="font-size:.66rem;padding:3px 6px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--text);cursor:pointer;font-weight:600;width:100px;position:absolute;top:-32px;right:0">
-        <option value="all" selected>📅 Barchasi</option>
-        <option value="today">📅 Bugun</option>
-        <option value="week">📅 Hafta</option>
-        <option value="month">📅 Oy</option>
-        <option value="quarter">📅 Chorak</option>
-        <option value="year">📅 Yil</option>
-      </select>
-    </div>
+    <section class="globe-hero" aria-labelledby="heroTitle">
+      <canvas id="investorGlobe" role="button" tabindex="0" title="Bosing — xaritaga yoyiladi" aria-label="Globus: kompaniyalar davlatlari. Bosilsa xaritaga yoyiladi"></canvas>
+      <div class="globe-hero-text">
+        <h2 id="heroTitle">Dunyo <em>Navoiyga</em> kelmoqda</h2>
+        <p id="heroSummary">Topilgan kompaniyalar, kontaktlar va yozishmalar</p>
+        <div class="hero-actions"><button class="btn btn-blue" type="button" id="heroToday" hidden>Bugungi ishlar</button><button class="btn btn-ghost" type="button" onclick="showPage('finder')">Yangi kompaniya qidirish</button></div>
+      </div>
+    </section>
     <div class="kpi-grid" style="gap:.6rem;margin-bottom:.6rem;grid-template-columns:1.7fr 1fr 1.1fr 1.1fr">
       <div class="kpi-card c1" data-aos="fade-up" data-aos-delay="50" style="padding:.6rem .7rem;display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:flex-start">
-        <div onclick="filterInvestorsBySource(null);toggleIcTableCard()" title="Barcha kompaniyalar" style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:0 0 auto;min-width:90px">
+        <div onclick="filterInvestorsBySource(null);showIcTableCard()" title="Barcha kompaniyalar" style="display:flex;align-items:center;gap:6px;cursor:pointer;flex:0 0 auto;min-width:90px">
           <div class="kpi-icon" style="width:30px;height:30px;font-size:.7rem;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" fill="currentColor"/></svg></div>
           <div class="kpi-card-body" style="min-width:0"><div class="kpi-label" style="font-size:.6rem" data-i18n="lbl_total">Jami</div><div class="kpi-val" id="ic-k1" style="font-size:1.05rem;line-height:1.1">0</div><div class="kpi-trend" style="font-size:.55rem" data-i18n="lbl_company">Kompaniya</div></div>
         </div>
@@ -1020,7 +980,7 @@ setTimeout(function(){
           </div>
         </div>
         <div onclick="filterInvestorsBySource('tradeatlas')" title="TradeAtlas manbasidagi kompaniyalar" style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:6px 9px;border-radius:9px;background:rgba(30,58,138,.14);transition:background .15s;flex-shrink:0" onmouseover="this.style.background='rgba(30,58,138,.26)'" onmouseout="this.style.background='rgba(30,58,138,.14)'">
-          <div style="width:32px;height:32px;background:linear-gradient(135deg,#1E3A8A,#1E40AF);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:3px">
+          <div style="width:32px;height:32px;background:linear-gradient(135deg,#2637E0,#3B4DFF);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:3px">
             <img src="assets/tradeatlas.png" alt="TradeAtlas" style="width:22px;height:22px;border-radius:50%;object-fit:cover" onerror="this.outerHTML='<span style=&quot;color:#fff;font-size:.55rem;font-weight:800;letter-spacing:-.02em&quot;>TA</span>'">
           </div>
           <div style="min-width:0">
@@ -1053,7 +1013,19 @@ setTimeout(function(){
       </div>
     </div>
 
-    <div class="chart-row" data-aos="fade-up" style="margin-bottom:.5rem;grid-template-columns:0.9fr 1.1fr 1.1fr">
+    <section id="workHost" aria-label="Kompaniyalar bilan ishlash"></section>
+
+    <div class="inv-row"><h2>Statistika va xarita</h2><select id="ic-period-select" onchange="renderInvestorCompanies()" aria-label="Davr">
+        <option value="all" selected>📅 Barchasi</option>
+        <option value="today">📅 Bugun</option>
+        <option value="week">📅 Hafta</option>
+        <option value="month">📅 Oy</option>
+        <option value="quarter">📅 Chorak</option>
+        <option value="year">📅 Yil</option>
+      </select><button type="button" class="btn btn-ghost" onclick="showIcTableCard()">To'liq jadval ↓</button></div>
+
+    <div class="inv-geo">
+    <div class="chart-row ic-stats" data-aos="fade-up" style="margin-bottom:.5rem;grid-template-columns:0.9fr 1.1fr 1.1fr">
       <div class="chart-card">
         <div class="chart-card-head" style="padding:.5rem 1rem">
           <div><div class="chart-card-title" style="font-size:.85rem">Oylik qo'shilish dinamikasi</div></div>
@@ -1075,19 +1047,20 @@ setTimeout(function(){
       </div>
     </div>
 
-    <div class="import-map-card" style="margin-bottom:.5rem">
+    <div class="import-map-card ic-stats" style="margin-bottom:.5rem">
       <div class="import-map-head" style="padding:.4rem 1rem;display:flex;align-items:center;gap:.5rem">
         <div class="import-map-title" style="font-size:.85rem;margin:0">Kompaniyalar geografiyasi</div>
         <div class="import-map-sub" id="investorGeoMeta" style="font-size:.7rem;margin:0;opacity:.6">Investorlar bazasidagi kompaniyalar joylashuvi</div>
       </div>
       <div class="import-map-wrap" id="investorGeoMapCard" style="margin:0 .75rem .75rem;padding:.5rem;position:relative">
-        <div id="investorGeoJvMap" style="width:100%;height:280px;position:relative"></div>
+        <div id="investorGeoJvMap"></div>
         <div id="investorGeoBubbles" style="position:absolute;inset:0;pointer-events:none;z-index:10"></div>
       </div>
       <div id="investorGeoCountryPanel" style="display:none;padding:0 1.5rem 1.25rem"></div>
     </div>
+    </div>
 
-    <div class="ta-card" id="icTableCard" style="overflow:visible;display:none">
+    <div class="ta-card" id="icTableCard" style="overflow:visible">
       <div class="ta-card-head" style="padding:1.1rem 1.5rem">
         <div class="ta-card-title" style="font-size:1.05rem;font-weight:700" data-i18n="ic_table_title">Kompaniyalar ro'yxati</div>
         <div class="ta-card-actions" style="gap:.5rem;align-items:center;flex-wrap:wrap">
@@ -1096,7 +1069,7 @@ setTimeout(function(){
           <button class="ta-btn ta-btn-sm" onclick="exportSelectedToExcel()" id="bulkExcelBtn" style="display:none;background:#16A34A;color:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13l2 2 4-4M8 18h8"/></svg> Excel export</button>
           <button class="ta-btn ta-btn-sm ta-btn-primary" onclick="generateBulkAiLetters()" id="bulkAiBtn" style="display:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 2a4 4 0 014 4v1a1 1 0 001 1h1a4 4 0 010 8h-1a1 1 0 00-1 1v1a4 4 0 01-8 0v-1a1 1 0 00-1-1H6a4 4 0 010-8h1a1 1 0 001-1V6a4 4 0 014-4z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> AI xat yozish</button>
           <button class="ta-btn ta-btn-sm" onclick="sendBulkEmail()" id="bulkSendBtn" style="display:none;background:var(--ta-brand);color:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-i18n="btn_bulk_send">Tanlanganlarga yuborish</span></button>
-          <button class="ta-btn ta-btn-sm" onclick="openBulkScheduleModal()" id="bulkSchedBtn" style="display:none;background:#7C3AED;color:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Barchasiga rejalashtirish</button>
+          <button class="ta-btn ta-btn-sm" onclick="openBulkScheduleModal()" id="bulkSchedBtn" style="display:none;background:#6C5CFF;color:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Barchasiga rejalashtirish</button>
           <button class="ta-btn ta-btn-sm" onclick="deleteSelectedInvestorCompanies()" id="bulkDeleteBtn" style="display:none;background:#EF4444;color:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M19 6l-1 14c0 1-1 2-2 2H8c-1 0-2-1-2-2L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Tanlanganlarni o'chirish</button>
           <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleCSVImport(this)">
         </div>
@@ -1112,12 +1085,12 @@ setTimeout(function(){
         </div>
         <div style="margin-top:6px;font-size:.62rem;color:var(--ta-gray-400)" id="apoAutoDetail">Sanoatlar: Mining, Energy, Manufacturing...</div>
       </div>
-      <div id="investorGeoFilterBar" style="display:none;margin:.6rem 1.25rem 0;padding:.65rem 1rem;border:1px solid rgba(70,95,255,.12);border-radius:10px;background:rgba(70,95,255,.04);align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap">
+      <div id="investorGeoFilterBar" style="display:none;margin:.6rem 1.25rem 0;padding:.65rem 1rem;border:1px solid rgba(59,77,255,.12);border-radius:10px;background:rgba(59,77,255,.04);align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap">
         <div style="font-size:.78rem;color:var(--ta-gray-700);font-weight:600">📍 Filtr: <span id="investorGeoFilterLabel">Davlat</span></div>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
           <button class="ta-btn ta-btn-sm" id="btnEmbassyUzb" onclick="openEmbassyModal('uzb')" style="display:none;background:#059669;color:#fff;border:none;border-radius:8px;font-size:.7rem">🏛️ <span id="btnEmbassyUzbLabel">UZB elchixona</span></button>
           <button class="ta-btn ta-btn-sm" id="btnEmbassyForeign" onclick="openEmbassyModal('foreign')" style="display:none;background:#0EA5E9;color:#fff;border:none;border-radius:8px;font-size:.7rem">🏛️ <span id="btnEmbassyForeignLabel">Xorij elchixona</span></button>
-          <button class="ta-btn ta-btn-sm" id="btnInvestorPriority" type="button" onclick="showInvestorCountryPriority()" style="background:linear-gradient(135deg,#7C3AED,#4361EE);color:#fff;border:none;border-radius:8px;font-size:.7rem">🎯 Приоритет</button>
+          <button class="ta-btn ta-btn-sm" id="btnInvestorPriority" type="button" onclick="showInvestorCountryPriority()" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:8px;font-size:.7rem">🎯 Приоритет</button>
           <button class="ta-btn ta-btn-sm" type="button" onclick="clearInvestorGeoFilter()" style="background:var(--ta-gray-100);color:var(--ta-gray-600);border:none;border-radius:8px">Filtrni tozalash</button>
         </div>
       </div>
@@ -1126,7 +1099,7 @@ setTimeout(function(){
           <thead>
             <tr>
               <th style="width:30px;padding-left:.75rem;position:relative;overflow:visible">
-                <input type="checkbox" id="checkAll" onclick="toggleSelectMenu(event)" style="width:16px;height:16px;border-radius:4px;accent-color:#465fff;cursor:pointer">
+                <input type="checkbox" id="checkAll" onclick="toggleSelectMenu(event)" style="width:16px;height:16px;border-radius:4px;accent-color:#3B4DFF;cursor:pointer">
                 <div id="selectAllMenu" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()" style="display:none;position:absolute;top:-8px;left:calc(100% + 6px);background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.15);z-index:99999;min-width:220px;padding:6px 0;white-space:nowrap;isolation:isolate;transform:translateZ(0)">
                   <div onclick="event.stopPropagation();selectThisPage(event)" onmousedown="event.stopPropagation()" style="padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:.78rem;color:#1F2937;user-select:none;background:#fff;position:relative;z-index:2" onmouseover="this.style.background='#F3F4F6'" onmouseout="this.style.background='#fff'">
                     <span style="display:inline-flex;width:14px;height:14px;border-radius:50%;border:1.5px solid #D1D5DB;flex-shrink:0;pointer-events:none;background:#fff"></span>
@@ -1153,7 +1126,7 @@ setTimeout(function(){
                 </div>
               </th>
               <th data-i18n="col_emailstatus" style="white-space:nowrap;width:90px">Status</th>
-              <th data-i18n="col_actions" style="width:auto">Amal</th>
+              <th data-i18n="col_actions" class="ic-actions">Amal</th>
             </tr>
           </thead>
           <tbody id="ic-tbody"></tbody>
@@ -1248,7 +1221,7 @@ setTimeout(function(){
           <div class="tc-title">✉️ Taklif Xati</div>
           <div style="display:flex;gap:.5rem">
             <button class="btn btn-blue btn-sm" onclick="sendInvestorAiLetter()">📧 Yuborish</button>
-            <button class="btn btn-sm" onclick="scheduleInvestorAiLetter()" style="background:linear-gradient(135deg,#7209B7,#4361EE);color:#fff;border:none">📅 Rejalashtirish</button>
+            <button class="btn btn-sm" onclick="scheduleInvestorAiLetter()" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none">📅 Rejalashtirish</button>
           </div>
         </div>
         <div style="padding:1rem">
@@ -1273,7 +1246,7 @@ setTimeout(function(){
   <div style="background:var(--card);border-radius:16px;width:960px;max-width:calc(100vw - 1rem);max-height:calc(100vh - 2rem);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);border:1px solid var(--border)">
     <div style="padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#FFB703,#FB8500)">
       <div>
-        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:800;color:#000">🚀 Apollo.io — Tadbirkor Qidiruv</div>
+        <div style="font-family:var(--font);font-size:1rem;font-weight:800;color:#000">🚀 Apollo.io — Tadbirkor Qidiruv</div>
         <div style="font-size:.7rem;color:rgba(0,0,0,.6)">220M+ kontaktlar bazasidan Navoiyga mos tadbirkorlarni toping</div>
       </div>
       <div style="display:flex;align-items:center;gap:.8rem">
@@ -1415,9 +1388,9 @@ setTimeout(function(){
     <!-- Video Cards — Resurs va imkoniyatlar -->
     <div id="rawMaterialsCard" style="margin-bottom:1rem">
       <!-- 3 video cards in one view -->
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div class="resurs-grid">
         <!-- Card 1: Noruda -->
-        <div class="resurs-slide" data-section="build" style="cursor:pointer;position:relative;border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s;line-height:0;background:linear-gradient(135deg,#3a57e8 0%,#1e3a8a 50%,#4338ca 100%);min-height:355px" onmouseover="this.style.transform='scale(1.02)';this.style.boxShadow='0 12px 32px rgba(0,0,0,.18)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div class="resurs-slide" data-section="build" style="cursor:pointer;position:relative;border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s;line-height:0;background:linear-gradient(135deg,#3B4DFF 0%,#2637E0 50%,#4338ca 100%);min-height:355px" onmouseover="this.style.transform='scale(1.02)';this.style.boxShadow='0 12px 32px rgba(0,0,0,.18)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
           <video data-src="https://github.com/investnavoi/investitsiya/releases/download/v1.0/Noruda.mp4?v=2" preload="none" loop muted playsinline style="width:100%;height:355px;display:block;object-fit:cover;opacity:0;transition:opacity .4s" onloadeddata="this.style.opacity=1;this.play().catch(function(){})"></video>
           <div style="position:absolute;bottom:0;left:0;right:0;padding:14px 16px;background:linear-gradient(0deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.25) 60%,transparent 100%);z-index:2">
             <div style="font-size:.85rem;font-weight:700;color:#fff;line-height:1.2">Noruda xomashyolar</div>
@@ -1464,7 +1437,7 @@ setTimeout(function(){
 <!-- ===== PAGE: IMPORT TAHLILI (M2: Analysis Engine) ===== -->
 <div class="page" id="page-import">
   <div style="max-width:1600px;margin:0 auto;padding:1.8rem;">
-    <div class="page-hero" style="background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 50%,#6d28d9 100%);" data-aos="fade-up">
+    <div class="page-hero" style="background:linear-gradient(135deg,#8b5cf6 0%,#6C5CFF 50%,#6C5CFF 100%);" data-aos="fade-up">
       <div class="pg-title">Import Tahlili</div>
       <div class="pg-sub">13 davlat import statistikasi - 2021-2024 UN Comtrade (real)</div>
       <div class="pg-badge">Tahlil</div>
@@ -1552,7 +1525,8 @@ setTimeout(function(){
       <div class="pg-badge">Qidiruv</div>
     </div>
 
-    <div class="form-card finder-stage" style="margin-bottom:1.2rem">
+    <div class="pg-split">
+    <div class="form-card finder-stage pg-side" style="margin-bottom:1.2rem">
       <input type="hidden" id="finder-filter-expansion">
 
       <!-- Big search bar (TradeAtlas style) -->
@@ -1644,7 +1618,7 @@ setTimeout(function(){
           </span>
           <label>Eksportyor davlatlar</label>
           <span class="finder-pill-count" id="finderSourcePillCount">Barchasi</span>
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:#465fff"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:#3B4DFF"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
 
         <input type="checkbox" id="finder-filter-top100" style="display:none">
@@ -1685,6 +1659,8 @@ setTimeout(function(){
         </div>
       </div>
 
+      </div>
+    <div class="pg-main">
       <div id="finderAnalysisGrid" style="display:grid;grid-template-columns:1fr;gap:1rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);align-items:start">
         <div>
           <div id="importResults" style="display:none">
@@ -1728,14 +1704,14 @@ setTimeout(function(){
 
       </div>
 
-    </div>
+    
 
     <!-- Progress -->
     <div id="finderProgress" style="display:none;padding:1.5rem;text-align:center">
       <div style="font-size:2rem;margin-bottom:.5rem">🔍</div>
       <div style="font-size:.85rem;font-weight:700;color:var(--text)" id="finderProgressText">AI qidirmoqda...</div>
       <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;max-width:300px;margin:1rem auto">
-        <div id="finderBar" style="height:100%;background:linear-gradient(90deg,#4285F4,#34A853);border-radius:3px;width:0%;transition:width .5s"></div>
+        <div id="finderBar" style="height:100%;background:linear-gradient(90deg,#3B4DFF,#6C7BFF);border-radius:3px;width:0%;transition:width .5s"></div>
       </div>
     </div>
 
@@ -1752,7 +1728,7 @@ setTimeout(function(){
             <input type="file" id="finderCsvImport" accept=".csv,.xlsx,.xls" style="display:none" onchange="importFinderCSV(this)">
             <button class="btn btn-blue btn-sm" onclick="saveFinderResults()">💾 Bazaga saqlash</button>
             <button class="btn btn-sm" onclick="aiLetterAll()" style="background:linear-gradient(135deg,#059669,#06D6A0);color:#fff;border:none">📧 Barchasiga AI xat</button>
-            <button class="btn btn-ghost btn-sm" onclick="clearAllConfirm('investorCompanies')" style="color:#EF233C">🗑</button>
+            <button class="btn btn-ghost btn-sm" onclick="clearFinderResultList()">Natijalarni tozalash</button>
           </div>
         </div>
         <!-- Country tabs -->
@@ -1763,223 +1739,27 @@ setTimeout(function(){
         </table></div>
       </div>
     </div>
-    <div id="finderEmpty" class="fempty-split">
-      <div class="fempty-cards bcards-grid">
-
-        <!-- Card 1: Dark navy + green geometric shapes -->
-        <div class="bcard bcard-navy">
-          <svg class="bcard-bg" viewBox="0 0 400 220" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gNav1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#a7f3d0"/>
-                <stop offset="100%" stop-color="#10b981"/>
-              </linearGradient>
-            </defs>
-            <circle cx="80" cy="60" r="70" fill="url(#gNav1)" opacity=".9" class="bcard-shape-rotate"/>
-            <rect x="0" y="140" width="50" height="50" fill="url(#gNav1)" opacity=".7"/>
-            <rect x="60" y="180" width="30" height="30" fill="url(#gNav1)" opacity=".8"/>
-            <circle cx="360" cy="50" r="22" fill="url(#gNav1)" opacity=".85" class="bcard-shape-float"/>
-            <rect x="90" y="100" width="20" height="20" fill="#34d399" opacity=".9"/>
-          </svg>
-          <div class="bcard-flag">🇨🇳</div>
-          <div class="bcard-content">
-            <div class="bcard-tag">TOP EKSPORTYOR</div>
-            <h3 class="bcard-name">Hunan Goldsun</h3>
-            <p class="bcard-sub">Changsha · Mis simi HS 740811</p>
-            <div class="bcard-stats">
-              <div><b>$128M</b><span>EKSPORT</span></div>
-              <div><b>96%</b><span>MOSLIK</span></div>
-            </div>
-          </div>
+    <div id="finderEmpty">
+      <section class="finder-intro">
+        <div>
+          <h2>Mahsulotingizga xaridor toping</h2>
+          <ol>
+            <li><b>Mahsulotni tanlang</b><span>yoki HS kod, firma nomini yozing</span></li>
+            <li><b>Davlatlarni belgilang</b><span>kim sotib olishi va kim sotishi kerak</span></li>
+            <li><b>Tahlil qiling yoki kompaniya qidiring</b><span>TradeAtlas savdo ma'lumotini, Apollo kontaktlarni beradi</span></li>
+          </ol>
         </div>
-
-        <!-- Card 2: White + purple wavy curves -->
-        <div class="bcard bcard-wave">
-          <svg class="bcard-bg" viewBox="0 0 400 220" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gW1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#6366f1"/>
-                <stop offset="100%" stop-color="#8b5cf6"/>
-              </linearGradient>
-              <linearGradient id="gW2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#a78bfa" stop-opacity=".4"/>
-                <stop offset="100%" stop-color="#6366f1" stop-opacity=".6"/>
-              </linearGradient>
-            </defs>
-            <path d="M 280 -20 Q 400 80 340 160 T 420 260 L 420 -20 Z" fill="url(#gW1)" class="bcard-wave-motion"/>
-            <path d="M 240 -20 Q 340 100 310 180 T 360 280 L 420 280 L 420 -20 Z" fill="url(#gW2)" class="bcard-wave-motion-2"/>
-          </svg>
-          <div class="bcard-flag">🇩🇪</div>
-          <div class="bcard-content">
-            <h3 class="bcard-name bcard-name-dark">Siemens Wire</h3>
-            <p class="bcard-sub bcard-sub-dark">Nürnberg · Elektrokabel</p>
-            <div class="bcard-row bcard-row-dark"><b>€94M</b><span>REVENUE</span></div>
-          </div>
-        </div>
-
-        <!-- Card 3: Geometric architectural dark purple -->
-        <div class="bcard bcard-archi">
-          <svg class="bcard-bg" viewBox="0 0 400 220" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gA1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#a78bfa"/>
-                <stop offset="100%" stop-color="#ec4899"/>
-              </linearGradient>
-            </defs>
-            <polygon points="0,0 140,0 100,140 0,100" fill="url(#gA1)" opacity=".7"/>
-            <polygon points="160,0 240,0 200,80" fill="url(#gA1)" opacity=".5"/>
-            <rect x="200" y="120" width="60" height="60" fill="url(#gA1)" opacity=".6" class="bcard-shape-rotate"/>
-            <line x1="0" y1="160" x2="400" y2="160" stroke="#a78bfa" stroke-width="1" opacity=".3"/>
-            <line x1="0" y1="180" x2="400" y2="180" stroke="#a78bfa" stroke-width="1" opacity=".2"/>
-          </svg>
-          <div class="bcard-flag">🇹🇷</div>
-          <div class="bcard-content">
-            <h3 class="bcard-name">Nexans Türkiye</h3>
-            <p class="bcard-sub">Istanbul · Quvvat kabellari</p>
-            <div class="bcard-row"><b>€580M</b><span>SAVDO</span></div>
-          </div>
-        </div>
-
-        <!-- Card 4: Textured overlapping rectangles -->
-        <div class="bcard bcard-texture">
-          <svg class="bcard-bg" viewBox="0 0 400 220" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gT1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ec4899"/>
-                <stop offset="50%" stop-color="#8b5cf6"/>
-                <stop offset="100%" stop-color="#3b82f6"/>
-              </linearGradient>
-              <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,.15)"/>
-              </pattern>
-            </defs>
-            <rect x="0" y="0" width="400" height="220" fill="url(#gT1)"/>
-            <rect x="0" y="0" width="400" height="220" fill="url(#dots)"/>
-            <rect x="50" y="40" width="180" height="100" fill="rgba(255,255,255,.08)" class="bcard-rect-float"/>
-            <rect x="180" y="90" width="200" height="110" fill="rgba(255,255,255,.12)" class="bcard-rect-float-2"/>
-          </svg>
-          <div class="bcard-flag">🇮🇳</div>
-          <div class="bcard-content">
-            <h3 class="bcard-name">Polycab India</h3>
-            <p class="bcard-sub">Mumbai · Qurilish simlari</p>
-            <div class="bcard-row"><b>₹140B</b><span>REVENUE</span></div>
-          </div>
-        </div>
-
-        <!-- Card 5: Large featured -->
-        <div class="bcard bcard-prism bcard-span2">
-          <svg class="bcard-bg" viewBox="0 0 800 260" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gP1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f43f5e"/>
-                <stop offset="50%" stop-color="#ec4899"/>
-                <stop offset="100%" stop-color="#8b5cf6"/>
-              </linearGradient>
-              <radialGradient id="gP2" cx="70%" cy="30%">
-                <stop offset="0%" stop-color="#fb7185" stop-opacity=".8"/>
-                <stop offset="100%" stop-color="transparent"/>
-              </radialGradient>
-            </defs>
-            <rect width="800" height="260" fill="url(#gP1)"/>
-            <circle cx="600" cy="60" r="120" fill="url(#gP2)" class="bcard-shape-breathe"/>
-            <polygon points="500,260 700,260 800,180 800,260" fill="rgba(255,255,255,.08)"/>
-            <polygon points="0,0 150,0 0,100" fill="rgba(255,255,255,.06)"/>
-            <line x1="0" y1="200" x2="800" y2="200" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
-            <circle cx="100" cy="220" r="3" fill="#fff" opacity=".6"/>
-            <circle cx="250" cy="220" r="3" fill="#fff" opacity=".6"/>
-            <circle cx="400" cy="220" r="3" fill="#fff" opacity=".6"/>
-          </svg>
-          <div class="bcard-flag">🇮🇹</div>
-          <div class="bcard-content">
-            <div class="bcard-tag">OFFSHORE LEADER</div>
-            <h3 class="bcard-name bcard-name-lg">Prysmian Group</h3>
-            <p class="bcard-sub">Milan, Italiya · Energetika + offshore kabellari · 47 davlat</p>
-            <div class="bcard-stats">
-              <div><b>€12B</b><span>REVENUE 2024</span></div>
-              <div><b>47</b><span>FILIAL</span></div>
-              <div><b>28K+</b><span>XODIM</span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 6: Orange/amber geometric -->
-        <div class="bcard bcard-sunset">
-          <svg class="bcard-bg" viewBox="0 0 400 220" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gS1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f59e0b"/>
-                <stop offset="100%" stop-color="#ef4444"/>
-              </linearGradient>
-            </defs>
-            <rect width="400" height="220" fill="url(#gS1)"/>
-            <circle cx="320" cy="60" r="70" fill="rgba(255,255,255,.18)" class="bcard-shape-breathe"/>
-            <polygon points="0,140 100,140 80,220 0,220" fill="rgba(0,0,0,.2)"/>
-            <rect x="40" y="50" width="50" height="50" fill="rgba(255,255,255,.15)" class="bcard-shape-rotate"/>
-          </svg>
-          <div class="bcard-flag">🇯🇵</div>
-          <div class="bcard-content">
-            <h3 class="bcard-name">Sumitomo Electric</h3>
-            <p class="bcard-sub">Osaka · Yarimo'tkazgichlar</p>
-            <div class="bcard-row"><b>¥3.8T</b><span>FY2024</span></div>
-          </div>
-        </div>
-
-        <!-- Card 7: Cyan ocean waves -->
-        <div class="bcard bcard-ocean">
-          <svg class="bcard-bg" viewBox="0 0 400 220" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gO1" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#0891b2"/>
-                <stop offset="100%" stop-color="#0e7490"/>
-              </linearGradient>
-            </defs>
-            <rect width="400" height="220" fill="url(#gO1)"/>
-            <path d="M 0 120 Q 100 90 200 120 T 400 120 L 400 220 L 0 220 Z" fill="rgba(255,255,255,.1)" class="bcard-wave-motion"/>
-            <path d="M 0 150 Q 100 130 200 150 T 400 150 L 400 220 L 0 220 Z" fill="rgba(255,255,255,.15)" class="bcard-wave-motion-2"/>
-            <circle cx="330" cy="50" r="30" fill="rgba(255,255,255,.2)" class="bcard-shape-breathe"/>
-          </svg>
-          <div class="bcard-flag">🇰🇷</div>
-          <div class="bcard-content">
-            <h3 class="bcard-name">LS Cable</h3>
-            <p class="bcard-sub">Seoul · Optik tolali kabel</p>
-            <div class="bcard-row"><b>₩4.2T</b><span>GLOBAL</span></div>
-          </div>
-        </div>
-
-        <!-- Card 8: Lime green modern -->
-        <div class="bcard bcard-lime2">
-          <svg class="bcard-bg" viewBox="0 0 400 220" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="gL1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#84cc16"/>
-                <stop offset="100%" stop-color="#059669"/>
-              </linearGradient>
-            </defs>
-            <rect width="400" height="220" fill="url(#gL1)"/>
-            <polygon points="0,0 200,0 120,220 0,220" fill="rgba(255,255,255,.12)"/>
-            <polygon points="250,0 400,0 400,130 320,130" fill="rgba(0,0,0,.18)"/>
-            <circle cx="200" cy="110" r="45" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" class="bcard-shape-rotate"/>
-          </svg>
-          <div class="bcard-flag">🇦🇪</div>
-          <div class="bcard-content">
-            <h3 class="bcard-name">Ducab</h3>
-            <p class="bcard-sub">Dubai · MENA</p>
-            <div class="bcard-row"><b>$1.4B</b><span>EKSPORT</span></div>
-          </div>
-        </div>
-
-      </div>
-      <div class="fempty-globe">
-        <div id="finderGlobe"></div>
-      </div>
+        <canvas id="finderGlobe" role="button" tabindex="0" title="Bosing — xaritaga yoyiladi" aria-label="Globus: kompaniyalar davlatlari. Bosilsa xaritaga yoyiladi"></canvas>
+      </section>
     </div>
+  </div></div>
   </div>
 </div>
 
 <!-- ===== PAGE: AI XATLAR (M4: AI Letter Gen) ===== -->
 <div class="page" id="page-ailetter">
   <div style="max-width:1600px;margin:0 auto;padding:1.8rem;">
-    <div class="page-hero" style="background:linear-gradient(135deg,#d946ef 0%,#c026d3 50%,#a21caf 100%);" data-aos="fade-up">
+    <div class="page-hero" style="background:linear-gradient(135deg,#8E7BFF 0%,#c026d3 50%,#a21caf 100%);" data-aos="fade-up">
       <div class="pg-title">AI Xat Generatori</div>
       <div class="pg-sub">Xat matni Gemini orqali yoziladi, iqtisodiy taqqoslash esa World Bank, ILOSTAT va IEA/EIA rasmiy API laridan olinadi</div>
       <div class="pg-badge">Gemini</div>
@@ -2058,7 +1838,7 @@ setTimeout(function(){
         <div class="tc-title">✉️ Taklif Xati</div>
         <div style="display:flex;gap:.5rem">
           <button class="btn btn-blue btn-sm" onclick="sendAiLetter()">📧 Yuborish</button>
-          <button class="btn btn-sm" onclick="scheduleAiLetter()" style="background:linear-gradient(135deg,#7209B7,#4361EE);color:#fff;border:none">📅 Rejalashtirish</button>
+          <button class="btn btn-sm" onclick="scheduleAiLetter()" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none">📅 Rejalashtirish</button>
         </div>
       </div>
       <div style="padding:1rem">
@@ -2084,7 +1864,7 @@ setTimeout(function(){
       <div>
         <h2 style="font-size:1.1rem;font-weight:700;color:var(--text);margin:0;letter-spacing:-.02em">Analitika va CRM</h2>
         <nav style="display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--text3);margin-top:4px">
-          <a href="javascript:void(0)" onclick="showPage('investors')" style="color:#465fff;text-decoration:none">Bosh sahifa</a>
+          <a href="javascript:void(0)" onclick="showPage(HOME_PAGE)" style="color:#3B4DFF;text-decoration:none">Bosh sahifa</a>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
           <span>Analitika va CRM</span>
         </nav>
@@ -2105,6 +1885,7 @@ setTimeout(function(){
     </div>
 
     <!-- CRM Sub-tabs -->
+    <div class="pg-split is-tabs">
     <div style="display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.2rem;overflow-x:auto" id="crm-tabs">
       <button class="crm-tab active" onclick="switchCrmTab('dashboard')" id="crmtab-dashboard">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -2117,6 +1898,10 @@ setTimeout(function(){
       <button class="crm-tab" onclick="switchCrmTab('companies')" id="crmtab-companies">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         Kompaniyalar
+      </button>
+      <button class="crm-tab" onclick="switchCrmTab('meetings')" id="crmtab-meetings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Uchrashuvlar
       </button>
       <button class="crm-tab" onclick="switchCrmTab('activities')" id="crmtab-activities">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -2143,6 +1928,7 @@ setTimeout(function(){
         Sozlamalar
       </button>
     </div>
+    <div class="pg-main">
 
     <!-- ═══ TAB: EXECUTIVE DASHBOARD ═══ -->
     <div class="crm-section" id="crm-sec-dashboard">
@@ -2306,6 +2092,8 @@ setTimeout(function(){
     </div>
 
     <!-- ═══ TAB: ACTIVITIES ═══ -->
+    <div class="crm-section" id="crm-sec-meetings" style="display:none"></div>
+
     <div class="crm-section" id="crm-sec-activities" style="display:none">
 
       <!-- Quick Add + Filters -->
@@ -2456,6 +2244,7 @@ setTimeout(function(){
 
     <!-- ═══ TAB: REPORTS (Hisobotlar) ═══ -->
     <div class="crm-section" id="crm-sec-reports" style="display:none">
+      <section id="monthlyReport" aria-label="Oylik hisobot"></section>
 
       <!-- Period selector + export buttons -->
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem">
@@ -2604,7 +2393,7 @@ setTimeout(function(){
             <div style="background:var(--bg2);border-radius:10px;padding:12px 14px">
               <div style="font-size:.72rem;font-weight:600;color:var(--text);margin-bottom:6px">Sozlamalar:</div>
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-                <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="crm-digest-active" checked style="width:16px;height:16px;accent-color:#465fff"><span style="font-size:.72rem;color:var(--text)">Haftalik digest faol</span></label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="crm-digest-active" checked style="width:16px;height:16px;accent-color:#3B4DFF"><span style="font-size:.72rem;color:var(--text)">Haftalik digest faol</span></label>
                 <div style="display:flex;align-items:center;gap:6px">
                   <span style="font-size:.68rem;color:var(--text3)">Kun:</span>
                   <select id="crm-digest-day" style="font-size:.7rem;padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)"><option value="1" selected>Dushanba</option><option value="2">Seshanba</option><option value="3">Chorshanba</option><option value="5">Juma</option></select>
@@ -2734,23 +2523,23 @@ setTimeout(function(){
     <!-- Kanban Board -->
     <div style="display:flex;gap:.8rem;overflow-x:auto;padding-bottom:1rem" id="kanbanBoard">
       <div class="kanban-col" data-stage="new">
-        <div class="kanban-col-head" style="background:linear-gradient(135deg,#4361EE,#4CC9F0)">📨 Yangi <span class="kanban-count" id="kb-new">0</span></div>
+        <div class="kanban-col-head">📨 Yangi <span class="kanban-count" id="kb-new">0</span></div>
         <div class="kanban-items" id="kb-items-new"></div>
       </div>
       <div class="kanban-col" data-stage="sent">
-        <div class="kanban-col-head" style="background:linear-gradient(135deg,#FFB703,#FB8500)">✉️ Yuborildi <span class="kanban-count" id="kb-sent">0</span></div>
+        <div class="kanban-col-head">✉️ Yuborildi <span class="kanban-count" id="kb-sent">0</span></div>
         <div class="kanban-items" id="kb-items-sent"></div>
       </div>
       <div class="kanban-col" data-stage="opened">
-        <div class="kanban-col-head" style="background:linear-gradient(135deg,#7209B7,#B5179E)">👀 Ochildi <span class="kanban-count" id="kb-opened">0</span></div>
+        <div class="kanban-col-head">👀 Ochildi <span class="kanban-count" id="kb-opened">0</span></div>
         <div class="kanban-items" id="kb-items-opened"></div>
       </div>
       <div class="kanban-col" data-stage="replied">
-        <div class="kanban-col-head" style="background:linear-gradient(135deg,#059669,#06D6A0)">💬 Javob <span class="kanban-count" id="kb-replied">0</span></div>
+        <div class="kanban-col-head">💬 Javob <span class="kanban-count" id="kb-replied">0</span></div>
         <div class="kanban-items" id="kb-items-replied"></div>
       </div>
       <div class="kanban-col" data-stage="meeting">
-        <div class="kanban-col-head" style="background:linear-gradient(135deg,#EF233C,#FF006E)">🤝 Muzokara <span class="kanban-count" id="kb-meeting">0</span></div>
+        <div class="kanban-col-head">🤝 Muzokara <span class="kanban-count" id="kb-meeting">0</span></div>
         <div class="kanban-items" id="kb-items-meeting"></div>
       </div>
     </div>
@@ -2859,6 +2648,7 @@ setTimeout(function(){
       </div>
     </div><!-- /crm-sec-settings -->
 
+  </div></div>
   </div>
 </div>
 
@@ -2871,27 +2661,24 @@ setTimeout(function(){
       <div class="pg-badge">Global</div>
     </div>
 
-    <div class="form-card" style="margin-bottom:1rem">
+    <div class="pg-split">
+    <div class="form-card pg-side" style="margin-bottom:1rem">
       <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-end">
         <div class="form-group" style="flex:1;min-width:200px">
           <label class="form-label">📤 Eksportyor</label>
           <div style="position:relative;z-index:9999" id="trade-country-wrap">
-            <input class="form-input" id="trade-country-search" type="text" placeholder="" autocomplete="off"
-              style="font-size:.75rem;color:transparent;caret-color:var(--text)" oninput="filterTradeCountries()" onfocus="this.style.color='transparent';this.value='';showTradeCountries()" onclick="this.value='';showTradeCountries()">
-            <div id="trade-country-label" style="position:absolute;top:50%;left:12px;transform:translateY(-50%);font-size:.75rem;color:var(--text3);pointer-events:none">🔍 Eksportyor davlat tanlang...</div>
+            <input class="form-input tp-trigger" id="trade-country-search" type="text" readonly autocomplete="off" aria-label="Eksportyor davlat yoki mintaqa" onclick="showTradeCountries()">
             <input type="hidden" id="trade-country" value="">
             <div id="trade-country-list" onclick="event.stopPropagation()" style="display:none;position:absolute;top:100%;left:0;right:0;max-height:380px;overflow-y:auto;background:#ffffff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:99999;margin-top:2px;backdrop-filter:none"></div>
           </div>
         </div>
         <div class="form-group" id="trade-swap-group" style="flex:0 0 auto;display:flex;align-items:flex-end;padding-bottom:2px">
-          <button type="button" id="trade-swap-btn" onclick="swapTradeCountries()" title="Eksportyor va importyor davlatlarni almashtirish" style="background:linear-gradient(135deg,#3a57e8,#10b981);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(58,87,232,.25);transition:transform .2s">↔</button>
+          <button type="button" id="trade-swap-btn" onclick="swapTradeCountries()" title="Eksportyor va importyor davlatlarni almashtirish" style="background:linear-gradient(135deg,#3B4DFF,#10b981);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(59,77,255,.25);transition:transform .2s">↔</button>
         </div>
         <div class="form-group" style="flex:1;min-width:200px">
           <label class="form-label">📥 Importyor <span style="font-size:.65rem;color:var(--text3);font-weight:400">(ixtiyoriy)</span></label>
           <div style="position:relative;z-index:9999" id="trade-partner-wrap">
-            <input class="form-input" id="trade-partner-search" type="text" placeholder="" autocomplete="off"
-              style="font-size:.75rem;color:transparent;caret-color:var(--text);padding-right:30px" oninput="filterTradePartnerCountries()" onfocus="this.style.color='transparent';this.value='';showTradePartnerCountries()" onclick="this.value='';showTradePartnerCountries()">
-            <div id="trade-partner-label" style="position:absolute;top:50%;left:12px;transform:translateY(-50%);font-size:.75rem;color:var(--text3);pointer-events:none">🔍 Importyor davlat tanlang (ixtiyoriy)</div>
+            <input class="form-input tp-trigger" id="trade-partner-search" type="text" readonly autocomplete="off" aria-label="Importyor davlat yoki mintaqa" onclick="showTradePartnerCountries()">
             <input type="hidden" id="trade-partner-country" value="">
             <button type="button" id="trade-partner-clear" onclick="event.stopPropagation();clearTradePartnerCountry()" style="display:none;position:absolute;top:50%;right:8px;transform:translateY(-50%);background:#EF4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:.7rem;cursor:pointer;line-height:1;padding:0" title="Tozalash">×</button>
             <div id="trade-partner-list" onclick="event.stopPropagation()" style="display:none;position:absolute;top:100%;left:0;right:0;max-height:380px;overflow-y:auto;background:#ffffff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:99999;margin-top:2px;backdrop-filter:none"></div>
@@ -2904,13 +2691,13 @@ setTimeout(function(){
             <option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option>
           </select>
         </div>
-        <div class="form-group" id="trade-flow-group" style="flex:0 0 130px">
+        <div class="form-group" id="trade-flow-group" style="flex:0 0 175px">
           <label class="form-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:3px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Yo'nalish</label>
           <select class="form-input" id="trade-flow">
             <option value="M">Import (kiruvchi)</option><option value="X">Eksport (chiquvchi)</option>
           </select>
         </div>
-        <div class="form-group" style="flex:0 0 120px">
+        <div class="form-group" style="flex:0 0 160px">
           <label class="form-label">HS daraja</label>
           <select class="form-input" id="trade-hs-level">
             <option value="all" selected>Darajasiz / avto</option><option value="2">2-raqamli (guruh)</option><option value="4">4-raqamli (kichik guruh)</option><option value="6">6-raqamli (mahsulot)</option>
@@ -2925,6 +2712,7 @@ setTimeout(function(){
         <input class="form-input" id="trade-name-filter" placeholder="Mahsulot nomi bo'yicha qidirish (HS darajasiz ham ishlaydi)..." style="flex:1;font-size:.75rem" oninput="filterTradeTable()" autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true" name="trade-name-search-only" role="searchbox" aria-autocomplete="none" readonly onfocus="this.removeAttribute('readonly');if(this.value==='100')this.value=''">
       </div>
     </div>
+    <div class="pg-main">
 
     <!-- KPIs -->
     <div id="tradeKpis" style="display:none" class="kpi-grid"></div>
@@ -2934,7 +2722,29 @@ setTimeout(function(){
       <div style="font-size:2rem;margin-bottom:.5rem">🌐</div>
       <div style="font-size:.8rem;font-weight:700;color:var(--text)" id="tradeLoadingText">UN Comtrade API'dan ma'lumot olmoqda...</div>
       <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;max-width:300px;margin:1rem auto">
-        <div id="tradeBar" style="height:100%;background:linear-gradient(90deg,#4285F4,#34A853);border-radius:3px;width:0%;transition:width .5s"></div>
+        <div id="tradeBar" style="height:100%;background:linear-gradient(90deg,#3B4DFF,#6C7BFF);border-radius:3px;width:0%;transition:width .5s"></div>
+      </div>
+    </div>
+
+    <!-- Mintaqa: davlatlar bo'yicha eksport va import -->
+    <div id="tradeRegionCard" class="tcard" style="display:none;margin-bottom:1rem">
+      <div class="tc-head">
+        <div class="tc-title" id="tradeRegionTitle"></div>
+        <div class="tr-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="tradeRegionStop" onclick="stopTradeRegion()">To'xtatish</button>
+          <button type="button" class="btn btn-blue btn-sm" id="tradeRegionRetry" onclick="retryTradeRegion()">Qolganini yuklash</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportTradeRegionCSV()">CSV yuklash</button>
+        </div>
+      </div>
+      <div class="tr-progress" id="tradeRegionProgress"><div id="tradeRegionBar"></div></div>
+      <p class="tr-note" id="tradeRegionNote" aria-live="polite"></p>
+      <div class="tscroll" style="max-height:520px;overflow:auto"><table class="tr-table">
+        <thead><tr><th>#</th><th>Davlat</th><th>Eksport</th><th>Import</th><th>Savdo balansi</th></tr></thead>
+        <tbody id="tradeRegionBody"></tbody><tfoot id="tradeRegionTotal"></tfoot>
+      </table></div>
+      <div class="tr-views" id="tradeRegionViews" role="group" aria-label="Mahsulotlar yo'nalishi">
+        <button type="button" data-flow="X" onclick="setTradeRegionView('X')">Eksport mahsulotlari</button>
+        <button type="button" data-flow="M" onclick="setTradeRegionView('M')">Import mahsulotlari</button>
       </div>
     </div>
 
@@ -2942,7 +2752,7 @@ setTimeout(function(){
     <div id="tradeChartCard" class="tcard" style="display:none;margin-bottom:1rem">
       <div class="tc-head">
         <div class="tc-title" style="display:flex;align-items:center;gap:8px">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#4361EE;flex-shrink:0"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#3B4DFF;flex-shrink:0"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
           <span id="tradeChartTitle">TOP 20 mahsulot</span>
         </div>
       </div>
@@ -2953,7 +2763,7 @@ setTimeout(function(){
     <div id="tradeTableCard" class="tcard" style="display:none">
       <div class="tc-head">
         <div class="tc-title" style="display:flex;align-items:center;gap:8px">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#4361EE;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#3B4DFF;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
           <span id="trade-title-text">Mahsulotlar ro'yxati</span> (<span id="trade-count">0</span>)
         </div>
         <div style="display:flex;gap:.5rem">
@@ -2961,7 +2771,7 @@ setTimeout(function(){
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             CSV yuklash
           </button>
-          <button class="btn btn-sm" id="trade-match-btn" onclick="matchTradeWithProducts()" style="background:#4361EE;color:#fff;border:none;display:inline-flex;align-items:center;gap:6px">
+          <button class="btn btn-sm" id="trade-match-btn" onclick="matchTradeWithProducts()" style="background:#3B4DFF;color:#fff;border:none;display:inline-flex;align-items:center;gap:6px">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.71"/></svg>
             Navoiy mahsulotlarga moslashtirish
           </button>
@@ -2979,7 +2789,8 @@ setTimeout(function(){
       <div style="padding:.4rem .8rem;font-size:.55rem;color:var(--text3);text-align:right">📊 Manba: UN Comtrade rasmiy bazasi (comtradeapi.un.org)</div>
     </div>
 
-    <div id="tradeEmpty" class="tc-empty" style="padding:3rem"><p>Davlat tanlang va "🔍 Qidirish" bosing</p></div>
+    <div id="tradeEmpty" class="tc-empty" style="padding:3rem"><p>Davlat yoki butun mintaqani tanlang va "🔍 Qidirish" bosing</p></div>
+  </div></div>
   </div>
 </div>
 
@@ -2989,7 +2800,7 @@ setTimeout(function(){
     <div style="margin-bottom:1.2rem">
       <h2 style="font-size:1.1rem;font-weight:700;color:var(--text);margin:0;letter-spacing:-.02em">Sozlamalar</h2>
       <nav style="display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--text3);margin-top:4px">
-        <a href="javascript:void(0)" onclick="showPage('investors')" style="color:#465fff;text-decoration:none">Bosh sahifa</a>
+        <a href="javascript:void(0)" onclick="showPage(HOME_PAGE)" style="color:#3B4DFF;text-decoration:none">Bosh sahifa</a>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
         <span>Sozlamalar</span>
       </nav>
@@ -3017,7 +2828,7 @@ setTimeout(function(){
     <div class="form-card" style="margin-bottom:1.2rem">
       <div class="form-title"><div class="form-title-icon">🔑</div> API Kalitlar</div>
       <div class="form-grid">
-        <div class="form-group span-2"><label class="form-label">🤖 OpenAI API Key (asosiy — chatbot + AI email)</label><input class="form-input" id="set-openai-key" type="password" placeholder="sk-proj-..."><div style="font-size:.6rem;color:var(--text3);margin-top:4px">platform.openai.com/api-keys dan oling. Chatbot va AI email generatsiyasi shu kalitdan foydalanadi (gpt-4o + web search).</div></div>
+        <div class="form-group span-2"><label class="form-label">🤖 OpenAI API Key (asosiy — chatbot + AI email)</label><input class="form-input" id="set-openai-key" type="password" placeholder="sk-proj-..."><div style="font-size:.6rem;color:var(--text3);margin-top:4px">platform.openai.com/api-keys dan oling. Chatbot va AI email generatsiyasi shu kalitdan foydalanadi (web search bilan).</div></div>
         <div class="form-group span-2"><label class="form-label">Gemini API Key (asosiy — zaxira/tarjima uchun)</label><input class="form-input" id="set-gemini-key" type="password" placeholder="AIzaSy..."><div style="font-size:.6rem;color:var(--text3);margin-top:4px">aistudio.google.com dan oling. Auto-tarjima va zaxira ishlatishlar uchun.</div></div>
         <div class="form-group span-2"><label class="form-label">Gemini API Key (zaxira)</label><input class="form-input" id="set-gemini-key2" type="password" placeholder="AIzaSy... (ikkinchi akkaunt)"><div style="font-size:.6rem;color:var(--text3);margin-top:4px">Gemini asosiy kvota tugaganda avtomatik ishlatiladi</div></div>
         <div class="form-group span-2"><label class="form-label">Apollo API Key</label><input class="form-input" id="set-apollo-key" type="password" placeholder="API key"><div style="font-size:.6rem;color:var(--text3);margin-top:4px">apollo.io dan oling</div></div>
@@ -3034,8 +2845,8 @@ setTimeout(function(){
       <div class="form-grid">
         <div class="form-group span-2">
           <label class="form-label">Template fayl</label>
-          <div style="display:flex;gap:.6rem;align-items:center;padding:.6rem .8rem;background:rgba(67,97,238,.04);border:1px dashed rgba(67,97,238,.25);border-radius:10px">
-            <button class="btn btn-sm" onclick="uploadPptxTemplate()" style="background:#4361EE;color:#fff;border:none">📁 Template yuklash (.pptx)</button>
+          <div style="display:flex;gap:.6rem;align-items:center;padding:.6rem .8rem;background:rgba(59,77,255,.04);border:1px dashed rgba(59,77,255,.25);border-radius:10px">
+            <button class="btn btn-sm" onclick="uploadPptxTemplate()" style="background:#3B4DFF;color:#fff;border:none">📁 Template yuklash (.pptx)</button>
             <span id="pptx-template-status" style="font-size:.7rem;color:var(--text3)">Yuklanmagan</span>
           </div>
           <div style="font-size:.6rem;color:var(--text3);margin-top:4px">Namuna prezentatsiyani yuklang — har mahsulot uchun xuddi shu dizaynda yaratiladi</div>
@@ -3068,7 +2879,7 @@ setTimeout(function(){
         <div class="form-group"><label class="form-label">API Hash</label><input class="form-input" id="set-tg-apihash" type="password" placeholder="abc123..."><div style="font-size:.6rem;color:var(--text3);margin-top:4px">my.telegram.org</div></div>
         <div class="form-group span-2"><label class="form-label">Session String</label><input class="form-input" id="set-tg-session" type="password" placeholder="1BAAOMTQ5LjE1M..."><div style="font-size:.6rem;color:var(--text3);margin-top:4px">generate-session.mjs orqali oling (bir marta)</div></div>
       </div>
-      <div style="background:rgba(70,95,255,.04);border:1px solid rgba(70,95,255,.15);border-radius:8px;padding:.6rem .8rem;margin-top:.8rem;font-size:.65rem;color:var(--text3);line-height:1.6">
+      <div style="background:rgba(59,77,255,.04);border:1px solid rgba(59,77,255,.15);border-radius:8px;padding:.6rem .8rem;margin-top:.8rem;font-size:.65rem;color:var(--text3);line-height:1.6">
         <b style="color:var(--text)">Vercel Environment Variables:</b><br>
         <code style="background:rgba(15,23,42,.06);padding:1px 6px;border-radius:4px">TG_API_ID = your_api_id</code>
         <code style="background:rgba(15,23,42,.06);padding:1px 6px;border-radius:4px;margin-left:4px">TG_API_HASH = your_api_hash</code>
@@ -3120,7 +2931,7 @@ setTimeout(function(){
       <div>
         <h2 style="font-size:1.1rem;font-weight:700;color:var(--text);margin:0;letter-spacing:-.02em">Admin Panel</h2>
         <nav style="display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--text3);margin-top:4px">
-          <a href="javascript:void(0)" onclick="showPage('investors')" style="color:#465fff;text-decoration:none">Bosh sahifa</a>
+          <a href="javascript:void(0)" onclick="showPage(HOME_PAGE)" style="color:#3B4DFF;text-decoration:none">Bosh sahifa</a>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
           <span>Admin Panel</span>
         </nav>
@@ -3503,24 +3314,24 @@ setTimeout(function(){
   <div class="login-box" style="max-width:400px;width:90%;border-radius:12px;padding:2rem;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.15);position:relative">
     <button class="login-close" onclick="closeLogin()" style="position:absolute;top:12px;right:12px;width:28px;height:28px;border:none;background:#F3F4F6;border-radius:6px;cursor:pointer;font-size:.8rem;color:#6B7280;display:flex;align-items:center;justify-content:center">✕</button>
     <div style="text-align:center;margin-bottom:1.5rem">
-      <div style="width:48px;height:48px;border-radius:12px;background:rgba(70,95,255,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:.8rem">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div style="width:48px;height:48px;border-radius:12px;background:rgba(59,77,255,.08);display:inline-flex;align-items:center;justify-content:center;margin-bottom:.8rem">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
       <div style="font-size:1.1rem;font-weight:700;color:#1a1a2e;margin-bottom:4px">Tizimga kirish</div>
       <div style="font-size:.75rem;color:#64748b">Faqat ro'yxatdan o'tgan xodimlar</div>
     </div>
     <div style="margin-bottom:.8rem">
       <label style="display:block;font-size:.72rem;font-weight:500;color:#344054;margin-bottom:6px">Email</label>
-      <input class="login-input" type="email" id="loginInput" placeholder="email@example.com" autocomplete="email" style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.8rem;outline:none;transition:border .15s" onfocus="this.style.borderColor='#465fff';this.style.boxShadow='0 0 0 3px rgba(70,95,255,.08)'" onblur="this.style.borderColor='#E5E7EB';this.style.boxShadow='none'">
+      <input class="login-input" type="email" id="loginInput" placeholder="email@example.com" autocomplete="email" style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.8rem;outline:none;transition:border .15s" onfocus="this.style.borderColor='#3B4DFF';this.style.boxShadow='0 0 0 3px rgba(59,77,255,.08)'" onblur="this.style.borderColor='#E5E7EB';this.style.boxShadow='none'">
     </div>
     <div style="margin-bottom:.6rem">
       <label style="display:block;font-size:.72rem;font-weight:500;color:#344054;margin-bottom:6px">Parol</label>
-      <input class="login-input" type="password" id="passInput" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.8rem;outline:none;transition:border .15s" onfocus="this.style.borderColor='#465fff';this.style.boxShadow='0 0 0 3px rgba(70,95,255,.08)'" onblur="this.style.borderColor='#E5E7EB';this.style.boxShadow='none'">
+      <input class="login-input" type="password" id="passInput" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.8rem;outline:none;transition:border .15s" onfocus="this.style.borderColor='#3B4DFF';this.style.boxShadow='0 0 0 3px rgba(59,77,255,.08)'" onblur="this.style.borderColor='#E5E7EB';this.style.boxShadow='none'">
     </div>
     <div class="login-err" id="loginErr" style="display:none;font-size:.7rem;color:#EF4444;background:#FEF2F2;border:1px solid #FECACA;border-radius:6px;padding:6px 10px;margin-bottom:.6rem"></div>
-    <button id="loginBtn" onclick="doLogin()" style="width:100%;padding:9px;border:none;border-radius:8px;background:#465fff;color:#fff;font-size:.8rem;font-weight:600;cursor:pointer;margin-top:.5rem;transition:background .15s" onmouseenter="this.style.background='#3b50e0'" onmouseleave="this.style.background='#465fff'">Kirish</button>
+    <button id="loginBtn" onclick="doLogin()" style="width:100%;padding:9px;border:none;border-radius:8px;background:#3B4DFF;color:#fff;font-size:.8rem;font-weight:600;cursor:pointer;margin-top:.5rem;transition:background .15s" onmouseenter="this.style.background='#3b50e0'" onmouseleave="this.style.background='#3B4DFF'">Kirish</button>
     <div style="text-align:center;margin-top:.8rem">
-      <button onclick="forgotPassword()" style="background:none;border:none;color:#465fff;font-size:.72rem;cursor:pointer;text-decoration:underline">Parolni unutdingizmi?</button>
+      <button onclick="forgotPassword()" style="background:none;border:none;color:#3B4DFF;font-size:.72rem;cursor:pointer;text-decoration:underline">Parolni unutdingizmi?</button>
     </div>
   </div>
 </div>
@@ -3615,8 +3426,8 @@ setTimeout(function(){
 <div class="modal-overlay" id="forumDetailModal" onclick="if(event.target===this)closeForumDetail()">
   <div class="zoom-detail-box" style="width:860px">
     <!-- Header -->
-    <div class="zoom-detail-head" style="background:linear-gradient(135deg,#1E2B4A,#2D3A6B)">
-      <div class="zoom-detail-avatar" id="fdIcon" style="background:linear-gradient(135deg,#4361EE,#7209B7);font-size:1.4rem">🗓</div>
+    <div class="zoom-detail-head" style="background:linear-gradient(135deg,#3B4DFF,#5B6BFF)">
+      <div class="zoom-detail-avatar" id="fdIcon" style="background:linear-gradient(135deg,#3B4DFF,#6C5CFF);font-size:1.4rem">🗓</div>
       <div style="flex:1">
         <div class="zoom-detail-name" id="fdNom" style="color:#fff">—</div>
         <div class="zoom-detail-org" id="fdMeta" style="color:rgba(180,210,255,.7)">—</div>
@@ -3750,7 +3561,7 @@ setTimeout(function(){
         <span id="bulkProgressCount">0/0</span>
       </div>
       <div style="height:6px;background:var(--border);border-radius:10px;overflow:hidden">
-        <div id="bulkProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#4361EE,#4895ef);border-radius:10px;transition:width .4s"></div>
+        <div id="bulkProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3B4DFF,#4895ef);border-radius:10px;transition:width .4s"></div>
       </div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem">
@@ -3791,11 +3602,11 @@ setTimeout(function(){
         <div class="ij-item-ctrl"><button class="ij-btn-dec" onclick="ijChange('prez',-1)">−</button><input class="ij-input" id="ij-prez" type="number" min="0" value="0" onchange="ijUpdate()"><button class="ij-btn-inc" onclick="ijChange('prez',1)">+</button></div>
       </div>
       <div class="ij-item">
-        <div class="ij-item-left"><div class="ij-item-dot" style="background:#7209B7"></div><div class="ij-item-name">PA topshiriqlari</div></div>
+        <div class="ij-item-left"><div class="ij-item-dot" style="background:#6C5CFF"></div><div class="ij-item-name">PA topshiriqlari</div></div>
         <div class="ij-item-ctrl"><button class="ij-btn-dec" onclick="ijChange('pa',-1)">−</button><input class="ij-input" id="ij-pa" type="number" min="0" value="0" onchange="ijUpdate()"><button class="ij-btn-inc" onclick="ijChange('pa',1)">+</button></div>
       </div>
       <div class="ij-item">
-        <div class="ij-item-left"><div class="ij-item-dot" style="background:#4361EE"></div><div class="ij-item-name">VM topshiriqlari</div></div>
+        <div class="ij-item-left"><div class="ij-item-dot" style="background:#3B4DFF"></div><div class="ij-item-name">VM topshiriqlari</div></div>
         <div class="ij-item-ctrl"><button class="ij-btn-dec" onclick="ijChange('vm',-1)">−</button><input class="ij-input" id="ij-vm" type="number" min="0" value="0" onchange="ijUpdate()"><button class="ij-btn-inc" onclick="ijChange('vm',1)">+</button></div>
       </div>
       <div class="ij-item">
@@ -3862,8 +3673,8 @@ setTimeout(function(){
 <div class="email-modal-overlay" id="repliesModal">
   <div class="email-modal-box" style="max-width:640px;padding:0;overflow:hidden">
     <!-- Header -->
-    <div style="background:linear-gradient(135deg,#1E2B4A,#2D3A6B);padding:1.3rem 1.6rem;display:flex;align-items:center;gap:1rem">
-      <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#7209B7,#4361EE);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">💬</div>
+    <div style="background:linear-gradient(135deg,#3B4DFF,#5B6BFF);padding:1.3rem 1.6rem;display:flex;align-items:center;gap:1rem">
+      <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#6C5CFF,#3B4DFF);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">💬</div>
       <div style="flex:1">
         <div style="font-size:1rem;font-weight:800;color:#fff">Email Javoblar</div>
         <div style="font-size:.68rem;color:rgba(180,210,255,.65);margin-top:2px">Kompaniyalardan kelgan barcha javoblar</div>
@@ -3900,20 +3711,20 @@ setTimeout(function(){
     <div style="margin-top:.8rem;background:rgba(255,183,3,.06);border-radius:10px;padding:.9rem;border-left:3px solid #d97706">
       <div style="font-size:.71rem;font-weight:700;color:#d97706;margin-bottom:.4rem">② EmailJS template'ni sozlang (bir marta)</div>
       <div style="font-size:.65rem;color:var(--text3);line-height:1.9">
-        <a href="https://dashboard.emailjs.com/admin/templates" target="_blank" style="color:#4361EE;font-weight:600">EmailJS Templates</a> → <b>template_c1nxcvg</b> → Edit<br>
+        <a href="https://dashboard.emailjs.com/admin/templates" target="_blank" style="color:#3B4DFF;font-weight:600">EmailJS Templates</a> → <b>template_c1nxcvg</b> → Edit<br>
         <b>Reply To</b> maydoniga yozing: <code style="background:var(--bg);padding:1px 6px;border-radius:4px;font-family:monospace;font-size:.63rem;user-select:all">{{reply_to}}</code><br>
         ✅ Saqlab chiqing — endi javoblar to'g'ridan Gmail'ingizga keladi
       </div>
     </div>
 
     <!-- Step 3: Google OAuth -->
-    <div style="margin-top:.8rem;background:rgba(67,97,238,.06);border-radius:10px;padding:.9rem;border-left:3px solid #4361EE">
+    <div style="margin-top:.8rem;background:rgba(59,77,255,.06);border-radius:10px;padding:.9rem;border-left:3px solid #3B4DFF">
       <div style="font-size:.71rem;font-weight:700;color:var(--text);margin-bottom:.4rem">③ Google OAuth Client ID (javoblarni o'qish uchun)</div>
       <div style="font-size:.65rem;color:var(--text3);line-height:1.9">
-        <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:#4361EE;font-weight:600">Google Cloud Console</a> → <b>+ Create Credentials → OAuth 2.0</b><br>
+        <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:#3B4DFF;font-weight:600">Google Cloud Console</a> → <b>+ Create Credentials → OAuth 2.0</b><br>
         Application: <b>Web application</b> | Authorized JS origins:<br>
         <code id="setupOrigin" style="background:var(--bg);padding:1px 6px;border-radius:4px;font-size:.63rem;font-family:monospace;user-select:all"></code><br>
-        <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" style="color:#4361EE;font-weight:600">Gmail API</a> ni ham yoqing
+        <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" style="color:#3B4DFF;font-weight:600">Gmail API</a> ni ham yoqing
       </div>
       <input class="form-input" id="gmailClientIdInput"
         placeholder="xxxxxxxx.apps.googleusercontent.com"
@@ -3929,7 +3740,7 @@ setTimeout(function(){
   </div>
 </div>
 <!-- AI CHATBOT -->
-<button id="chatFab" onclick="toggleChat()" style="position:fixed!important;left:1.2rem;bottom:1.5rem;z-index:2147483646!important;width:64px;height:64px;border-radius:50%;background:#fff;border:none;cursor:pointer;display:flex!important;align-items:center;justify-content:center;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(66,133,244,.5);visibility:visible!important;opacity:1!important"><img src="assets/chatbot.jpg" alt="AI" style="width:100%;height:100%;object-fit:cover;display:block"><span id="chatDot" style="position:absolute;top:2px;right:2px;width:12px;height:12px;background:#EA4335;border-radius:50%;border:2px solid var(--bg);display:none"></span></button>
+<button id="chatFab" title="AI yordamchi" aria-label="AI yordamchi" onclick="toggleChat()" style="position:fixed!important;right:1.5rem;bottom:1.5rem;z-index:2147483646!important;width:56px;height:56px;border-radius:50%;background:#fff;border:none;cursor:pointer;display:flex!important;align-items:center;justify-content:center;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(66,133,244,.5);visibility:visible!important;opacity:1!important"><img src="assets/chatbot-icon.png" alt="AI" style="width:100%;height:100%;object-fit:cover;display:block"><span id="chatDot" style="position:absolute;top:2px;right:2px;width:12px;height:12px;background:#EA4335;border-radius:50%;border:2px solid var(--bg);display:none"></span></button>
 <div class="chat-panel" id="chatPanel">
   <div class="chat-head">
     <div class="chat-head-avatar">🤖</div>
@@ -3965,13 +3776,13 @@ setTimeout(function(){
 <script>AOS.init({duration:500,once:false,offset:20});</script>
 
 <!-- Hope UI Sidebar Toggle -->
-<script src="assets/js/sidebar.js"></script>
+<script src="assets/js/sidebar.js?v=globus-v1"></script>
 
 <div class="modal-overlay" id="investorDetailModal" onclick="if(event.target===this)closeInvestorDetailModal()">
-  <div style="width:min(1240px,97vw);max-height:94vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px rgba(15,23,42,.28);border:1px solid rgba(67,97,238,.14)">
+  <div style="width:min(1240px,97vw);max-height:94vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px rgba(15,23,42,.28);border:1px solid rgba(59,77,255,.14)">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem;border-bottom:1px solid var(--border)">
       <div>
-        <div style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:800;color:var(--text)">🏢 Kompaniya haqida batafsil</div>
+        <div style="font-family:var(--font);font-size:1rem;font-weight:800;color:var(--text)">🏢 Kompaniya haqida batafsil</div>
         <div id="investorDetailSubtitle" style="font-size:.72rem;color:var(--text3);margin-top:3px">Investor tafsilotlari</div>
       </div>
       <button class="modal-close-btn" onclick="closeInvestorDetailModal()">✕</button>
@@ -3980,7 +3791,7 @@ setTimeout(function(){
   </div>
 </div>
 <div class="modal-overlay" id="investorAiModal" onclick="if(event.target===this)closeInvestorAiWorkspace()">
-  <div style="width:min(960px,96vw);max-height:92vh;overflow-y:auto;background:var(--card);border-radius:18px;box-shadow:0 24px 80px rgba(15,23,42,.28);border:1px solid rgba(67,97,238,.14);position:relative" id="investorAiModalBody"></div>
+  <div style="width:min(960px,96vw);max-height:92vh;overflow-y:auto;background:var(--card);border-radius:18px;box-shadow:0 24px 80px rgba(15,23,42,.28);border:1px solid rgba(59,77,255,.14);position:relative" id="investorAiModalBody"></div>
 </div>
 <div class="modal-overlay" id="scheduleModal" onclick="if(event.target===this)closeScheduleModal()">
   <div class="modal" style="max-width:520px;width:100%">
@@ -4036,7 +3847,7 @@ setTimeout(function(){
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem">
-        <input type="checkbox" id="schedActive" style="width:16px;height:16px;accent-color:#4361EE" checked>
+        <input type="checkbox" id="schedActive" style="width:16px;height:16px;accent-color:#3B4DFF" checked>
         <label for="schedActive" style="font-size:.78rem;color:var(--text2);cursor:pointer">Faol (yoqilgan holatda yuboriladi)</label>
       </div>
       <div class="form-actions">

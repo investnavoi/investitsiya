@@ -355,7 +355,7 @@ function scrollToImportDetailCountry(code){
       tbodyEl.querySelector('tr').click();
     }
     tbodyEl.scrollIntoView({behavior:'smooth', block:'center'});
-    tbodyEl.style.background = 'rgba(70,95,255,.12)';
+    tbodyEl.style.background = 'rgba(59,77,255,.12)';
     setTimeout(function(){ tbodyEl.style.background = ''; }, 1500);
     return;
   }
@@ -364,7 +364,7 @@ function scrollToImportDetailCountry(code){
   if(detailsEl){
     detailsEl.open = true;
     detailsEl.scrollIntoView({behavior:'smooth', block:'center'});
-    detailsEl.style.background = 'rgba(70,95,255,.12)';
+    detailsEl.style.background = 'rgba(59,77,255,.12)';
     detailsEl.style.borderRadius = '12px';
     setTimeout(function(){ detailsEl.style.background = ''; }, 1500);
     return;
@@ -377,7 +377,7 @@ function scrollToImportDetailCountry(code){
       trEl.click();
     }
     trEl.scrollIntoView({behavior:'smooth', block:'center'});
-    trEl.style.background = 'rgba(70,95,255,.12)';
+    trEl.style.background = 'rgba(59,77,255,.12)';
     setTimeout(function(){ trEl.style.background = ''; }, 1500);
     return;
   }
@@ -492,19 +492,19 @@ function _legacyRenderImportResults_v1(countries, prod, source){
         zoomOnScroll: false,
         regionStyle: {
           initial: { fill: '#D1D5DB', 'fill-opacity': 1, stroke: '#fff', 'stroke-width': 0.5 },
-          hover: { 'fill-opacity': 0.8, fill: '#465fff' }
+          hover: { 'fill-opacity': 0.8, fill: '#3B4DFF' }
         },
         series: {
           regions: [{
             attribute: 'fill',
-            scale: ['#465fff'],
+            scale: ['#3B4DFF'],
             values: regionColors
           }]
         },
         markers: markers,
         markerStyle: {
-          initial: { fill: '#465fff', stroke: '#fff', 'stroke-width': 1, r: 5 },
-          hover: { fill: '#3b4fd9', r: 7 }
+          initial: { fill: '#3B4DFF', stroke: '#fff', 'stroke-width': 1, r: 5 },
+          hover: { fill: '#2637E0', r: 7 }
         },
         labels: { markers: { render: function(m){ return m.name; } } },
         showTooltip: true
@@ -538,11 +538,11 @@ function _legacyRenderImportResults_v1(countries, prod, source){
       '</tr>';
       // Inline detail row
       var dH1 = '<tr id="'+detailId1+'" style="display:none"><td colspan="8" style="padding:0;border-bottom:2px solid var(--ta-gray-200)">';
-      dH1 += '<div style="padding:16px 20px;background:linear-gradient(135deg,rgba(70,95,255,.03),rgba(70,95,255,.07))">';
+      dH1 += '<div style="padding:16px 20px;background:linear-gradient(135deg,rgba(59,77,255,.03),rgba(59,77,255,.07))">';
       dH1 += '<div style="display:flex;gap:1.5rem;flex-wrap:wrap">';
       dH1 += '<div style="flex:1;min-width:220px"><div style="font-size:.78rem;font-weight:700;color:var(--ta-gray-700);margin-bottom:8px">Yillik import dinamikasi</div>';
-      dH1 += '<table style="width:100%;font-size:.75rem;border-collapse:collapse"><thead><tr style="background:rgba(70,95,255,.08)"><th style="padding:6px 10px;text-align:left;font-weight:600;color:var(--ta-gray-600);border-radius:6px 0 0 0">Yil</th><th style="padding:6px 10px;text-align:right;font-weight:600;color:var(--ta-gray-600);border-radius:0 6px 0 0">Import</th></tr></thead><tbody>';
-      ['2021','2022','2023','2024'].forEach(function(yr){ var val=Number(yi[yr]||0); dH1 += '<tr style="border-top:1px solid rgba(70,95,255,.06)"><td style="padding:6px 10px;font-weight:500">'+yr+'</td><td style="padding:6px 10px;text-align:right;font-weight:700;color:var(--ta-brand)">'+(val>0?'$'+Math.round(val/1e3)+'K':'—')+'</td></tr>'; });
+      dH1 += '<table style="width:100%;font-size:.75rem;border-collapse:collapse"><thead><tr style="background:rgba(59,77,255,.08)"><th style="padding:6px 10px;text-align:left;font-weight:600;color:var(--ta-gray-600);border-radius:6px 0 0 0">Yil</th><th style="padding:6px 10px;text-align:right;font-weight:600;color:var(--ta-gray-600);border-radius:0 6px 0 0">Import</th></tr></thead><tbody>';
+      ['2021','2022','2023','2024'].forEach(function(yr){ var val=Number(yi[yr]||0); dH1 += '<tr style="border-top:1px solid rgba(59,77,255,.06)"><td style="padding:6px 10px;font-weight:500">'+yr+'</td><td style="padding:6px 10px;text-align:right;font-weight:700;color:var(--ta-brand)">'+(val>0?'$'+Math.round(val/1e3)+'K':'—')+'</td></tr>'; });
       dH1 += '</tbody></table></div>';
       dH1 += '<div style="flex:1;min-width:200px"><div style="font-size:.78rem;font-weight:700;color:var(--ta-gray-700);margin-bottom:8px">Qo\'shimcha ma\'lumot</div>';
       dH1 += '<div style="display:flex;flex-direction:column;gap:6px;font-size:.78rem">';
@@ -870,7 +870,7 @@ async function loadWorldBankData(){
     '<td style="color:#059669;font-weight:800">✅ ENG ARZON</td></tr>';
 
   // Save to Firebase
-  DB.worldBankData = {countries: rows, updated: new Date().toISOString(), uzb: UZB_DATA};
+  DB.worldBankData = {id: 'latest', countries: rows, updated: new Date().toISOString(), uzb: UZB_DATA};
   if(typeof fbSave==='function') fbSave('worldBankData', DB.worldBankData);
 
   toast('✅ 12 davlat iqtisodiy ma\'lumotlari yuklandi! (World Bank)');
@@ -1047,6 +1047,7 @@ loadWorldBankData = async function(){
   }
 
   DB.worldBankData = {
+    id: 'latest',
     countries: rows,
     selectedCountries: selectedCountries.map(function(c){
       return { iso: c.iso, wbCode: c.wbCode, name: c.name, rawName: c.rawName, flag: c.flag, code: c.code || '' };
@@ -1381,7 +1382,7 @@ function isImportWorldRow(row){
   return partner === 'world' || Number(row && row.partnerCode) === 0;
 }
 
-function renderCountryImportAccordion(countries, getCountryMeta){
+function renderCountryImportAccordion(countries, prod, getCountryMeta){
   var bodyEl = document.getElementById('import-detail-body');
   if(!bodyEl) return;
   var sortedCountries = (countries || []).slice().sort(function(a, b){
@@ -1443,7 +1444,7 @@ function renderCountryImportAccordion(countries, getCountryMeta){
               '<td class="td-num">' + escHtml(year) + '</td>' +
               '<td class="import-source-reporter">' + escHtml(reporterLabel) + '</td>' +
               '<td class="import-source-partner">' + escHtml(row.partner || row.partnerDesc || '\u2014') +
-                (row.exporterCountry ? ' <span style="display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(70,95,255,.08);color:#465fff;font-size:.62rem;font-weight:700;letter-spacing:.04em;margin-left:6px;vertical-align:middle">'+(typeof getFinderCountryFlag==='function'?getFinderCountryFlag(row.exporterCountry)+' ':'')+escHtml(row.exporterCountry)+'</span>' : '') +
+                (row.exporterCountry ? ' <span style="display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(59,77,255,.08);color:#3B4DFF;font-size:.62rem;font-weight:700;letter-spacing:.04em;margin-left:6px;vertical-align:middle">'+(typeof getFinderCountryFlag==='function'?getFinderCountryFlag(row.exporterCountry)+' ':'')+escHtml(row.exporterCountry)+'</span>' : '') +
               '</td>' +
               '<td class="import-source-value">' + formatImportDetailUsd(row.value) + '</td>' +
               '<td class="import-source-weight">' + escHtml(formatImportDetailKg(getImportRowWeightKg(row))) + '</td>' +
@@ -1484,7 +1485,7 @@ function renderCountryImportAccordion(countries, getCountryMeta){
           })
         };
         var payloadJson = encodeURIComponent(JSON.stringify(partnerPayload));
-        saveBtnHtml = '<button type="button" onclick="event.stopPropagation();saveImportPartnersToInvestorBase(\''+payloadJson+'\',this)" style="background:linear-gradient(135deg,#465fff,#7C3AED);color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:.7rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;margin-left:8px;box-shadow:0 2px 6px rgba(70,95,255,.25)" title="Bu yildagi '+partnerRows.length+' ta partnerni Investor bazaga saqlash (eksportyor sifatida)">💾 Bazaga saqlash ('+partnerRows.length+')</button>';
+        saveBtnHtml = '<button type="button" onclick="event.stopPropagation();saveImportPartnersToInvestorBase(\''+payloadJson+'\',this)" style="background:linear-gradient(135deg,#3B4DFF,#6C5CFF);color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:.7rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;margin-left:8px;box-shadow:0 2px 6px rgba(59,77,255,.25)" title="Bu yildagi '+partnerRows.length+' ta partnerni Investor bazaga saqlash (eksportyor sifatida)">💾 Bazaga saqlash ('+partnerRows.length+')</button>';
       }
       return '<details class="import-year-item"' + (index === 0 && year === '2024' ? ' open' : '') + '>' +
         '<summary class="import-year-summary">' +
@@ -1698,8 +1699,8 @@ function buildWitsDetailRows(countries){
   return rows;
 }
 
-function renderWitsImportDetailTable(countries, getTargetMeta){
-  renderCountryImportAccordion(countries, getTargetMeta);
+function renderWitsImportDetailTable(countries, prod, getTargetMeta){
+  renderCountryImportAccordion(countries, prod, getTargetMeta);
 }
 
 function renderDefaultImportDetailTable(countries, prod, getTargetMeta){
@@ -1741,7 +1742,7 @@ function renderDefaultImportDetailTable(countries, prod, getTargetMeta){
       }
       var rcagrFmt=rcagr!==null?(rcagr>=0?'+':'')+rcagr.toFixed(1)+'%':'—';
       var rcagrColor=rcagr!==null?(rcagr>=0?'#059669':'#EF233C'):'var(--text3)';
-      rTr.innerHTML='<td colspan="8" style="padding:.75rem 1rem"><div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:.8rem"><span class="r-arrow" style="color:#4361EE;font-size:.8rem;display:inline-block;transition:transform .2s">►</span>'+flagImg+'<b style="font-size:.92rem;color:var(--text)">'+escHtml(tc.label||c.name||'')+'</b></div><div style="display:flex;align-items:center"><b style="color:#4361EE;font-size:.88rem;min-width:8rem;text-align:right">'+escHtml(totalFmt)+'</b><span style="font-size:.78rem;font-weight:700;color:'+rcagrColor+';min-width:4.5rem;text-align:right">'+escHtml(rcagrFmt)+'</span><span style="color:var(--text3);font-size:.78rem;min-width:3.5rem;text-align:right">'+escHtml(vol)+'</span></div></div></td>';
+      rTr.innerHTML='<td colspan="8" style="padding:.75rem 1rem"><div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:.8rem"><span class="r-arrow" style="color:#3B4DFF;font-size:.8rem;display:inline-block;transition:transform .2s">►</span>'+flagImg+'<b style="font-size:.92rem;color:var(--text)">'+escHtml(tc.label||c.name||'')+'</b></div><div style="display:flex;align-items:center"><b style="color:#3B4DFF;font-size:.88rem;min-width:8rem;text-align:right">'+escHtml(totalFmt)+'</b><span style="font-size:.78rem;font-weight:700;color:'+rcagrColor+';min-width:4.5rem;text-align:right">'+escHtml(rcagrFmt)+'</span><span style="color:var(--text3);font-size:.78rem;min-width:3.5rem;text-align:right">'+escHtml(vol)+'</span></div></div></td>';
       rHead.setAttribute('data-detail-country', c.code||'');
       rHead.appendChild(rTr);
       var rBody=document.createElement('tbody'); rBody.setAttribute('data-extra','1'); rBody.style.display='none';
@@ -1760,11 +1761,11 @@ function renderDefaultImportDetailTable(countries, prod, getTargetMeta){
         var yTotalFmt=yTotal>0?'$'+Number(yTotal.toFixed(0)).toLocaleString('en-US'):'—';
         var yWgtFmt=yWgt>999?Math.round(yWgt/1000)+'K t':Math.round(yWgt)+'t';
         var yTr=document.createElement('tr');
-        yTr.style.cssText='cursor:pointer;background:rgba(67,97,238,.05)';
+        yTr.style.cssText='cursor:pointer;background:rgba(59,77,255,.05)';
         yTr.innerHTML='<td colspan="8" style="padding:.55rem 1rem .55rem 2.5rem"><div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:.6rem"><span class="y-arrow" style="color:var(--text3);font-size:.65rem;display:inline-block;transition:transform .2s">►</span><b style="color:var(--text2);font-size:.82rem">'+escHtml(yr)+'</b><span style="font-size:.65rem;color:var(--text3)">'+yRows.length+' ta manba</span></div><div style="display:flex;gap:1.2rem"><b style="font-size:.78rem">'+escHtml(yTotalFmt)+'</b><span style="color:var(--text3);font-size:.72rem">'+escHtml(yWgtFmt)+'</span></div></div></td>';
         rBody.appendChild(yTr);
         var colTr=document.createElement('tr');
-        colTr.style.cssText='display:none;background:rgba(67,97,238,.08);font-size:.65rem;color:var(--text3);font-weight:700';
+        colTr.style.cssText='display:none;background:rgba(59,77,255,.08);font-size:.65rem;color:var(--text3);font-weight:700';
         colTr.innerHTML='<th style="padding:.35rem .8rem .35rem 4rem">#</th><th style="padding:.35rem .8rem">Period</th><th style="padding:.35rem .8rem">Reporter</th><th style="padding:.35rem .8rem">Partner</th><th style="padding:.35rem .8rem">'+getImportAnalysisLabels().valueColumn+'</th><th style="padding:.35rem .8rem">Hajm (kg)</th><th style="padding:.35rem .8rem">Narx ($/kg)</th><th style="padding:.35rem .8rem">Amal</th>';
         rBody.appendChild(colTr);
         var dataRows=[colTr];
@@ -1780,7 +1781,7 @@ function renderDefaultImportDetailTable(countries, prod, getTargetMeta){
             ? '$' + (unitPrice >= 1 ? unitPrice.toFixed(2) : unitPrice.toFixed(4)) + '/kg'
             : '—';
           var dTr=document.createElement('tr');
-          dTr.style.cssText='display:none;font-size:.8rem;border-top:1px solid rgba(67,97,238,.07)';
+          dTr.style.cssText='display:none;font-size:.8rem;border-top:1px solid rgba(59,77,255,.07)';
           dTr.innerHTML='<td style="padding:.5rem .8rem .5rem 4rem;color:var(--text3)">'+(ri+1)+'</td><td style="padding:.5rem .8rem;font-weight:700">'+escHtml(yr)+'</td><td style="padding:.5rem .8rem">'+escHtml(c.name||'')+'</td><td style="padding:.5rem .8rem;font-weight:600;color:var(--ta-brand)">'+escHtml(partner||'—')+'</td><td style="padding:.5rem .8rem;font-weight:700">'+escHtml(rFmt)+'</td><td style="padding:.5rem .8rem;color:var(--text2)">'+escHtml(wFmt)+'</td><td style="padding:.5rem .8rem;color:var(--ta-success-600);font-weight:600">'+escHtml(priceFmt)+'</td><td style="padding:.5rem .8rem"><button class="ta-btn ta-btn-primary ta-btn-sm" data-pid="'+escHtml(String(prod.id||''))+'" data-code="'+escHtml(String(c.code||''))+'">&#128269;</button></td>';
           dTr.querySelector('button').addEventListener('click',function(){goToFinder(this.dataset.pid,this.dataset.code);});
           dataRows.push(dTr);
@@ -1983,7 +1984,7 @@ function renderImportResults(countries, prod, source, targetCountries){
   // Bar chart removed — data shown in country table below map instead
 
   if(String(source || '').toLowerCase().indexOf('wits') !== -1){
-    renderWitsImportDetailTable(countries, getTargetMeta);
+    renderWitsImportDetailTable(countries, prod, getTargetMeta);
   } else {
     renderDefaultImportDetailTable(countries, prod, getTargetMeta);
   }
@@ -2023,13 +2024,13 @@ function renderImportResults(countries, prod, source, targetCountries){
         zoomOnScroll: false,
         regionStyle: {
           initial: { fill: '#D1D5DB', 'fill-opacity': 1, stroke: '#fff', 'stroke-width': 0.5 },
-          hover: { 'fill-opacity': 0.8, fill: '#465fff' }
+          hover: { 'fill-opacity': 0.8, fill: '#3B4DFF' }
         },
-        series: { regions: [{ attribute: 'fill', scale: ['#465fff'], values: regionColors }] },
+        series: { regions: [{ attribute: 'fill', scale: ['#3B4DFF'], values: regionColors }] },
         markers: markers,
         markerStyle: {
-          initial: { fill: '#465fff', stroke: '#fff', 'stroke-width': 1, r: 5 },
-          hover: { fill: '#3b4fd9', r: 7 }
+          initial: { fill: '#3B4DFF', stroke: '#fff', 'stroke-width': 1, r: 5 },
+          hover: { fill: '#2637E0', r: 7 }
         },
         showTooltip: true
       });
@@ -2122,14 +2123,14 @@ function renderImportResults(countries, prod, source, targetCountries){
           var yWgtFmt = yWgt>999?Math.round(yWgt/1000)+'K t':Math.round(yWgt)+'t';
           var yDetailId = detailId2+'_y'+yr;
           detH += '<div style="border-top:1px solid var(--ta-gray-200)">';
-          detH += '<div class="imp-yr-hdr" data-target="'+yDetailId+'" style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;cursor:pointer;background:'+(yIdx===0?'rgba(67,97,238,.05)':'var(--ta-gray-50)')+';transition:background .15s">';
-          detH += '<div style="display:flex;align-items:center;gap:6px"><span class="imp-yr-arrow" style="color:#4361EE;display:inline-flex;align-items:center;transition:transform .2s"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span><b style="color:var(--ta-gray-800);font-size:.75rem">'+yr+'</b><span style="font-size:.6rem;color:var(--ta-gray-400)">'+yRows.length+' ta manba</span></div>';
+          detH += '<div class="imp-yr-hdr" data-target="'+yDetailId+'" style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;cursor:pointer;background:'+(yIdx===0?'rgba(59,77,255,.05)':'var(--ta-gray-50)')+';transition:background .15s">';
+          detH += '<div style="display:flex;align-items:center;gap:6px"><span class="imp-yr-arrow" style="color:#3B4DFF;display:inline-flex;align-items:center;transition:transform .2s"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span><b style="color:var(--ta-gray-800);font-size:.75rem">'+yr+'</b><span style="font-size:.6rem;color:var(--ta-gray-400)">'+yRows.length+' ta manba</span></div>';
           detH += '<div style="display:flex;gap:1.2rem;align-items:center"><b style="font-size:.8rem;color:var(--ta-brand)">'+yTotalFmt+'</b><span style="color:var(--ta-gray-400);font-size:.72rem">'+yWgtFmt+'</span></div>';
           detH += '</div>';
           // Year detail table (hidden)
           detH += '<div id="'+yDetailId+'" style="display:none;overflow-x:auto">';
           detH += '<table style="width:100%;font-size:.75rem;border-collapse:collapse">';
-          detH += '<thead><tr style="background:rgba(67,97,238,.08);font-size:.65rem;color:var(--ta-gray-500);font-weight:700"><th style="padding:6px 10px">#</th><th style="padding:6px 10px">Period</th><th style="padding:6px 10px">Reporter</th><th style="padding:6px 10px">Partner</th><th style="padding:6px 10px">Import ($)</th><th style="padding:6px 10px">Hajm (kg)</th><th style="padding:6px 10px">Narx ($/kg)</th></tr></thead><tbody>';
+          detH += '<thead><tr style="background:rgba(59,77,255,.08);font-size:.65rem;color:var(--ta-gray-500);font-weight:700"><th style="padding:6px 10px">#</th><th style="padding:6px 10px">Period</th><th style="padding:6px 10px">Reporter</th><th style="padding:6px 10px">Partner</th><th style="padding:6px 10px">Import ($)</th><th style="padding:6px 10px">Hajm (kg)</th><th style="padding:6px 10px">Narx ($/kg)</th></tr></thead><tbody>';
           yRows.forEach(function(row,ri){
             var rVal = Number(row.value||0);
             var rWgt = Number(row.weight||0);
@@ -2139,7 +2140,7 @@ function renderImportResults(countries, prod, source, targetCountries){
             var pFmt = unitP!==null?'$'+(unitP>=1?unitP.toFixed(4):unitP.toFixed(4))+'/kg':'—';
             var partner = row.partner||row.partnerDesc||'—';
             var reporter = row.reporter||(tc.label||c.name||'—');
-            detH += '<tr style="border-top:1px solid rgba(67,97,238,.07)"><td style="padding:6px 10px;color:var(--ta-gray-400)">'+(ri+1)+'</td><td style="padding:6px 10px;font-weight:700">'+yr+'</td><td style="padding:6px 10px">'+reporter+'</td><td style="padding:6px 10px;font-weight:600;color:var(--ta-brand)">'+partner+'</td><td style="padding:6px 10px;font-weight:700">'+rFmt+'</td><td style="padding:6px 10px;color:var(--ta-gray-600)">'+wFmt+'</td><td style="padding:6px 10px;color:var(--ta-success-600);font-weight:600">'+pFmt+'</td></tr>';
+            detH += '<tr style="border-top:1px solid rgba(59,77,255,.07)"><td style="padding:6px 10px;color:var(--ta-gray-400)">'+(ri+1)+'</td><td style="padding:6px 10px;font-weight:700">'+yr+'</td><td style="padding:6px 10px">'+reporter+'</td><td style="padding:6px 10px;font-weight:600;color:var(--ta-brand)">'+partner+'</td><td style="padding:6px 10px;font-weight:700">'+rFmt+'</td><td style="padding:6px 10px;color:var(--ta-gray-600)">'+wFmt+'</td><td style="padding:6px 10px;color:var(--ta-success-600);font-weight:600">'+pFmt+'</td></tr>';
           });
           detH += '</tbody></table></div></div>';
         });
@@ -2192,8 +2193,8 @@ function showTransportTab(tab){
     var tabEl = document.getElementById('trTab-'+t);
     if(panel) panel.style.display = t===tab ? 'block' : 'none';
     if(tabEl){
-      tabEl.style.borderBottom = t===tab ? '2px solid #4361EE' : '2px solid transparent';
-      tabEl.style.background = t===tab ? 'rgba(67,97,238,.08)' : 'transparent';
+      tabEl.style.borderBottom = t===tab ? '2px solid #3B4DFF' : '2px solid transparent';
+      tabEl.style.background = t===tab ? 'rgba(59,77,255,.08)' : 'transparent';
     }
   });
 }
@@ -2428,7 +2429,7 @@ function renderInvestAiChips(){
   var wrap = document.getElementById('materialAiChips');
   if(!wrap) return;
   wrap.innerHTML = getInvestAiMaterials().map(function(name){
-    return '<button type="button" class="anx-chip" onclick="fillInvestAiMaterial(\''+String(name).replace(/\\/g,'\\\').replace(/'/g,"\'")+'\')">'+escapeHtmlText(name)+'</button>';
+    return '<button type="button" class="anx-chip" onclick="fillInvestAiMaterial(\''+String(name).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')+'\')">'+escapeHtmlText(name)+'</button>';
   }).join('');
 }
 
@@ -2458,7 +2459,7 @@ function getInvestAiHistory(){
 // One-time migration: push legacy localStorage-only AI history to Firebase
 // so past analyses are recoverable from any device.
 var _INVEST_AI_MIGRATED_KEY = '_invest_ai_fb_migrated_v1';
-function _migrateLocalInvestAiToFirebase(){
+async function _migrateLocalInvestAiToFirebase(){
   try{
     if(localStorage.getItem(_INVEST_AI_MIGRATED_KEY) === '1') return;
     if(typeof window.fbSave !== 'function') return;
@@ -2479,7 +2480,7 @@ function _migrateLocalInvestAiToFirebase(){
     window.DB.investAiHistory.forEach(function(item){
       if(item && item.material) existingMaterials[String(item.material).toLowerCase()] = true;
     });
-    var migrated = 0;
+    var pendingRecords = [];
     local.forEach(function(item){
       if(!item || !item.material) return;
       var mKey = String(item.material).toLowerCase();
@@ -2492,34 +2493,31 @@ function _migrateLocalInvestAiToFirebase(){
         savedAt: item.savedAt || new Date().toISOString(),
         tradeContext: item.tradeContext || null
       };
-      window.DB.investAiHistory.unshift(rec);
       existingMaterials[mKey] = true;
-      try { window.fbSave('investAiHistory', rec); } catch(e){}
-      migrated++;
+      pendingRecords.push(rec);
     });
-    if(migrated > 0){
-      console.log('☁️ '+migrated+' ta AI tahlil Firebase\'ga migrate qilindi');
+    var results = await Promise.all(pendingRecords.map(function(rec){ return window.fbSave('investAiHistory', rec); }));
+    var savedRecords = pendingRecords.filter(function(_rec, i){ return results[i]; });
+    window.DB.investAiHistory = savedRecords.concat(window.DB.investAiHistory);
+    if(savedRecords.length > 0){
+      console.log('☁️ '+savedRecords.length+' ta AI tahlil Firebase\'ga migrate qilindi');
       // Re-render chips so AI badges appear on migrated materials
       _refreshProductChipsWithAi();
     }
-    localStorage.setItem(_INVEST_AI_MIGRATED_KEY, '1');
+    // Bittasi ham saqlanmay qolsa belgilamaymiz — keyingi kirishda qayta urinadi
+    if(savedRecords.length === pendingRecords.length) localStorage.setItem(_INVEST_AI_MIGRATED_KEY, '1');
   }catch(e){
     console.warn('AI history migration failed:', e);
   }
 }
 
-// Run migration when Firebase finishes loading
+// Run migration when Firebase finishes loading (login'dan keyin — vaqt chegarasi yo'q)
 (function scheduleAiHistoryMigration(){
-  var tries = 0;
   var timer = setInterval(function(){
-    tries++;
-    if(typeof window.DB !== 'undefined' && typeof window.fbSave === 'function'){
-      clearInterval(timer);
-      _migrateLocalInvestAiToFirebase();
-    } else if(tries > 60){ // ~30 seconds max
-      clearInterval(timer);
-    }
-  }, 500);
+    if(!window._firestoreLoaded) return;
+    clearInterval(timer);
+    _migrateLocalInvestAiToFirebase();
+  }, 1000);
 })();
 
 /* ═══ MAHSULOT PRIORITETLARI ═══
@@ -2539,7 +2537,7 @@ function investAiPriorityUzLabel(letter){
 function investAiPriorityColor(letter){
   var L = String(letter || '').toUpperCase();
   if(L === 'A') return '#059669'; // yashil — strategik
-  if(L === 'B') return '#465fff'; // ko'k — yuqori
+  if(L === 'B') return '#3B4DFF'; // ko'k — yuqori
   if(L === 'C') return '#d97706'; // sariq — o'rta
   if(L === 'D') return '#94a3b8'; // kulrang — past
   return '#94a3b8';
@@ -3785,7 +3783,7 @@ async function investAiBatchTranslateProductsRu(entries){
       var resp = await callOpenAI([
         { role:'system', content:'You are a precise EN→RU translator for trade/customs product names. Output only valid JSON.' },
         { role:'user', content: prompt }
-      ], { temperature: 0.2, jsonMode: true, maxTokens: 2048 });
+      ], { model: OPENAI_MODEL_MINI, jsonMode: true, maxTokens: 4000 });
       var raw = (resp && resp.content) || '';
       if(!raw) continue;
       var parsed = null;
@@ -5123,7 +5121,7 @@ async function analyzeInvestmentMaterial(){
       '- If data is missing, say it is missing.\n\n' +
       'Official UN Comtrade context:\n' + ctxJson;
 
-    // Gemini orqali tahlil — barcha GEMINI_MODELS navbat bilan sinaladi (gemma + gemini).
+    // Gemini orqali tahlil — GEMINI_MODELS_QUALITY navbat bilan sinaladi.
     // callGeminiStream() assets/js/gemini.js da aniqlangan; kalit Firebase apiKeys
     // collection'idan window._apiKeys.gemini / gemini2 sifatida yuklanadi.
     if(typeof callGeminiStream !== 'function'){

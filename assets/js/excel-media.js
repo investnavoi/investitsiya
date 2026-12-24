@@ -35,11 +35,10 @@ function removeAdminZoomMedia(idx){
   renderAdminZoomPreview();
 }
 
-function addForum(){
+async function addForum(){
   if(!v('fr-nom')||!v('fr-sana')||!v('fr-shahar')||!v('fr-davlat')||!v('fr-holat')){toast(t('toast_fill'),'error');return;}
   const rec={id:nextId(DB.forums),nom:v('fr-nom'),sana:dateToISO(v('fr-sana')),shahar:v('fr-shahar'),davlat:v('fr-davlat'),turi:v('fr-turi'),holat:v('fr-holat'),desc:v('fr-desc'),izoh:v('fr-izoh'),docs:[]};
-  DB.forums.push(rec);
-  if(typeof fbSave==='function') fbSave('forums', rec);
+  if(!(await saveNewRecord('forums', rec))) return;
   clearFrForm();
   renderForums();
   renderAdminLists();
@@ -82,10 +81,11 @@ function deleteRecord(table, id){
   // Remove old listener, set fresh one
   const newBtn = confirmBtn.cloneNode(true);
   confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
-  newBtn.onclick = () => {
+  newBtn.onclick = async () => {
+    closeDeleteModal();
+    if(typeof fbDelete==='function' && !(await fbDelete(table, id))) return;
     DB[table] = DB[table].filter(r => String(r.id) !== String(id));
     if(typeof setLocalCollectionBackup === 'function') try { setLocalCollectionBackup(table, DB[table] || []); } catch(_e){}
-    if(typeof fbDelete==='function') fbDelete(table, id);
     const _renderers = {
       investors: typeof renderInvestors === 'function' ? renderInvestors : null,
       local: typeof renderLocal === 'function' ? renderLocal : null,
@@ -102,12 +102,11 @@ function deleteRecord(table, id){
       if(typeof renderCurrentFinderTable === 'function') try { renderCurrentFinderTable(); } catch(_e){}
     }
     if(typeof renderOverview === 'function') renderOverview();
-    modal.classList.remove('open');
-    modal.style.display = '';
     toast(`"${name}" o'chirildi`, 'info');
   };
 }
 function clearAllConfirm(table){
+  if(!isAdmin){ toast('🔐 Avval admin sifatida kiring!','error'); return; }
   var nameMap = {
     investors:'Investorlar', local:'Tadbirkorlar', zoom:'Zoom', forums:'Forumlar',
     investorCompanies:'Investorlar bazasi', rawMaterials:'Xomashyolar', products:'Mahsulotlar',
@@ -120,10 +119,10 @@ function clearAllConfirm(table){
   const confirmBtn = document.getElementById('deleteConfirmBtn');
   const newBtn = confirmBtn.cloneNode(true);
   confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
-  newBtn.onclick=()=>{
+  newBtn.onclick=async()=>{
+    closeDeleteModal();
+    if(typeof fbDeleteCollection==='function' && !(await fbDeleteCollection(table))) return;
     DB[table]=[];
-    if(table==='entrepreneurs') setLocalCollectionBackup('entrepreneurs', []);
-    if(typeof fbDeleteCollection==='function') fbDeleteCollection(table);
     var renderMap = {
       investors:renderInvestors, local:renderLocal, zoom:renderZoom, forums:renderForums,
       investorCompanies:renderInvestorCompanies,
@@ -133,8 +132,6 @@ function clearAllConfirm(table){
     };
     if(renderMap[table]) renderMap[table]();
     renderOverview();
-    document.getElementById('deleteModal').classList.remove('open');
-    document.getElementById('deleteModal').style.display='';
     toast('🗑 '+count+' ta yozuv o\'chirildi!','info');
   };
 }
@@ -351,7 +348,7 @@ function exportInvestorsExcel(){
   const wbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wbook, ws, 'манзилли');
   XLSX.writeFile(wbook, `Investorlar_tashriflari_${dateStr}.xlsx`);
-  toast('📥 ' + t('toast_excel'));
+  toast('📥 ' + 'Excel fayl yuklandi');
 }
 
 function exportToExcel(tableId,fileName){
@@ -366,7 +363,7 @@ function exportToExcel(tableId,fileName){
   ws['!cols']=rows[0]?rows[0].map(()=>({wch:22})):[];
   XLSX.utils.book_append_sheet(wb,ws,"Ma'lumotlar");
   XLSX.writeFile(wb,fileName+'_'+new Date().toISOString().slice(0,10)+'.xlsx');
-  toast('📥 '+t('toast_excel'));
+  toast('📥 '+'Excel fayl yuklandi');
 }
 function exportZoomExcel(){
   const h=['#','Ism','Tashkilot','Davlat','Sana','Ishtirokchi','Natija holati','Muhokama','Natija'];
@@ -375,7 +372,7 @@ function exportZoomExcel(){
   ws['!cols']=h.map(()=>({wch:24}));
   XLSX.utils.book_append_sheet(wb,ws,'Zoom');
   XLSX.writeFile(wb,'Zoom_uchrashuvlar_'+new Date().toISOString().slice(0,10)+'.xlsx');
-  toast('📥 '+t('toast_excel'));
+  toast('📥 '+'Excel fayl yuklandi');
 }
 function exportForumExcel(){
   const h=['#','Nom','Sana','Shahar','Davlat','Turi','Holat',"Ta'rif",'Izoh'];
@@ -384,7 +381,7 @@ function exportForumExcel(){
   ws['!cols']=h.map(()=>({wch:24}));
   XLSX.utils.book_append_sheet(wb,ws,'Forumlar');
   XLSX.writeFile(wb,'Forumlar_'+new Date().toISOString().slice(0,10)+'.xlsx');
-  toast('📥 '+t('toast_excel'));
+  toast('📥 '+'Excel fayl yuklandi');
 }
 
 /* ============================
@@ -839,7 +836,7 @@ function showExcelPreview(data, fileName){
   document.getElementById('excelPreview').style.display = 'block';
 }
 
-function importExcelData(){
+async function importExcelData(){
   try {
     if(!_excelParsed || !_excelParsed.length){
       toast('⚠️ Yuklash uchun ma\'lumot yo\'q. Avval Excel faylni tanlang.','error');
@@ -848,17 +845,15 @@ function importExcelData(){
     const replace = document.getElementById('excelReplaceAll').checked;
     const count   = _excelParsed.length;
 
-    if(replace){
-      DB.investors = _excelParsed.map((r,i)=>({...r, id:i+1}));
-    } else {
-      const startId = nextId(DB.investors);
-      _excelParsed.forEach((r,i)=>{ DB.investors.push({...r, id:startId+i}); });
-    }
+    const startId = nextId(DB.investors);
+    const newRows = _excelParsed.map((r,i)=>({...r, id:startId+i}));
+    // Qo'shish rejimida faqat yangi qatorlar yoziladi — hamkasblar yozuvlariga tegilmaydi
+    const saveRows = replace ? window.fbSaveCollection : window.fbSaveMany;
+    if(typeof saveRows==='function' && !(await saveRows('investors', newRows))) return;
+    DB.investors = replace ? newRows : [...(DB.investors||[]), ...newRows];
 
     renderInvestors();
     renderOverview();
-    // Sync to Firebase
-    if(typeof fbSaveCollection==='function') fbSaveCollection('investors', DB.investors);
 
     const msg = replace
       ? `✅ ${count} ta yozuv bilan almashtirild!`
@@ -867,10 +862,6 @@ function importExcelData(){
     _excelParsed = [];
     cancelExcelUpload();
     toast(msg, 'success');
-
-    setTimeout(()=>{
-      showPage('investors', document.getElementById('nav-investors'));
-    }, 600);
 
   } catch(err) {
     console.error('importExcelData error:', err);

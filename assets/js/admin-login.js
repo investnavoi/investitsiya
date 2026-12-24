@@ -82,7 +82,7 @@ async function logoutAdmin(){
   /* Clear local caches that should not persist across users */
   try { localStorage.removeItem('_adminLoggedIn'); } catch(e){}
   if(typeof toast === 'function') toast('🚪 Chiqildi');
-  showPage('investors');
+  showPage(HOME_PAGE);
 }
 window.logoutAdmin = logoutAdmin;
 

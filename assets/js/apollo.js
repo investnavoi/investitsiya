@@ -110,15 +110,15 @@ function renderApolloResults(){
     var checked = _apoSelected.has(i) ? ' checked' : '';
     var linkedIn = p.linkedin_url || '';
 
-    html += '<tr style="border-bottom:1px solid var(--border);transition:background .15s" onmouseover="this.style.background=\'rgba(67,97,238,.06)\'" onmouseout="this.style.background=\'transparent\'">';
+    html += '<tr style="border-bottom:1px solid var(--border);transition:background .15s" onmouseover="this.style.background=\'rgba(59,77,255,.06)\'" onmouseout="this.style.background=\'transparent\'">';
     html += '<td style="padding:8px;text-align:center"><input type="checkbox" onchange="apolloToggle('+i+',this)"'+checked+'></td>';
     html += '<td style="padding:8px"><div style="display:flex;align-items:center;gap:8px">';
-    html += '<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4361EE,#7209B7);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0">'+avatar+'</div>';
+    html += '<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3B4DFF,#6C5CFF);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0">'+avatar+'</div>';
     html += '<div><div style="font-weight:700;color:var(--text)">'+name.trim()+'</div>';
     html += '<div style="font-size:.62rem;color:var(--text2)">'+title+'</div></div></div></td>';
     html += '<td style="padding:8px"><div style="font-weight:600;color:var(--text)">'+orgName+'</div></td>';
     html += '<td style="padding:8px;color:var(--text2)">'+loc+'</td>';
-    html += '<td style="padding:8px"><span style="font-size:.6rem;background:rgba(67,97,238,.1);padding:2px 6px;border-radius:6px;color:#4361EE">'+industry+'</span></td>';
+    html += '<td style="padding:8px"><span style="font-size:.6rem;background:rgba(59,77,255,.1);padding:2px 6px;border-radius:6px;color:#3B4DFF">'+industry+'</span></td>';
     html += '<td style="padding:8px">';
     if(email){
       html += '<span style="color:#059669;font-size:.65rem">\u{2709}\u{FE0F} '+email+'</span>';
@@ -211,7 +211,7 @@ async function saveApolloRecords(list){
     try {
       item.id = nextId(DB.investorCompanies);
       if(typeof fbSave==='function'){
-        await fbSave('investorCompanies', item);
+        if(!(await fbSave('investorCompanies', item))) break;
       } else if(typeof firebase !== 'undefined' && firebase.firestore){
         await firebase.firestore().collection('investorCompanies').doc(String(item.id)).set(item);
       }

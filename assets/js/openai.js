@@ -6,16 +6,44 @@
 
 var OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
 
-/* Modellar:
-   - gpt-4o            → asosiy yuqori sifatli model (chatbot, analiz)
-   - gpt-4o-mini       → arzon fallback (fallback bo'lganda)
-   - gpt-4o-search-preview → web search baked-in (email + tahlil uchun)
-   Web search modelda temperature parametri qabul qilinmaydi.
+var OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses';
+
+/* Modellar — FAQAT shu yerda almashtiriladi (2026-12-23 da tekshirilgan):
+   - DEFAULT    gpt-6.1-terra → umumiy ishlar va zaxira
+   - MINI       gpt-6-luna    → arzon, ommaviy ishlar (tarjima, tarkib)
+   - SEARCH     gpt-6.1-terra → internet qidiruvi (Responses API, web_search)
+   - REASONING  gpt-6.2-sol   → xat yozish va chuqur tahlil
+   O'chirilish sanalari: https://developers.openai.com/api/docs/deprecations
 */
-var OPENAI_MODEL_DEFAULT = 'gpt-4o';
-var OPENAI_MODEL_MINI = 'gpt-4o-mini';
-var OPENAI_MODEL_SEARCH = 'gpt-4o-search-preview';
-var OPENAI_MODEL_REASONING = 'o4-mini'; /* Reasoning model — chuqur tahlil (extended thinking) */
+var OPENAI_MODEL_DEFAULT = 'gpt-6.1-terra';
+var OPENAI_MODEL_MINI = 'gpt-6-luna';
+var OPENAI_MODEL_SEARCH = 'gpt-6.1-terra';
+var OPENAI_MODEL_REASONING = 'gpt-6.2-sol';
+
+/* Fikrlash tokenlari ham limitga kiradi — javob kesilmasligi uchun ustiga zaxira qo'shiladi */
+var OPENAI_REASONING_RESERVE = { low: 2000, medium: 8000, high: 16000 };
+
+function _openAIEffort(opts){
+  var effort = String(opts.reasoningEffort || 'low');
+  return OPENAI_REASONING_RESERVE[effort] ? effort : 'low';
+}
+function _openAITokenLimit(opts, fallback){
+  return Math.max(Number(opts.maxTokens) || fallback, 128) + OPENAI_REASONING_RESERVE[_openAIEffort(opts)];
+}
+function _openAIError(status, body){
+  var msg = (body && body.error && body.error.message) || ('Status ' + status);
+  if(status === 401) return new Error('OpenAI: API kalit noto\'g\'ri yoki bekor qilingan. Sozlamalardan yangilang.');
+  if(status === 404) return new Error('OpenAI: model mavjud emas yoki o\'chirilgan. ' + msg);
+  if(status === 429) return new Error('OpenAI: limit yoki balans tugagan. Biroz kutib qayta urining.');
+  return new Error('OpenAI xato: ' + msg);
+}
+/* Responses API javobidan matnni yig'adi */
+function _openAIResponseText(data){
+  return ((data && data.output) || [])
+    .filter(function(item){ return item.type === 'message'; })
+    .map(function(item){ return (item.content || []).map(function(part){ return part.text || ''; }).join(''); })
+    .join('\n').trim();
+}
 
 function getOpenAIKey(){
   return (window._apiKeys && window._apiKeys.openai) || '';
@@ -24,13 +52,13 @@ function getOpenAIKey(){
 /* ────────────────────────────────────────
    Asosiy chaqiruv. messages = [{role,content}, ...]
    opts:
-     model            — model nomi (default gpt-4o)
-     temperature      — 0..2 (default 0.7) — search/o-series modellarda inkor etiladi
-     maxTokens        — javob uzunligi (default 2048; o-series: max_completion_tokens)
-     jsonMode         — true bo'lsa response_format=json_object
-     webSearch        — true bo'lsa gpt-4o-search-preview
-     reasoningEffort  — 'low'|'medium'|'high' — faqat o-series (o4-mini, o3 …) uchun
-     timeoutMs        — fetch timeout (default: o-series 90s, search 120s, boshqa 60s)
+     model            — model nomi (default OPENAI_MODEL_DEFAULT)
+     maxTokens        — javob uzunligi (default 2048), fikrlash zaxirasi alohida qo'shiladi
+     jsonMode         — true bo'lsa JSON qaytaradi (webSearch bilan birga ishlamaydi)
+     webSearch        — true bo'lsa internetdan qidiradi (Responses API)
+     reasoningEffort  — 'low'|'medium'|'high' (default low)
+     timeoutMs        — fetch timeout (default: 90s, search 120s)
+   Yangi modellar temperature'ni qabul qilmaydi — berilsa ham yuborilmaydi.
    Return: {content, raw, model} — content = assistant matni
 ──────────────────────────────────────── */
 async function callOpenAI(messages, opts){
@@ -40,32 +68,29 @@ async function callOpenAI(messages, opts){
 
   var useSearch = !!opts.webSearch;
   var model = opts.model || (useSearch ? OPENAI_MODEL_SEARCH : OPENAI_MODEL_DEFAULT);
-  /* o-series (o1, o3, o4-mini …) → max_completion_tokens + reasoning_effort, NO temperature/max_tokens */
-  var isOSeries = /^o\d/.test(model);
-  var body = {
-    model: model,
-    messages: messages
-  };
-  if(isOSeries){
-    body.max_completion_tokens = Math.min(Math.max(Number(opts.maxTokens) || 2000, 256), 16384);
-    if(opts.reasoningEffort) body.reasoning_effort = String(opts.reasoningEffort); /* 'low'|'medium'|'high' */
-  } else {
-    body.max_tokens = Math.min(Math.max(Number(opts.maxTokens) || 2048, 128), 16384);
-    /* search-preview model temperature ni qo'llab-quvvatlamaydi */
-    if(!/-search-/.test(model)){
-      body.temperature = Number.isFinite(Number(opts.temperature)) ? Number(opts.temperature) : 0.7;
-    }
-  }
-  if(opts.jsonMode){
-    body.response_format = { type: 'json_object' };
-  }
+  var effort = _openAIEffort(opts);
+  var body = useSearch
+    ? {
+        model: model,
+        input: messages,
+        tools: [{ type: 'web_search' }],
+        reasoning: { effort: effort },
+        max_output_tokens: _openAITokenLimit(opts, 2048),
+        store: false
+      }
+    : Object.assign({
+        model: model,
+        messages: messages,
+        reasoning_effort: effort,
+        max_completion_tokens: _openAITokenLimit(opts, 2048)
+      }, opts.jsonMode ? { response_format: { type: 'json_object' } } : {});
 
   var ctrl = new AbortController();
-  var defaultTimeout = isOSeries ? 90000 : (useSearch ? 120000 : 60000);
+  var defaultTimeout = useSearch ? 120000 : 90000;
   var to = setTimeout(function(){ ctrl.abort(); }, Number(opts.timeoutMs) || defaultTimeout);
   var resp;
   try {
-    resp = await fetch(OPENAI_API_URL, {
+    resp = await fetch(useSearch ? OPENAI_RESPONSES_URL : OPENAI_API_URL, {
       method: 'POST',
       headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
       body: JSON.stringify(body),
@@ -79,16 +104,11 @@ async function callOpenAI(messages, opts){
   clearTimeout(to);
 
   if(!resp.ok){
-    var errBody = await resp.json().catch(function(){ return {}; });
-    var errMsg = (errBody.error && errBody.error.message) || ('Status ' + resp.status);
-    if(resp.status === 401) throw new Error('OpenAI: API kalit noto\'g\'ri yoki bekor qilingan. Sozlamalardan yangilang.');
-    if(resp.status === 429) throw new Error('OpenAI: rate limit yoki kvota tugagan. Biroz kutib qayta urining.');
-    if(resp.status === 400 && /web_search/i.test(errMsg)) throw new Error('OpenAI web search modeli mavjud emas — gpt-4o ga o\'tilmoqda. Iltimos, qayta urining.');
-    throw new Error('OpenAI xato: ' + errMsg);
+    throw _openAIError(resp.status, await resp.json().catch(function(){ return {}; }));
   }
 
   var data = await resp.json();
-  var content = (((data.choices || [])[0] || {}).message || {}).content || '';
+  var content = useSearch ? _openAIResponseText(data) : ((((data.choices || [])[0] || {}).message || {}).content || '');
   return { content: String(content || ''), raw: data, model: model };
 }
 
@@ -104,12 +124,10 @@ async function callOpenAIStream(messages, opts, onChunk){
   var body = {
     model: model,
     messages: messages,
-    max_tokens: Math.min(Math.max(Number(opts.maxTokens) || 1024, 128), 8192),
+    reasoning_effort: _openAIEffort(opts),
+    max_completion_tokens: _openAITokenLimit(opts, 1024),
     stream: true
   };
-  if(!/-search-/.test(model)){
-    body.temperature = Number.isFinite(Number(opts.temperature)) ? Number(opts.temperature) : 0.7;
-  }
 
   // AbortController — umumiy va idle (chunklar orasidagi) timeout uchun.
   // Stream stalled bo'lsa (yangi token kelmasa) abadiy osilib qolmaslik kerak.
@@ -138,11 +156,7 @@ async function callOpenAIStream(messages, opts, onChunk){
   }
   if(!resp.ok){
     clearTimeout(overallTimer); if(idleTimer) clearTimeout(idleTimer);
-    var errBody = await resp.json().catch(function(){ return {}; });
-    var errMsg = (errBody.error && errBody.error.message) || ('Status ' + resp.status);
-    if(resp.status === 401) throw new Error('OpenAI: API kalit noto\'g\'ri.');
-    if(resp.status === 429) throw new Error('OpenAI: rate limit. Biroz kuting.');
-    throw new Error('OpenAI xato: ' + errMsg);
+    throw _openAIError(resp.status, await resp.json().catch(function(){ return {}; }));
   }
 
   var reader = resp.body.getReader();

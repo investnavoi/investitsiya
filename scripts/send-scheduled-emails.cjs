@@ -114,6 +114,8 @@ async function main() {
       await transporter.sendMail({
         from:    "\"Navoiy Investitsiya\" <" + process.env.GMAIL_USER + ">",
         to:      c.email,
+        // Imzodagi manzil bilan bir xil (assets/js/letter-check.js: OFFICE_EMAIL)
+        replyTo: "sh.barnokulov@investnavoi.uz",
         subject: c.emailSchedule.subject || "Investitsiya xabari",
         text:    msg,
         html:    "<div style=\"font-family:sans-serif;line-height:1.7\">" + msg.replace(/\n/g,"<br>") + "</div>",

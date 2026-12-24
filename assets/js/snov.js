@@ -61,8 +61,8 @@ async function snovAutoImport(){
   var detailEl = document.getElementById('apoAutoDetail');
   var titleEl = document.getElementById('apoAutoTitle');
   progressDiv.style.display = 'block';
-  progressDiv.style.background = 'linear-gradient(135deg,rgba(67,97,238,.08),rgba(114,9,183,.08))';
-  progressDiv.style.borderColor = 'rgba(67,97,238,.2)';
+  progressDiv.style.background = 'linear-gradient(135deg,rgba(59,77,255,.08),rgba(114,9,183,.08))';
+  progressDiv.style.borderColor = 'rgba(59,77,255,.2)';
 
   var totalImported = 0;
   var totalFound = 0;
@@ -72,7 +72,7 @@ async function snovAutoImport(){
     var target = SNOV_TARGET_DOMAINS[s];
     var pct = Math.round((s/total)*100);
     bar.style.width = pct + '%';
-    bar.style.background = 'linear-gradient(90deg,#4361EE,#7209B7)';
+    bar.style.background = 'linear-gradient(90deg,#3B4DFF,#6C5CFF)';
     statusEl.textContent = (s+1) + ' / ' + total;
     detailEl.textContent = '\u{1F50D} ' + target.label + ' (' + target.domain + ')';
     titleEl.textContent = '\u{1F52E} Snov.io: ' + target.label;

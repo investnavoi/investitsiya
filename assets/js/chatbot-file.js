@@ -218,7 +218,7 @@ async function _aiClassify(text, filename) {
       'Categories:\n' + ids + '\nunknown — not in the list\n\n' +
       'File: ' + filename + '\nContent:\n' + text.slice(0, 1500);
     var r = await callOpenAI([{ role: 'user', content: prompt }],
-      { model: window.OPENAI_MODEL_DEFAULT || 'gpt-4o', maxTokens: 20, temperature: 0 });
+      { model: OPENAI_MODEL_MINI, maxTokens: 128 });
     var id = (r.content || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
     return QUESTIONNAIRE_LIBRARY.find(function(q) { return q.id === id; }) || null;
   } catch (e) {
@@ -348,15 +348,16 @@ async function _fillQuestionnaireWithAI(file, extractedText, botDiv) {
 
   var qListPrompt =
     'From the questionnaire below, extract every question or blank field that needs an answer.\n' +
-    'Return ONLY valid JSON (no markdown): [{"n":1,"q":"question text"},{"n":2,"q":"..."},...]\n' +
+    'Return ONLY valid JSON (no markdown): {"questions":[{"n":1,"q":"question text"},{"n":2,"q":"..."}]}\n' +
     'Max 50 items. Short question summaries under 120 chars.\n\n' +
     extractedText.slice(0, 4500);
 
   var questions = [];
   try {
     var qRes = await callOpenAI([{ role: 'user', content: qListPrompt }],
-      { model: window.OPENAI_MODEL_DEFAULT || 'gpt-4o', jsonMode: true, maxTokens: 2000 });
-    questions = JSON.parse(qRes.content || '[]');
+      { jsonMode: true, maxTokens: 4000 });
+    var qParsed = safeParseOpenAIJson(qRes.content);
+    questions = Array.isArray(qParsed) ? qParsed : (qParsed.questions || []);
     if (!Array.isArray(questions)) questions = [];
   } catch (e) { questions = []; }
 
@@ -377,19 +378,18 @@ async function _fillQuestionnaireWithAI(file, extractedText, botDiv) {
     var aRes = await callOpenAI(
       [{ role: 'system', content: systemCtx }, { role: 'user', content: answerPrompt }],
       {
-        model: window.OPENAI_MODEL_SEARCH || 'gpt-4o-search-preview',
-        webSearch: true, jsonMode: true, maxTokens: 3000, timeoutMs: 90000
+        webSearch: true, maxTokens: 6000, timeoutMs: 150000
       }
     );
-    answers = JSON.parse(aRes.content || '{}');
+    answers = safeParseOpenAIJson(aRes.content);
     if (typeof answers !== 'object' || Array.isArray(answers)) answers = {};
   } catch (e) {
     try {
       var fb = await callOpenAI(
         [{ role: 'system', content: systemCtx }, { role: 'user', content: answerPrompt }],
-        { model: window.OPENAI_MODEL_DEFAULT || 'gpt-4o', jsonMode: true, maxTokens: 3000 }
+        { jsonMode: true, maxTokens: 6000 }
       );
-      answers = JSON.parse(fb.content || '{}');
+      answers = safeParseOpenAIJson(fb.content);
       if (typeof answers !== 'object' || Array.isArray(answers)) answers = {};
     } catch (e2) { answers = {}; }
   }

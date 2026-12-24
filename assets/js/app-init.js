@@ -197,7 +197,7 @@ function closeZoomDetail(){document.getElementById('zoomDetailModal').classList.
 /* ═══════════════════════════════════════
    IJRO INTIZOMI WIDGET
 ═══════════════════════════════════════ */
-const IJ_BAR_COLORS={prez:'#EF233C',pa:'#7209B7',vm:'#4361EE',komissiya:'#059669',yuqari:'#d97706'};
+const IJ_BAR_COLORS={prez:'#EF233C',pa:'#6C5CFF',vm:'#3B4DFF',komissiya:'#059669',yuqari:'#d97706'};
 
 function toggleIjWidget(){
   ijOpen=!ijOpen;
@@ -228,15 +228,15 @@ function ijUpdate(){
     </div>`;
   }).join('');
 }
-function ijSave(){
+async function ijSave(){
   if(!isAdmin){toast('🔐 Avval admin sifatida kiring!','error');return;}
   var vals={};
   IJ_KEYS.forEach(function(k){ vals[k]=parseInt((document.getElementById('ij-'+k)||{}).value)||0; });
   var payload={ id:'ijroIntizomi', values:vals, updatedAt:new Date().toISOString() };
   // 1. localStorage — darhol, offline'da ham ishlaydi, reload'da tiklanadi
   try{ localStorage.setItem('_ijIntizomi', JSON.stringify(payload)); }catch(e){}
-  // 2. Firestore — cross-device (best-effort; xato bo'lsa localStorage baribir saqlaydi)
-  if(typeof window.fbSetDoc==='function') window.fbSetDoc('appMeta','ijroIntizomi',payload);
+  // 2. Firestore — cross-device (rad etilsa xabar ko'rsatiladi, localStorage nusxasi qoladi)
+  if(typeof window.fbSetDoc==='function' && !(await window.fbSetDoc('appMeta','ijroIntizomi',payload))) return;
   toast('💾 Ijro intizomi ma\'lumotlari saqlandi!');
 }
 // Boot'da saqlangan Ijro Intizomi qiymatlarini tiklaydi

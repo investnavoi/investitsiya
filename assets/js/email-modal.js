@@ -9,7 +9,7 @@ function openEmailModal(id){
   if(!hasAi){ toast('⚠️ Avval AI xat tayyorlang (🤖 tugma)','error'); return; }
   emailTarget=co;
   var nameEl = document.getElementById('emailModalSub');
-  if(nameEl) nameEl.innerHTML = '<div onclick="toggleEmailAiPreview()" style="cursor:pointer" title="AI xatni ko\'rish/yashirish">'+escHtml(co.kompaniya||'')+' <span style="color:#7C3AED;font-weight:700;font-size:.7rem;margin-left:6px">🤖 AI xat tayyor ▾</span></div>'+
+  if(nameEl) nameEl.innerHTML = '<div onclick="toggleEmailAiPreview()" style="cursor:pointer" title="AI xatni ko\'rish/yashirish">'+escHtml(co.kompaniya||'')+' <span style="color:#6C5CFF;font-weight:700;font-size:.7rem;margin-left:6px">🤖 AI xat tayyor ▾</span></div>'+
     '<div id="emailAiPreview" style="margin-top:10px;padding:12px;background:#F9FAFB;border:1px solid var(--border);border-radius:10px">'+
       '<div style="font-size:.65rem;color:#6B7280;margin-bottom:4px;font-weight:700">SUBJECT</div>'+
       '<input id="emailAiSubject" type="text" value="'+tgEscapeAttr(co.aiLetterData.subject||'')+'" oninput="syncEmailAiEdit(\''+co.id+'\')" style="width:100%;padding:8px 10px;font-size:.78rem;font-weight:600;border:1px solid var(--border);border-radius:6px;background:#fff;margin-bottom:10px">'+
@@ -95,7 +95,7 @@ function openBulkScheduleModal(){
 
   document.getElementById('bulkSchedInfo').innerHTML =
     `<b>${targets.length} ta kompaniya</b> uchun rejalashtiriladi` +
-    (allHaveAi ? ' <span style="color:#7C3AED;font-weight:700">🤖 AI tayyorlagan xatlar</span>' : ` (${withAi.length} AI, ${targets.length-withAi.length} qo'lda)`) +
+    (allHaveAi ? ' <span style="color:#6C5CFF;font-weight:700">🤖 AI tayyorlagan xatlar</span>' : ` (${withAi.length} AI, ${targets.length-withAi.length} qo'lda)`) +
     `:<br><span style="font-size:.7rem;color:var(--text3)">${targets.map(r=>r.kompaniya).join(', ')}</span>`;
 
   document.querySelectorAll('input[name="bSchedType"]').forEach(r=>r.checked=r.value==='once');
@@ -141,9 +141,15 @@ function saveBulkSchedule(){
 
   const ids = getSelectedIds();
   const all = DB.investorCompanies||[];
-  const targets = ids.length
+  const chosen = ids.length
     ? ids.map(id=>all.find(r=>String(r.id)===String(id))).filter(r=>r&&r.email)
     : all.filter(r=>r.email);
+
+  // Xatosi bor AI xatlar rejaga qo'yilmaydi
+  const targets = chosen.filter(r => !(r.aiLetterData && r.aiLetterData.body) || !hasLetterErrors(r));
+  const skipped = chosen.length - targets.length;
+  if(!targets.length){ toast('Tanlangan xatlarning hammasida xato bor. Avval kompaniyani ochib tuzating.','error'); return; }
+  if(skipped && !confirm(skipped + ' ta xatda xato bor, ular rejaga qo\'yilmaydi. Qolgan ' + targets.length + ' tasi rejalashtirilsinmi?')) return;
 
   const base = {
     type, active: true, time,
@@ -196,7 +202,7 @@ function openScheduleModal(id){
       nameEl.innerHTML =
         '<div onclick="toggleSchedAiPreview()" style="cursor:pointer" title="AI xatni ko\'rish/yashirish">'+
           '<b>' + escHtml(co.kompaniya||'') + '</b> · ' + escHtml(co.email||'') +
-          ' <span style="color:#7C3AED;font-weight:700;font-size:.7rem;margin-left:8px">🤖 AI xat tayyor ▾</span>'+
+          ' <span style="color:#6C5CFF;font-weight:700;font-size:.7rem;margin-left:8px">🤖 AI xat tayyor ▾</span>'+
         '</div>'+
         '<div id="schedAiPreview" style="margin-top:10px;padding:12px;background:#fff;border:1px solid var(--border);border-radius:10px">'+
           '<div style="font-size:.65rem;color:#6B7280;margin-bottom:4px;font-weight:700">SUBJECT</div>'+
@@ -305,6 +311,7 @@ function saveSchedule(){
   if(type==='once' && !document.getElementById('schedDate').value){
     toast('⚠️ Sana kiriting','error'); return;
   }
+  if(!confirmLetterErrors(co)) return;
 
   co.emailSchedule = {
     type,
@@ -389,10 +396,18 @@ function removeEmailFile(){
   document.getElementById('emailFileInput').value = '';
 }
 
+/* Xatosi bor xat faqat ongli tasdiq bilan ketadi */
+function confirmLetterErrors(rec){
+  if(typeof checkLetter !== 'function' || !rec || !rec.aiLetterData || !rec.aiLetterData.body) return true;
+  var errors = checkLetter(rec.aiLetterData, rec.rahbar).filter(function(i){ return i.level === 'error'; });
+  return !errors.length || confirm('Xatda xato bor:\n\n' + errors.map(function(i){ return '• ' + i.text; }).join('\n') + '\n\nBaribir davom etilsinmi?');
+}
+
 async function sendEmail(){
   if(!emailTarget) return;
   const msg = document.getElementById('emailMsg').value.trim();
   if(!msg){ toast('⚠️ Iltimos, xabar yozing!','error'); return; }
+  if(!confirmLetterErrors(emailTarget)) return;
   const btn = document.getElementById('sendBtn');
   btn.disabled = true; btn.textContent = 'YUBORILMOQDA...';
   try{
@@ -416,8 +431,8 @@ function onEmailFileSelect(input){
     const info = document.getElementById('emailFileInfo');
     document.getElementById('emailFileName').textContent = '📎 ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
     info.style.display = 'flex';
-    document.getElementById('emailAttachArea').style.borderColor = '#4361EE';
-    document.getElementById('emailAttachArea').style.color = '#4361EE';
+    document.getElementById('emailAttachArea').style.borderColor = '#3B4DFF';
+    document.getElementById('emailAttachArea').style.color = '#3B4DFF';
     document.getElementById('emailAttachArea').textContent = '✅ ' + file.name;
   };
   reader.readAsDataURL(file);
@@ -439,8 +454,9 @@ async function sendViaEmailJS(fullMsg){
     to_email:  emailTarget.email,
     to_name:   emailTarget.rahbar,
     company_name: emailTarget.kompaniya,
+    subject:   (emailTarget.aiLetterData && emailTarget.aiLetterData.subject) || '',
     message:   fullMsg,
-    reply_to:  mailboxEmail || '',
+    reply_to:  OFFICE_EMAIL,
     from_name: 'Navoiy Investitsiya Bo\'limi',
   });
   if(result.status===200){

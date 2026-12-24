@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
-  collection, doc, setDoc, getDoc, getDocs, getDocsFromCache, deleteDoc, writeBatch, onSnapshot
+  collection, doc, setDoc, getDoc, getDocs, getDocsFromCache, deleteDoc, writeBatch, onSnapshot, FieldPath
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -42,6 +42,52 @@ const COLLECTIONS = COLLECTIONS_CRITICAL.concat(COLLECTIONS_LAZY);
 window.COLLECTIONS = COLLECTIONS;
 window.COLLECTIONS_LAZY = COLLECTIONS_LAZY;
 
+/* ═══ YOZISH NATIJASI ═══
+   Barcha yozuvlar shu yerdan o'tadi: true — saqlandi (yoki internet yo'qligi uchun
+   navbatda), false — baza rad etdi va foydalanuvchiga xabar ko'rsatildi. */
+const WRITE_TIMEOUT_MS = 8000;
+const SAVE_NOTICE_INTERVAL_MS = 6000;
+const BATCH_LIMIT = 400;
+const _lastSaveNotice = {};
+
+function _saveNotice(kind, message, type){
+  const now = Date.now();
+  if(now - (_lastSaveNotice[kind] || 0) < SAVE_NOTICE_INTERVAL_MS) return;
+  _lastSaveNotice[kind] = now;
+  if(typeof toast === 'function') toast(message, type);
+}
+
+function _saveErrorText(e){
+  const code = String((e && e.code) || '');
+  const msg = String((e && e.message) || '');
+  if(code === 'permission-denied' || msg.includes('insufficient permissions')){
+    return '❌ Bazaga saqlanmadi: sizda bu amal uchun ruxsat yo\'q. Admin hisobi bilan kiring.';
+  }
+  if(code === 'resource-exhausted') return '❌ Bazaga saqlanmadi: Firebase limiti tugagan.';
+  if(code === 'invalid-argument') return '❌ Bazaga saqlanmadi: yozuv juda katta yoki noto\'g\'ri (rasm/fayl hajmini kichraytiring).';
+  return '❌ Bazaga saqlanmadi. Internetni tekshirib, qayta urinib ko\'ring.';
+}
+
+async function _commitWrite(label, write, isSilentError){
+  const done = Promise.resolve().then(write).then(() => 'ok').catch(e => {
+    if(isSilentError && isSilentError(e)){
+      console.warn(label + ' (jim):', e && e.message);
+    } else {
+      console.error(label + ' error:', e);
+      _saveNotice('error', _saveErrorText(e), 'error');
+    }
+    return 'failed';
+  });
+  let timer;
+  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve('queued'), WRITE_TIMEOUT_MS); });
+  const result = await Promise.race([done, timeout]);
+  clearTimeout(timer);
+  if(result === 'queued'){
+    _saveNotice('queued', '⏳ Internet sekin yoki uzilgan. Yozuv navbatda — ulanish tiklanguncha sahifani yopmang.', 'info');
+  }
+  return result !== 'failed';
+}
+
 // Load API keys from separate doc
 async function loadApiKeys(){
   // 1. Always load from localStorage first (instant, works offline/file://)
@@ -71,11 +117,9 @@ window.saveApiKey = async function(keyName, keyValue){
   window._apiKeys[keyName] = keyValue;
   // 1. Always save to localStorage (instant, works everywhere)
   try { localStorage.setItem('_apiKeys', JSON.stringify(window._apiKeys)); } catch(e){}
-  // 2. Then sync to Firebase (best effort)
-  try {
-    await setDoc(doc(db, 'apiKeys', 'keys'), {[keyName]: keyValue}, {merge: true});
-    console.log('🔑 API kalit saqlandi (Firebase + localStorage):', keyName);
-  } catch(e){ console.warn('API key Firebase save error (saved to localStorage):', e); }
+  // 2. Then sync to Firebase
+  return _commitWrite('saveApiKey('+keyName+')', () =>
+    setDoc(doc(db, 'apiKeys', 'keys'), {[keyName]: keyValue}, {merge: true}));
 };
 var saveApiKey = window.saveApiKey;
 
@@ -97,9 +141,13 @@ async function loadAllApiKeys(){
 
 // Settings save/load via Firebase
 async function fbSaveSettings(settings){
-  try {
-    await setDoc(doc(db, 'settings', 'main'), settings);
-  } catch(e){ console.error('Settings save error:', e); }
+  const data = settings || {};
+  const fields = Object.keys(data);
+  if(!fields.length) return true;
+  // mergeFields: berilgan maydonlar to'liq almashadi, bazadagi boshqa maydonlar o'chmaydi
+  // (sozlamalar yuklanmay qolgan sessiya qolganlarini o'chirib yubormasin).
+  return _commitWrite('fbSaveSettings', () =>
+    setDoc(doc(db, 'settings', 'main'), data, { mergeFields: fields.map(k => new FieldPath(k)) }));
 }
 window.fbSaveSettings = fbSaveSettings;
 
@@ -118,13 +166,8 @@ window.fbLoadSettings = fbLoadSettings;
    localStorage fallback ishlaydi, sayt qulamaydi.
 ═══════════════════════════════════════ */
 window.fbSetDoc = async function(col, id, data){
-  try {
-    await setDoc(doc(db, col, String(id)), data, { merge: true });
-    return true;
-  } catch(e){
-    console.warn('fbSetDoc('+col+'/'+id+') error:', e && e.message);
-    return false;
-  }
+  return _commitWrite('fbSetDoc('+col+'/'+id+')', () =>
+    setDoc(doc(db, col, String(id)), data, { merge: true }));
 };
 window.fbGetDoc = async function(col, id){
   try {
@@ -270,8 +313,9 @@ function _loadCacheAndRenderFast(){
     if(local.length){
       DB[col] = local;
       cached = true;
-      // Mark as loaded so lazy fetch doesn't re-fire from Firebase
-      window._lazyLoaded[col] = true;
+      // Lazy kolleksiyalar bu yerda "yuklangan" deb belgilanmaydi: aks holda shu qurilma
+      // doim eski nusxani ko'radi. Critical'lar baribir pastda Firebase'dan yangilanadi.
+      if(!COLLECTIONS_LAZY.includes(col)) window._lazyLoaded[col] = true;
     }
   }
   // finderResults Firestore kolleksiyasi emas (finder sessiyada hosil qiladi) —
@@ -304,8 +348,8 @@ async function _loadOneCollection(col){
   return _sortRows(rows);
 }
 
-// Apply loaded rows to DB + cache + handle backup fallback + seed defaults
-function _applyCollectionToDb(col, rows, batchRef){
+// Apply loaded rows to DB + cache + handle backup fallback
+function _applyCollectionToDb(col, rows){
   // ═══ DATA-LOSS GUARD (barcha kolleksiyalar uchun) ═══
   // Firebase bo'sh javob qaytarsa (tranzient xato, qoida muammosi yoki tarmoq),
   // lekin bizda to'la local backup bo'lsa — ma'lumotni O'CHIRMAYMIZ, backup'dan
@@ -322,18 +366,6 @@ function _applyCollectionToDb(col, rows, batchRef){
   }
   DB[col] = rows;
   if(rows.length) setLocalCollectionBackup(col, rows);
-  // Seed from defaults if empty
-  if(rows.length === 0){
-    const DEFAULT_DB = getDefaultDB();
-    if(DEFAULT_DB[col] && DEFAULT_DB[col].length){
-      DB[col] = DEFAULT_DB[col];
-      if(batchRef){
-        DEFAULT_DB[col].forEach(r => batchRef.batch.set(doc(db, col, String(r.id)), r));
-        batchRef.needSeed = true;
-        console.log(`Seeding: ${col} (${DEFAULT_DB[col].length} ta)`);
-      }
-    }
-  }
   return DB[col].length;
 }
 
@@ -345,9 +377,7 @@ window.ensureCollectionLoaded = async function(col){
   try {
     const t0 = Date.now();
     const rows = await _loadOneCollection(col);
-    const batchRef = { batch: writeBatch(db), needSeed: false };
-    _applyCollectionToDb(col, rows, batchRef);
-    if(batchRef.needSeed) await batchRef.batch.commit();
+    _applyCollectionToDb(col, rows);
     console.log(`📦 Lazy load: ${col} — ${DB[col].length} ta (${Date.now()-t0}ms)`);
     return DB[col];
   } catch(e){
@@ -402,7 +432,6 @@ async function loadFromFirestore(){
       fbLoadSettings()
     ]);
 
-    const batchRef = { batch: writeBatch(db), needSeed: false };
     let totalDocs = 0;
     for(const { col, rows } of critResults){
       // Firebase fetch fail bo'lsa cache'dagi ma'lumot saqlanadi
@@ -415,10 +444,10 @@ async function loadFromFirestore(){
       }
       // Firebase javob qaytarsa — DB'ni Firebase ma'lumoti bilan to'liq yangilaymiz
       // (haqiqat manbai = Firebase, cache faqat fallback)
-      totalDocs += _applyCollectionToDb(col, rows, batchRef);
+      totalDocs += _applyCollectionToDb(col, rows);
       window._lazyLoaded[col] = true;
     }
-    if(batchRef.needSeed) await batchRef.batch.commit();
+    window._firestoreLoaded = true;
 
     if(loadEl) loadEl.style.display = 'none';
     // Firebase yangilanishi bo'yicha render — rAF bilan keyingi framega surish.
@@ -454,78 +483,75 @@ window.forceRefreshFromFirebase = function(){
 window.loadFromFirestore = loadFromFirestore;
 
 // Save single record to Firestore
+const BACKUP_ON_SAVE = ['entrepreneurs','investorCompanies'];
 window.fbSave = async function(colName, record){
-  try {
-    await setDoc(doc(db, colName, String(record.id)), record);
-    if(colName==='entrepreneurs'){
-      var list = Array.isArray(DB.entrepreneurs) ? DB.entrepreneurs : [];
-      setLocalCollectionBackup('entrepreneurs', list);
-    }
-    // investorCompanies uchun ham backup yangilanadi — refresh'da yo'qolib ketmasligi uchun
-    if(colName==='investorCompanies'){
-      var icList = Array.isArray(DB.investorCompanies) ? DB.investorCompanies : [];
-      setLocalCollectionBackup('investorCompanies', icList);
-    }
-  } catch(e){
-    // embassyLetters uchun permission xatosi bo'lsa jim (qoidalar deploy qilinmagan)
-    var _msg = String((e && e.message) || e || '');
-    if(colName === 'embassyLetters' && _msg.indexOf('insufficient permissions') !== -1){
-      console.warn('embassyLetters cross-device sync ishlamayapti — Firestore qoidalarini deploy qiling');
-    } else {
-      console.error('fbSave error:', e);
-    }
-    // Firebase fail bo'lsa ham localStorage'da saqlaymiz, foydalanuvchi yo'qotmasin
-    if(colName==='investorCompanies'){
-      try {
-        var fallbackList = Array.isArray(DB.investorCompanies) ? DB.investorCompanies : [];
-        setLocalCollectionBackup('investorCompanies', fallbackList);
-      } catch(_e){}
-    }
+  // embassyLetters: qoidalar hali deploy qilinmagan bo'lsa jim — lokal ishlaydi
+  const isSilentError = e => colName === 'embassyLetters'
+    && String((e && e.message) || e || '').includes('insufficient permissions');
+  const isSaved = await _commitWrite('fbSave('+colName+')', () => {
+    const id = record && record.id;
+    if(id === undefined || id === null || String(id).trim() === '') throw new Error('Yozuvda id yo\'q');
+    return setDoc(doc(db, colName, String(id)), record);
+  }, isSilentError);
+  if(BACKUP_ON_SAVE.includes(colName) && Array.isArray(DB[colName])){
+    setLocalCollectionBackup(colName, DB[colName]);
   }
+  return isSaved;
+};
+
+// Bir nechta yozuvni qo'shadi/yangilaydi — kolleksiyadagi boshqa yozuvlarga tegmaydi
+window.fbSaveMany = async function(colName, records){
+  for(let i = 0; i < records.length; i += BATCH_LIMIT){
+    const chunk = records.slice(i, i + BATCH_LIMIT);
+    const isSaved = await _commitWrite('fbSaveMany('+colName+')', () => {
+      const batch = writeBatch(db);
+      chunk.forEach(r => batch.set(doc(db, colName, String(r.id)), r));
+      return batch.commit();
+    });
+    if(!isSaved) return false;
+  }
+  return true;
 };
 
 // Delete single record
 window.fbDelete = async function(colName, id){
-  try {
-    await deleteDoc(doc(db, colName, String(id)));
-    // Keep localStorage backup in sync so page refresh doesn't resurrect deleted rows
-    try {
-      var _list = Array.isArray(DB[colName]) ? DB[colName] : [];
-      setLocalCollectionBackup(colName, _list.filter(function(item){ return String(item && item.id) !== String(id); }));
-    } catch(_e){}
-  } catch(e){ console.error('fbDelete error:', e); }
+  const isDeleted = await _commitWrite('fbDelete('+colName+')', () => deleteDoc(doc(db, colName, String(id))));
+  if(!isDeleted) return false;
+  // Keep localStorage backup in sync so page refresh doesn't resurrect deleted rows
+  const list = Array.isArray(DB[colName]) ? DB[colName] : [];
+  setLocalCollectionBackup(colName, list.filter(item => String(item && item.id) !== String(id)));
+  return true;
 };
 
 // Save entire collection (for bulk import / clearAll)
 window.fbSaveCollection = async function(colName, records){
-  try {
-    const colRef = collection(db, colName);
-    // Delete all existing
-    const snap = await getDocs(colRef);
+  const isSaved = await _commitWrite('fbSaveCollection('+colName+')', async () => {
+    // Delete all existing, then add new records
+    const snap = await getDocs(collection(db, colName));
     const batch = writeBatch(db);
     snap.forEach(d => batch.delete(d.ref));
-    // Add new records
     records.forEach(r => batch.set(doc(db, colName, String(r.id)), r));
     await batch.commit();
-    // Data-loss guard bilan mos: qasddan yozilgan to'plamni backup'ga ham yozamiz
-    setLocalCollectionBackup(colName, Array.isArray(records) ? records : []);
-  } catch(e){ console.error('fbSaveCollection error:', e); }
+  });
+  // Data-loss guard bilan mos: qasddan yozilgan to'plamni backup'ga ham yozamiz
+  if(isSaved) setLocalCollectionBackup(colName, Array.isArray(records) ? records : []);
+  return isSaved;
 };
 
 // Delete entire collection from Firebase
 window.fbDeleteCollection = async function(colName){
-  try {
-    const colRef = collection(db, colName);
-    const snap = await getDocs(colRef);
-    if(snap.empty){ setLocalCollectionBackup(colName, []); return; }
+  const isDeleted = await _commitWrite('fbDeleteCollection('+colName+')', async () => {
+    const snap = await getDocs(collection(db, colName));
+    if(snap.empty) return;
     const batch = writeBatch(db);
     snap.forEach(d => batch.delete(d.ref));
     await batch.commit();
-    // Qasddan tozalash — backup'ni ham bo'shatamiz, aks holda data-loss guard
-    // keyingi reload'da o'chirilgan yozuvlarni qaytadan tiriltiradi.
-    setLocalCollectionBackup(colName, []);
     console.log('🗑 Firebase: '+colName+' — '+snap.size+' ta yozuv o\'chirildi');
-  } catch(e){ console.error('fbDeleteCollection error:', e); }
+  });
+  // Qasddan tozalash — backup'ni ham bo'shatamiz, aks holda data-loss guard
+  // keyingi reload'da o'chirilgan yozuvlarni qaytadan tiriltiradi.
+  if(isDeleted) setLocalCollectionBackup(colName, []);
+  return isDeleted;
 };
 
 // Auth state ni kutish — sayt faqat login qilganlar uchun ochiq, shuning uchun
@@ -542,9 +568,9 @@ function _kickoffFirstFirestoreLoad(){
     if(pageFromUrl && typeof showPage==='function'){
       showPage(pageFromUrl);
     } else if(typeof showPage==='function'){
-      showPage('investors');
+      showPage(HOME_PAGE);
     }
-  }catch(e){ if(typeof showPage==='function') showPage('investors'); }
+  }catch(e){ if(typeof showPage==='function') showPage(HOME_PAGE); }
   loadFromFirestore();
 }
 

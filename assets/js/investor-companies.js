@@ -38,9 +38,7 @@ async function addInvestorCo(){
     createdAt: _nowIso,
     lastActivityAt: _nowIso
   };
-  if(!DB.investorCompanies) DB.investorCompanies = [];
-  DB.investorCompanies.push(rec);
-  if(typeof fbSave==='function') await fbSave('investorCompanies', rec);
+  if(!(await saveNewRecord('investorCompanies', rec))) return;
   clearIcForm();
   renderInvestorCompanies();
   renderAdminLists();
@@ -271,21 +269,20 @@ async function importIcExcel(){
   if(!DB.investorCompanies) DB.investorCompanies = [];
 
   var existKeys = DB.investorCompanies.map(function(r){ return ((r.kompaniya||'')+'|'+(r.rahbar||'')).toLowerCase(); });
-  var added = 0;
-  var saveJobs = [];
+  var newRecs = [];
 
   _icExcelParsed.forEach(function(r){
     var key = ((r.kompaniya||'')+'|'+(r.rahbar||'')).toLowerCase();
     if(existKeys.indexOf(key) !== -1) return; // skip duplicates
 
-    var rec = Object.assign({id: nextId(DB.investorCompanies)}, r);
-    DB.investorCompanies.push(rec);
+    newRecs.push(Object.assign({id: nextId(newRecs)}, r));
     existKeys.push(key);
-    if(typeof fbSave==='function') saveJobs.push(fbSave('investorCompanies', rec));
-    added++;
   });
 
-  if(saveJobs.length) await Promise.all(saveJobs);
+  if(typeof fbSaveMany==='function' && !(await fbSaveMany('investorCompanies', newRecs))) return;
+  DB.investorCompanies = DB.investorCompanies.concat(newRecs);
+  setLocalCollectionBackup('investorCompanies', DB.investorCompanies);
+  var added = newRecs.length;
 
   toast('\u2705 ' + added + ' ta kompaniya import qilindi!' + (_icExcelParsed.length - added > 0 ? ' (' + (_icExcelParsed.length - added) + ' ta dublikat o\'tkazildi)' : ''));
   _icExcelParsed = [];

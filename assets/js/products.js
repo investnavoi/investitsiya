@@ -52,9 +52,9 @@ function getProductSectionLabel(section){
 
 function getProductSectionIcon(section){
   section = normalizeProductSection(section);
-  if(section === 'azot') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M9 3h6l-1 7h4L10 21l1-7H7L9 3z"/></svg>';
-  if(section === 'other') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>';
-  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-5h6v5"/><path d="M9 12h6"/></svg>';
+  if(section === 'azot') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M9 3h6l-1 7h4L10 21l1-7H7L9 3z"/></svg>';
+  if(section === 'other') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>';
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M2 20h20M5 20V8l7-5 7 5v12"/><path d="M9 20v-5h6v5"/><path d="M9 12h6"/></svg>';
 }
 
 function getSectionRawMaterials(section){
@@ -237,6 +237,7 @@ function closeProductRawAi(section){
   PRODUCT_AI_STATE.open = false;
   PRODUCT_AI_STATE.rawId = '';
   renderInlineProductSection(PRODUCT_ACTIVE_SECTION);
+  _syncExpandBody();
 }
 
 function openProductRawAiPage(){
@@ -273,7 +274,7 @@ function analyzeSelectedProductRaw(){
   _investAiActiveRawId = String(raw.id || '');
   analyzeInvestmentMaterial();
 }
-window.closeProductRawAi = function(section){ closeProductRawAi(section); _syncExpandBody(); };
+window.closeProductRawAi = closeProductRawAi;
 window.openProductRawAiPage = openProductRawAiPage;
 window.loadProductRawAiHistory = loadProductRawAiHistory;
 window.analyzeSelectedProductRaw = analyzeSelectedProductRaw;
@@ -416,7 +417,8 @@ async function exportRawMaterialReport(section, rawId){
 
   var fname = 'Xomashyo-'+rawName.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,40)+'-'+year+'.xlsx';
   XLSX.writeFile(wb, fname);
-  toastDone(loading, '✅ Excel yuklandi: '+fname, 'success');
+  if(grand > 0) toastDone(loading, '✅ Excel yuklandi: '+fname, 'success');
+  else toastDone(loading, '⚠️ Excel yuklandi, lekin import raqamlari bo\'sh: UN Comtrade ma\'lumot bermadi. Keyinroq qayta urinib ko\'ring.', 'error');
 }
 window.exportRawMaterialReport = exportRawMaterialReport;
 
@@ -435,7 +437,7 @@ function renderProductRawAiBlock(section, sectionRaws, sectionProds){
   var historyIdx = findInvestAiHistoryIndexForRaw(raw);
   var historyBadge = historyIdx >= 0 ? '<span class="prod-ai-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:2px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Saqlangan tahlil mavjud</span>' : '<span class="prod-ai-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:2px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Yangi AI tahlil tayyorlash mumkin</span>';
   var preview = relatedProducts.slice(0,6).map(function(product){
-    return '<span class="prod-ai-preview-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:2px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> '+escapeHtmlText(product.name_uz || product.name_en || '\u2014')+'</span>';
+    return '<span class="prod-ai-preview-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:2px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> '+escapeHtmlText(product.name_uz || product.name_en || '\u2014')+'</span>';
   }).join('');
   if(relatedProducts.length > 6){
     preview += '<span class="prod-ai-preview-more">+'+(relatedProducts.length - 6)+' ta mahsulot</span>';
@@ -667,7 +669,7 @@ function renderProducts(){
   document.getElementById('pr-k1').innerHTML = rms.length+'<span>ta</span>';
   document.getElementById('pr-k2').innerHTML = prods.length+'<span>ta</span>';
   var _uniqueCompanies = new Set();
-  (DB.investorCompanies||[]).forEach(function(r){
+  getActiveInvestorRecords().forEach(function(r){
     var _name = String(r && r.kompaniya || '').trim().toLowerCase();
     if(_name) _uniqueCompanies.add(_name);
   });
@@ -823,7 +825,7 @@ function renderInlineProductSection(section){
   var rowsHtml = filteredProds.length ? filteredProds.map(function(p,i){
     var rm = sectionRaws.find(function(r){ return r.id == p.raw_id; });
     var compRowId = 'comp-' + section + '-' + p.id;
-    var compToggle = '<span class="prod-comp-toggle" onclick="event.stopPropagation();toggleProductComposition(\''+compRowId+'\', this)" data-row-id="'+compRowId+'" style="display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:.75rem;font-weight:700;color:#465fff;cursor:pointer;user-select:none;padding:4px 8px;border-radius:6px;transition:all .2s" onmouseover="this.style.background=\'rgba(70,95,255,.08)\'" onmouseout="this.style.background=\'\'">' +
+    var compToggle = '<span class="prod-comp-toggle" onclick="event.stopPropagation();toggleProductComposition(\''+compRowId+'\', this)" data-row-id="'+compRowId+'" style="display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:.75rem;font-weight:700;color:#3B4DFF;cursor:pointer;user-select:none;padding:4px 8px;border-radius:6px;transition:all .2s" onmouseover="this.style.background=\'rgba(59,77,255,.08)\'" onmouseout="this.style.background=\'\'">' +
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' +
         'Tarkibi <span class="prod-comp-caret" style="font-size:.8rem">▾</span></span>';
     var mainRow = '<tr><td>'+(i+1)+'</td><td><b>'+formatBilingualProductName(p)+'</b>'+(p.description?'<div style="font-size:.55rem;color:var(--ta-gray-400);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.description+'</div>':'')+'<br>'+compToggle+'</td><td style="font-size:.7rem" title="'+escapeHtmlText(rm?(rm.name_uz||rm.name_en||''):(p.raw_name||''))+'">'+escapeHtmlText(cleanRawMaterialLabel(rm?(rm.name_uz||rm.name_en):(p.raw_name||'—')))+'</td><td style="font-size:.65rem">'+(p.hs_code||'—')+'</td><td style="font-size:.65rem">'+(p.main_sector||p.usage||p.price||'—').toString().slice(0,40)+'</td><td style="font-size:.6rem">'+(p.import_info||'—').toString().slice(0,40)+'</td><td style="white-space:nowrap"><button class="ta-btn ta-btn-primary ta-btn-sm" onclick="generateProductPPTX(\''+p.id+'\')" style="margin-right:3px" title="Prezentatsiya">📊</button><button class="ta-btn ta-btn-danger ta-btn-sm" onclick="deleteProduct(\''+p.id+'\')">🗑</button></td></tr>';
@@ -928,7 +930,7 @@ function populateProductSelects(){
         var rawNameFull = raw.name_uz || raw.name_en || 'Nomsiz';
         var rawName = (typeof cleanRawMaterialLabel === 'function') ? cleanRawMaterialLabel(rawNameFull) : rawNameFull;
         html += '<div class="csd-group csd-group-raw" data-rawid="'+raw.id+'">';
-        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)" title="'+escapeHtmlText(rawNameFull)+'"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+escapeHtmlText(rawName)+'</span><span class="csd-count">'+rawProds.length+'</span><span class="csd-caret">▾</span></div>';
+        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)" title="'+escapeHtmlText(rawNameFull)+'"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+escapeHtmlText(rawName)+'</span><span class="csd-count">'+rawProds.length+'</span><span class="csd-caret">▾</span></div>';
         html += '<div class="csd-group-items csd-raw-items">';
         if(rawProds.length){
           rawProds.forEach(function(p){
@@ -946,7 +948,7 @@ function populateProductSelects(){
       });
       if(orphans.length){
         html += '<div class="csd-group csd-group-raw">';
-        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Boshqa mahsulotlar</span><span class="csd-count">'+orphans.length+'</span><span class="csd-caret">▾</span></div>';
+        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Boshqa mahsulotlar</span><span class="csd-count">'+orphans.length+'</span><span class="csd-caret">▾</span></div>';
         html += '<div class="csd-group-items csd-raw-items">';
         orphans.forEach(function(p){
           var _prBadge = (typeof renderProductPriorityBadge === 'function') ? renderProductPriorityBadge(p) : '';
@@ -963,9 +965,9 @@ function populateProductSelects(){
     dd.innerHTML = html;
   }
 
-  // ailetter company select
+  // Minglab option — faqat AI xatlar sahifasi ochiq bo'lsa to'ldiriladi
   var asel = document.getElementById('ailetter-company-select');
-  if(asel){
+  if(asel && currentPage === 'ailetter'){
     var co = DB.investorCompanies||[];
     asel.innerHTML = '<option value="">— Bazadan tanlang —</option>' + co.map(function(c){
       return '<option value="'+c.id+'">'+c.kompaniya+' — '+(c.rahbar||'?')+' ('+(c.davlat||'?')+')</option>';
@@ -1094,7 +1096,7 @@ function renderInvestorProductFilterPicker(){
   var clearBtn = document.getElementById('investor-soha-filter-clear');
   if(!hidden || !display || !dd) return;
   var pid = String(hidden.value || '');
-  var allInvestorCompanies = DB.investorCompanies || [];
+  var allInvestorCompanies = getActiveInvestorRecords();
   // Geo filter — agar davlat tanlangan bo'lsa, faqat shu davlat kompaniyalari
   var geoCode = (typeof _investorGeoFilterStateCode === 'string') ? _investorGeoFilterStateCode : '';
   // Source filter (Apollo/TradeAtlas)
@@ -1114,8 +1116,15 @@ function renderInvestorProductFilterPicker(){
     return [rec.id, getInvestorSohaValue(rec), rec.mahsulotNomi, rec.mahsulotHs, rec.productId].join(':');
   }).join('|');
   if(dd.dataset.signature !== signature){
+    // Minglab kompaniyada mahsulot nomi bir necha xil bo'ladi — har xilini bir marta solishtiramiz
+    var distinctBySubject = {};
+    function _subjectKey(rec){
+      return [rec.mahsulotProductId, rec.productId, rec.mahsulotNomi, rec.soha, rec.mahsulotHs, rec.hsCode].join('|');
+    }
+    investorCompanies.forEach(function(rec){ distinctBySubject[_subjectKey(rec)] = rec; });
+    var distinctCompanies = Object.keys(distinctBySubject).map(function(key){ return distinctBySubject[key]; });
     var matchedProducts = (DB.products || []).filter(function(product){
-      return investorCompanies.some(function(rec){
+      return distinctCompanies.some(function(rec){
         return investorCompanyMatchesProductFilter(rec, product);
       });
     });
@@ -1173,7 +1182,7 @@ function renderInvestorProductFilterPicker(){
         if(!rawProds.length) return;
         var rawName = raw.name_uz || raw.name_en || 'Nomsiz';
         html += '<div class="csd-group csd-group-raw" data-rawid="'+raw.id+'">';
-        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+escapeHtmlText(rawName)+'</span><span class="csd-count">'+rawProds.length+'</span><span class="csd-caret">▾</span></div>';
+        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'+escapeHtmlText(rawName)+'</span><span class="csd-count">'+rawProds.length+'</span><span class="csd-caret">▾</span></div>';
         html += '<div class="csd-group-items csd-raw-items">';
         rawProds.forEach(function(p){
           html += '<div class="csd-item" data-pid="'+p.id+'" onclick="selectInvestorProductFilter(this,\''+p.id+'\')">'+escapeHtmlText(formatBilingualProductName(p))+(p.hs_code?' ('+escapeHtmlText(p.hs_code)+')':'')+'</div>';
@@ -1185,7 +1194,7 @@ function renderInvestorProductFilterPicker(){
       });
       if(orphans.length){
         html += '<div class="csd-group csd-group-raw">';
-        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#465fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Boshqa mahsulotlar</span><span class="csd-count">'+orphans.length+'</span><span class="csd-caret">▾</span></div>';
+        html += '<div class="csd-group-head csd-raw-head" onclick="toggleCsdGroup(this)"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B4DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Boshqa mahsulotlar</span><span class="csd-count">'+orphans.length+'</span><span class="csd-caret">▾</span></div>';
         html += '<div class="csd-group-items csd-raw-items">';
         orphans.forEach(function(p){
           html += '<div class="csd-item" data-pid="'+p.id+'" onclick="selectInvestorProductFilter(this,\''+p.id+'\')">'+escapeHtmlText(formatBilingualProductName(p))+(p.hs_code?' ('+escapeHtmlText(p.hs_code)+')':'')+'</div>';
@@ -1237,15 +1246,17 @@ function renderInvestorProductFilterPicker(){
     });
     var virtualHsWithCount = virtualHsProducts.map(function(p){
       var seenGroups = Object.create(null);
+      var matchingSubjects = Object.create(null);
+      distinctCompanies.forEach(function(rec){
+        if(investorCompanyMatchesProductFilter(rec, p)) matchingSubjects[_subjectKey(rec)] = true;
+      });
       investorCompanies.forEach(function(rec){
-        if(_recIsImporter(rec)) return;
+        if(!matchingSubjects[_subjectKey(rec)] || _recIsImporter(rec)) return;
         var key = (typeof getInvestorCompanyGroupKey === 'function') ? getInvestorCompanyGroupKey(rec) : String(rec.kompaniya || '').toLowerCase();
         if(!key || seenGroups[key]) return;
         var firstRec = _firstRecMap[key];
         if(firstRec && _pickFirstRecRole(firstRec) === 'importer') return;
-        if(typeof investorCompanyMatchesProductFilter === 'function' && investorCompanyMatchesProductFilter(rec, p)){
-          seenGroups[key] = true;
-        }
+        seenGroups[key] = true;
       });
       return { product: p, count: Object.keys(seenGroups).length };
     }).filter(function(x){ return x.count > 0; });
@@ -1472,289 +1483,6 @@ var TRADE_COUNTRIES = [
   {c:'036',n:'🇦🇺 Avstraliya',g:'Okeaniya'},{c:'554',n:'🇳🇿 Yangi Zelandiya',g:'Okeaniya'},{c:'598',n:'🇵🇬 Papua Yangi Gvineya',g:'Okeaniya'},{c:'242',n:'🇫🇯 Fiji',g:'Okeaniya'}
 ];
 
-function showTradeCountries(){
-  var el = document.getElementById('trade-country-list');
-  el.style.display = 'block';
-  document.getElementById('trade-country-search').style.color = 'transparent';
-  document.getElementById('trade-country-label').textContent = '';
-  filterTradeCountries();
-}
-
-var _tradeCountryOpenGroups = {};
-// Subregion → 6 ta qit'a (Finder filtridek)
-function _tradeRegionToContinent(g){
-  var s = String(g || '');
-  if(s.indexOf('Yevropa') !== -1 || s === 'MDH') return 'Yevropa';
-  if(s === 'Markaziy Osiyo' || s === 'Sharqiy Osiyo' || s === 'J-Sh Osiyo' || s === 'Janubiy Osiyo' || s === 'Yaqin Sharq' || s.indexOf('Osiyo') !== -1) return 'Osiyo';
-  if(s === 'Shimoliy Amerika') return 'Shimoliy Amerika';
-  if(s === 'Janubiy Amerika') return 'Janubiy Amerika';
-  if(s === 'Okeaniya') return 'Okeaniya';
-  if(s.indexOf('Afrika') !== -1) return 'Afrika';
-  return s;
-}
-function filterTradeCountries(){
-  var inSearch = document.getElementById('trade-country-inner-search');
-  var extSearch = document.getElementById('trade-country-search');
-  var q = inSearch ? (inSearch.value||'').toLowerCase().trim() : (extSearch ? (extSearch.value||'').toLowerCase().trim() : '');
-  var el = document.getElementById('trade-country-list');
-  var filtered = q.length > 0 ? TRADE_COUNTRIES.filter(function(c){
-    var name = c.n.slice(c.n.indexOf(' ')+1).toLowerCase();
-    return name.indexOf(q) !== -1 || c.g.toLowerCase().indexOf(q) !== -1 || c.c.indexOf(q) !== -1;
-  }) : TRADE_COUNTRIES;
-
-  var groups = {};
-  var groupOrder = [];
-  filtered.forEach(function(c){
-    var cont = _tradeRegionToContinent(c.g);
-    if(!groups[cont]){ groups[cont] = []; groupOrder.push(cont); }
-    groups[cont].push(c);
-  });
-  // Qit'alar tartibi (Finder filtridek)
-  var preferredOrder = ['Osiyo','Yevropa','Shimoliy Amerika','Janubiy Amerika','Afrika','Okeaniya'];
-  groupOrder.sort(function(a,b){
-    var ai = preferredOrder.indexOf(a), bi = preferredOrder.indexOf(b);
-    if(ai === -1) ai = 99; if(bi === -1) bi = 99;
-    return ai - bi;
-  });
-
-  var totalGroups = {};
-  TRADE_COUNTRIES.forEach(function(c){
-    var cont = _tradeRegionToContinent(c.g);
-    totalGroups[cont] = (totalGroups[cont]||0) + 1;
-  });
-
-  var selectedCode = (document.getElementById('trade-country')||{}).value || '';
-
-  var searchHtml =
-    '<div style="padding:10px 14px 6px">'+
-      '<div style="position:relative">'+
-        '<span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9CA3AF;display:flex;align-items:center">'+
-          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>'+
-        '</span>'+
-        '<input id="trade-country-inner-search" type="text" placeholder="Davlat qidirish..." value="'+(q ? q.replace(/"/g,'&quot;') : '')+'" oninput="filterTradeCountries()" autocomplete="off" '+
-          'style="border-radius:8px;background:#F9FAFB;border:1px solid #E5E7EB;padding:8px 10px 8px 30px;font-size:.78rem;width:100%;outline:none;color:#14233F;font-family:Inter,sans-serif">'+
-      '</div>'+
-    '</div>';
-
-  if(!filtered.length){
-    el.innerHTML = searchHtml + '<div style="padding:12px;text-align:center;color:#9CA3AF;font-size:.75rem">Topilmadi</div>';
-    var inp1 = document.getElementById('trade-country-inner-search');
-    if(inp1){ inp1.focus(); var L = inp1.value.length; try{ inp1.setSelectionRange(L,L); } catch(_e){} }
-    return;
-  }
-
-  var listHtml = '<div style="padding:4px 14px 10px;display:flex;flex-direction:column;gap:1px">';
-  groupOrder.forEach(function(gName){
-    var arr = groups[gName];
-    var totalInGroup = totalGroups[gName] || arr.length;
-    var isOpen = !!_tradeCountryOpenGroups[gName] || q.length > 0;
-    // Tanlangan davlat bu guruhda?
-    var hasSelected = arr.some(function(c){ return c.c === selectedCode; });
-    listHtml +=
-      '<div style="border-top:1px solid #F3F4F6">'+
-        '<div onclick="event.stopPropagation();toggleTradeCountryGroup(\''+gName.replace(/'/g,"\\'")+'\')" '+
-          'style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer;border-radius:8px;transition:background .15s" '+
-          'onmouseenter="this.style.background=\'#F9FAFB\'" onmouseleave="this.style.background=\'transparent\'">'+
-          '<span style="display:flex;align-items:center;gap:10px">'+
-            '<span style="width:15px;height:15px;border-radius:4px;border:1.5px solid '+(hasSelected?'#465fff':'#D1D5DB')+';background:'+(hasSelected?'#465fff':'#fff')+';display:flex;align-items:center;justify-content:center;flex-shrink:0">'+
-              (hasSelected ? '<span style="color:#fff;font-size:9px;font-weight:700">✓</span>' : '')+
-            '</span>'+
-            '<span style="font-size:.78rem;font-weight:500;color:#344054">'+gName+'</span>'+
-          '</span>'+
-          '<span style="display:flex;align-items:center;gap:6px">'+
-            '<span style="font-size:.65rem;font-weight:600;background:#EFF4FF;color:#465fff;padding:2px 7px;border-radius:5px;min-width:36px;text-align:center">'+(hasSelected?1:0)+'/'+totalInGroup+'</span>'+
-            '<span style="color:#9CA3AF;transition:transform .2s;transform:rotate('+(isOpen?'90':'0')+'deg);display:flex;align-items:center">'+
-              '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>'+
-            '</span>'+
-          '</span>'+
-        '</div>';
-    if(isOpen){
-      listHtml += '<div style="padding:4px 10px 8px;display:flex;flex-wrap:wrap;gap:.25rem">';
-      arr.forEach(function(c){
-        var cleanName = c.n.slice(c.n.indexOf(' ')+1);
-        var sel = (selectedCode === c.c);
-        listHtml += '<div onclick="event.stopPropagation();selectTradeCountry(\''+c.c+'\',\''+cleanName.replace(/'/g,"\\'")+'\')" '+
-          'style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;cursor:pointer;font-size:.68rem;color:#344054;background:'+(sel?'rgba(70,95,255,.1)':'#F9FAFB')+';border-radius:6px;border:1px solid '+(sel?'rgba(70,95,255,.3)':'#E5E7EB')+';font-weight:500;transition:all .15s" '+
-          'onmouseenter="this.style.background=\'rgba(70,95,255,.08)\'" onmouseleave="this.style.background=\''+(sel?'rgba(70,95,255,.1)':'#F9FAFB')+'\'">'+cleanName+'</div>';
-      });
-      listHtml += '</div>';
-    }
-    listHtml += '</div>';
-  });
-  listHtml += '</div>';
-  el.innerHTML = searchHtml + listHtml;
-  var inp = document.getElementById('trade-country-inner-search');
-  if(inp){
-    inp.focus();
-    var len = inp.value.length;
-    try{ inp.setSelectionRange(len, len); } catch(_e){}
-  }
-}
-
-function toggleTradeCountryGroup(name){
-  _tradeCountryOpenGroups[name] = !_tradeCountryOpenGroups[name];
-  filterTradeCountries();
-}
-
-function selectTradeCountry(code, name){
-  setTradeCountrySelection(code, name);
-  if(typeof onTradeCountryChange === 'function') onTradeCountryChange();
-}
-
-// ═══════ Partner (hamkor davlat) — ikkinchi davlat tanlovi ═══════
-function showTradePartnerCountries(){
-  var el = document.getElementById('trade-partner-list');
-  if(!el) return;
-  el.style.display = 'block';
-  document.getElementById('trade-partner-search').style.color = 'transparent';
-  document.getElementById('trade-partner-label').textContent = '';
-  filterTradePartnerCountries();
-}
-
-var _tradePartnerOpenGroups = {};
-function filterTradePartnerCountries(){
-  var inSearch = document.getElementById('trade-partner-inner-search');
-  var extSearch = document.getElementById('trade-partner-search');
-  var q = inSearch ? (inSearch.value||'').toLowerCase().trim() : (extSearch ? (extSearch.value||'').toLowerCase().trim() : '');
-  var el = document.getElementById('trade-partner-list');
-  if(!el) return;
-
-  var primaryCode = (document.getElementById('trade-country')||{}).value || '';
-  var allList = (typeof TRADE_COUNTRIES !== 'undefined' ? TRADE_COUNTRIES : []).filter(function(c){
-    return c.c !== primaryCode;
-  });
-  var filtered = q.length > 0 ? allList.filter(function(c){
-    var name = c.n.slice(c.n.indexOf(' ')+1).toLowerCase();
-    return name.indexOf(q) !== -1 || c.g.toLowerCase().indexOf(q) !== -1 || c.c.indexOf(q) !== -1;
-  }) : allList;
-
-  var groups = {};
-  var groupOrder = [];
-  filtered.forEach(function(c){
-    var cont = _tradeRegionToContinent(c.g);
-    if(!groups[cont]){ groups[cont] = []; groupOrder.push(cont); }
-    groups[cont].push(c);
-  });
-  var preferredOrder = ['Osiyo','Yevropa','Shimoliy Amerika','Janubiy Amerika','Afrika','Okeaniya'];
-  groupOrder.sort(function(a,b){
-    var ai = preferredOrder.indexOf(a), bi = preferredOrder.indexOf(b);
-    if(ai === -1) ai = 99; if(bi === -1) bi = 99;
-    return ai - bi;
-  });
-
-  var totalGroups = {};
-  allList.forEach(function(c){
-    var cont = _tradeRegionToContinent(c.g);
-    totalGroups[cont] = (totalGroups[cont]||0) + 1;
-  });
-
-  var selectedCode = (document.getElementById('trade-partner-country')||{}).value || '';
-
-  var searchHtml =
-    '<div style="padding:10px 14px 6px">'+
-      '<div style="position:relative">'+
-        '<span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9CA3AF;display:flex;align-items:center">'+
-          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>'+
-        '</span>'+
-        '<input id="trade-partner-inner-search" type="text" placeholder="Importyor davlat qidirish..." value="'+(q ? q.replace(/"/g,'&quot;') : '')+'" oninput="filterTradePartnerCountries()" autocomplete="off" '+
-          'style="border-radius:8px;background:#F9FAFB;border:1px solid #E5E7EB;padding:8px 10px 8px 30px;font-size:.78rem;width:100%;outline:none;color:#14233F;font-family:Inter,sans-serif">'+
-      '</div>'+
-    '</div>';
-
-  if(!filtered.length){
-    el.innerHTML = searchHtml + '<div style="padding:12px;text-align:center;color:#9CA3AF;font-size:.75rem">Topilmadi</div>';
-    var inp1 = document.getElementById('trade-partner-inner-search');
-    if(inp1){ inp1.focus(); var L = inp1.value.length; try{ inp1.setSelectionRange(L,L); } catch(_e){} }
-    return;
-  }
-
-  var listHtml = '<div style="padding:4px 14px 10px;display:flex;flex-direction:column;gap:1px">';
-  groupOrder.forEach(function(gName){
-    var arr = groups[gName];
-    var totalInGroup = totalGroups[gName] || arr.length;
-    var isOpen = !!_tradePartnerOpenGroups[gName] || q.length > 0;
-    var hasSelected = arr.some(function(c){ return c.c === selectedCode; });
-    listHtml +=
-      '<div style="border-top:1px solid #F3F4F6">'+
-        '<div onclick="event.stopPropagation();toggleTradePartnerGroup(\''+gName.replace(/'/g,"\\'")+'\')" '+
-          'style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:pointer;border-radius:8px;transition:background .15s" '+
-          'onmouseenter="this.style.background=\'#F9FAFB\'" onmouseleave="this.style.background=\'transparent\'">'+
-          '<span style="display:flex;align-items:center;gap:10px">'+
-            '<span style="width:15px;height:15px;border-radius:4px;border:1.5px solid '+(hasSelected?'#10b981':'#D1D5DB')+';background:'+(hasSelected?'#10b981':'#fff')+';display:flex;align-items:center;justify-content:center;flex-shrink:0">'+
-              (hasSelected ? '<span style="color:#fff;font-size:9px;font-weight:700">✓</span>' : '')+
-            '</span>'+
-            '<span style="font-size:.78rem;font-weight:500;color:#344054">'+gName+'</span>'+
-          '</span>'+
-          '<span style="display:flex;align-items:center;gap:6px">'+
-            '<span style="font-size:.65rem;font-weight:600;background:#ECFDF5;color:#10b981;padding:2px 7px;border-radius:5px;min-width:36px;text-align:center">'+(hasSelected?1:0)+'/'+totalInGroup+'</span>'+
-            '<span style="color:#9CA3AF;transition:transform .2s;transform:rotate('+(isOpen?'90':'0')+'deg);display:flex;align-items:center">'+
-              '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>'+
-            '</span>'+
-          '</span>'+
-        '</div>';
-    if(isOpen){
-      listHtml += '<div style="padding:4px 10px 8px;display:flex;flex-wrap:wrap;gap:.25rem">';
-      arr.forEach(function(c){
-        var cleanName = c.n.slice(c.n.indexOf(' ')+1);
-        var sel = (selectedCode === c.c);
-        listHtml += '<div onclick="event.stopPropagation();selectTradePartnerCountry(\''+c.c+'\',\''+cleanName.replace(/'/g,"\\'")+'\')" '+
-          'style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;cursor:pointer;font-size:.68rem;color:#344054;background:'+(sel?'rgba(16,185,129,.12)':'#F9FAFB')+';border-radius:6px;border:1px solid '+(sel?'rgba(16,185,129,.4)':'#E5E7EB')+';font-weight:500;transition:all .15s" '+
-          'onmouseenter="this.style.background=\'rgba(16,185,129,.08)\'" onmouseleave="this.style.background=\''+(sel?'rgba(16,185,129,.12)':'#F9FAFB')+'\'">'+cleanName+'</div>';
-      });
-      listHtml += '</div>';
-    }
-    listHtml += '</div>';
-  });
-  listHtml += '</div>';
-  el.innerHTML = searchHtml + listHtml;
-  var inp = document.getElementById('trade-partner-inner-search');
-  if(inp){ inp.focus(); var len = inp.value.length; try{ inp.setSelectionRange(len, len); }catch(_e){} }
-}
-
-function toggleTradePartnerGroup(name){
-  _tradePartnerOpenGroups[name] = !_tradePartnerOpenGroups[name];
-  filterTradePartnerCountries();
-}
-
-function selectTradePartnerCountry(code, name){
-  document.getElementById('trade-partner-country').value = code;
-  var label = document.getElementById('trade-partner-label');
-  label.textContent = '📥 ' + name;
-  label.style.color = 'var(--text)';
-  var clr = document.getElementById('trade-partner-clear');
-  if(clr) clr.style.display = 'inline-flex';
-  document.getElementById('trade-partner-list').style.display = 'none';
-  document.getElementById('trade-partner-search').style.color = 'transparent';
-  _updateTradeFlowVisibility();
-}
-
-function clearTradePartnerCountry(){
-  document.getElementById('trade-partner-country').value = '';
-  var label = document.getElementById('trade-partner-label');
-  label.textContent = '🔍 Importyor davlat tanlang (ixtiyoriy)';
-  label.style.color = 'var(--text3)';
-  var clr = document.getElementById('trade-partner-clear');
-  if(clr) clr.style.display = 'none';
-  document.getElementById('trade-partner-list').style.display = 'none';
-  _updateTradeFlowVisibility();
-}
-
-// Yo'nalish dropdown — ikki davlat tanlanganda yashirinadi
-// (yo'nalish aniq: Eksportyor → Importyor = har doim X (eksport))
-function _updateTradeFlowVisibility(){
-  var primary = (document.getElementById('trade-country')||{}).value || '';
-  var partner = (document.getElementById('trade-partner-country')||{}).value || '';
-  var flowGroup = document.getElementById('trade-flow-group');
-  var flowSel = document.getElementById('trade-flow');
-  if(!flowGroup || !flowSel) return;
-  if(primary && partner){
-    flowGroup.style.display = 'none';
-    flowSel.value = 'X'; // Eksportyor → Importyor = eksport
-  } else {
-    flowGroup.style.display = '';
-  }
-}
-
 // Davlat kodi orqali toza nom (emoji/bayroqsiz) topish
 function _getTradeCountryNameByCode(code){
   if(!code) return '';
@@ -1809,6 +1537,7 @@ function _unCodeToFinderName(code){
 // Finder bo'limiga o'tmaydi — modal o'sha yerda ishlaydi
 // ═══════════════════════════════════════════════════════════════
 async function openTradeAtlasFromNavoi(hsCode, productName){
+  if(isTradeRegionView()){ toast('TradeAtlas qidiruvi uchun bitta eksportyor davlat tanlang','info'); return; }
   var hs = String(hsCode||'').replace(/\D/g,'');
   if(!hs){
     if(typeof toast === 'function') toast('⚠️ HS kod topilmadi','error');
@@ -2173,18 +1902,18 @@ function _navoiTaCardHtml(r, idx, modeIsExporter, hs, prod){
   var flag = (typeof _COUNTRY_FLAG_MAP !== 'undefined' && country && _COUNTRY_FLAG_MAP[country]) ? _COUNTRY_FLAG_MAP[country] : '🌍';
   var roleHtml = modeIsExporter
     ? '<div style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.05em;box-shadow:0 2px 4px rgba(5,150,105,.25)">📤 EKSPORTYOR</div>'
-    : '<div style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.05em;box-shadow:0 2px 4px rgba(124,58,237,.25)">📥 IMPORTYOR</div>';
+    : '<div style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;background:linear-gradient(135deg,#6C5CFF,#6C5CFF);color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.05em;box-shadow:0 2px 4px rgba(124,58,237,.25)">📥 IMPORTYOR</div>';
 
   // Counterpart (xaridor importyor) firmlar
   var counterFirms = Array.isArray(r._tradeAtlasCounterpartFirms) ? r._tradeAtlasCounterpartFirms : [];
   var counterToggleHtml = '';
   var counterListHtml = '';
   if(counterFirms.length){
-    counterToggleHtml = '<div onclick="_navoiTaToggleCounter('+idx+',this)" style="cursor:pointer;color:#7C3AED;font-size:.7rem;font-weight:700;margin-top:6px;display:inline-flex;align-items:center;gap:4px">'+
+    counterToggleHtml = '<div onclick="_navoiTaToggleCounter('+idx+',this)" style="cursor:pointer;color:#6C5CFF;font-size:.7rem;font-weight:700;margin-top:6px;display:inline-flex;align-items:center;gap:4px">'+
       '<span class="navoi-ta-arrow" style="display:inline-block;transition:transform .15s">▶</span>'+
       '<span>'+counterFirms.length+' ta '+(modeIsExporter?'importyor':'eksportyor')+'</span>'+
     '</div>';
-    counterListHtml = '<div id="navoiTaCounter'+idx+'" style="display:none;margin-top:6px;padding:8px;background:#FAF5FF;border-left:3px solid #7C3AED;border-radius:6px">'+
+    counterListHtml = '<div id="navoiTaCounter'+idx+'" style="display:none;margin-top:6px;padding:8px;background:#FAF5FF;border-left:3px solid #6C5CFF;border-radius:6px">'+
       '<div style="font-size:.6rem;color:#6B21A8;font-weight:700;letter-spacing:.04em;margin-bottom:4px;text-transform:uppercase">▼ BU '+(modeIsExporter?'EKSPORTYORDAN IMPORT':'IMPORTYORGA EKSPORT')+' QILGAN KOMPANIYALAR</div>';
     counterFirms.slice(0,10).forEach(function(cp){
       var cpName = String((cp && cp.name) || '—');
@@ -2197,7 +1926,7 @@ function _navoiTaCardHtml(r, idx, modeIsExporter, hs, prod){
       var dt = (cp && cp.lastDate) ? String(cp.lastDate).slice(0,10) : '';
       var meta = [qtyTxt,valTxt,dt?'📅 '+dt:''].filter(Boolean).join(' · ');
       counterListHtml += '<div style="font-size:.7rem;color:#5B21B6;line-height:1.45;padding:5px 6px;border-radius:5px">'+
-        '<b style="color:#7C3AED">'+(modeIsExporter?'Importyor':'Eksportyor')+'</b> '+
+        '<b style="color:#6C5CFF">'+(modeIsExporter?'Importyor':'Eksportyor')+'</b> '+
         '<b>'+cpName.replace(/</g,'&lt;')+'</b>'+(cpFlag?' '+cpFlag:'')+(cpCountry?' '+cpCountry.replace(/</g,'&lt;'):'')+
         (meta?'<div style="color:#9CA3AF;font-size:.62rem;margin-top:2px;margin-left:4px">· '+meta+'</div>':'')+
       '</div>';
@@ -2244,7 +1973,7 @@ function _navoiTaCardHtml(r, idx, modeIsExporter, hs, prod){
   function _statusRow(){
     return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap">'+
       '<span style="background:#FEF3C7;color:#92400E;padding:4px 10px;border-radius:8px;font-size:.65rem;font-weight:700;white-space:nowrap">● Yuborilmagan</span>'+
-      '<span title="TradeAtlas" style="background:linear-gradient(135deg,#1E3A8A,#1E40AF);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800">TA</span>'+
+      '<span title="TradeAtlas" style="background:linear-gradient(135deg,#2637E0,#3B4DFF);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800">TA</span>'+
       '<span title="AI" style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800">Ai</span>'+
       '<span title="Email" style="background:#EFF4FF;color:#3B82F6;width:28px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">📨</span>'+
       '<span title="Calendar" style="background:#F3F4F6;color:#6B7280;width:28px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">📅</span>'+
@@ -2265,7 +1994,7 @@ function _navoiTaCardHtml(r, idx, modeIsExporter, hs, prod){
 
   return '<div id="navoiTaCard'+idx+'" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1rem 1.2rem;display:grid;grid-template-columns:48px 1fr 200px auto;gap:1rem;align-items:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.04)">'+
     // Avatar
-    '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#A78BFA,#7C3AED);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem">'+initials+'</div>'+
+    '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#A78BFA,#6C5CFF);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem">'+initials+'</div>'+
     // Col 2: Main info (role badge, name, website, country, counterpart toggle)
     '<div style="min-width:0">'+
       '<div style="margin-bottom:5px">'+roleHtml+'</div>'+
@@ -2282,7 +2011,7 @@ function _navoiTaCardHtml(r, idx, modeIsExporter, hs, prod){
     '</div>'+
     // Col 3: Lead topish + HS badge
     '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px">'+
-      '<button onclick="_navoiTaSaveAndFindLead('+idx+',this)" style="background:linear-gradient(135deg,#7C3AED,#465fff);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:.78rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.35);white-space:nowrap">🔍 Lead topish</button>'+
+      '<button onclick="_navoiTaSaveAndFindLead('+idx+',this)" style="background:linear-gradient(135deg,#6C5CFF,#3B4DFF);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:.78rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.35);white-space:nowrap">🔍 Lead topish</button>'+
       '<div>'+hsBadge+'</div>'+
     '</div>'+
     // Col 4: Status rows (har lead uchun 1 row)
@@ -2541,93 +2270,14 @@ window._navoiTaSaveOne = _navoiTaSaveOne;
 window._navoiTaSaveAll = _navoiTaSaveAll;
 window._navoiTaCloseModal = _navoiTaCloseModal;
 
-// Eksportyor va importyor davlatlarni almashtirish
-function swapTradeCountries(){
-  var primaryCode = (document.getElementById('trade-country')||{}).value || '';
-  var partnerCode = (document.getElementById('trade-partner-country')||{}).value || '';
-  if(!primaryCode && !partnerCode){
-    if(typeof toast === 'function') toast('Avval davlat tanlang','error');
-    return;
-  }
-  // Toza nomlarni KOD orqali olish (regex emoji'ni kesishda buzilmaydi)
-  var primaryName = _getTradeCountryNameByCode(primaryCode);
-  var partnerName = _getTradeCountryNameByCode(partnerCode);
-
-  if(primaryCode && !partnerCode){
-    // primary -> partner
-    if(typeof selectTradePartnerCountry === 'function') selectTradePartnerCountry(primaryCode, primaryName);
-    if(typeof setTradeCountrySelection === 'function') setTradeCountrySelection('', '');
-  } else if(!primaryCode && partnerCode){
-    // partner -> primary
-    if(typeof setTradeCountrySelection === 'function') setTradeCountrySelection(partnerCode, partnerName);
-    if(typeof clearTradePartnerCountry === 'function') clearTradePartnerCountry();
-  } else {
-    // Ikkalasi bor — joyini almashtiramiz
-    if(typeof setTradeCountrySelection === 'function') setTradeCountrySelection(partnerCode, partnerName);
-    if(typeof selectTradePartnerCountry === 'function') selectTradePartnerCountry(primaryCode, primaryName);
-  }
-  _updateTradeFlowVisibility();
-  if(typeof toast === 'function') toast('🔄 Davlatlar almashtirildi','info');
-}
-
-// Tashqarida bosilganda partner dropdown yopiladi
-document.addEventListener('click', function(e){
-  var wrap = document.getElementById('trade-partner-wrap');
-  if(wrap && !wrap.contains(e.target)){
-    var list = document.getElementById('trade-partner-list');
-    if(list) list.style.display = 'none';
-    var inp = document.getElementById('trade-partner-search');
-    var label = document.getElementById('trade-partner-label');
-    if(inp && label){
-      if(document.getElementById('trade-partner-country').value){
-        label.style.color = 'var(--text)';
-      } else {
-        label.textContent = '🔍 Hamkor davlat (ixtiyoriy)';
-        label.style.color = 'var(--text3)';
-      }
-      inp.style.color = 'transparent';
-    }
-  }
-});
-
-// Click tashqarida yopish
-document.addEventListener('click', function(e){
-  var wrap = document.getElementById('trade-country-wrap');
-  if(wrap && !wrap.contains(e.target)){
-    document.getElementById('trade-country-list').style.display = 'none';
-    var inp = document.getElementById('trade-country-search');
-    var label = document.getElementById('trade-country-label');
-    // Agar davlat tanlangan bo'lsa — nomni ko'rsatish
-    if(inp && document.getElementById('trade-country').value){
-      label.style.color = 'var(--text)';
-    } else {
-      label.textContent = '🔍 Davlat tanlang...';
-      label.style.color = 'var(--text3)';
-    }
-    inp.style.color = 'transparent';
-  }
-});
-
 // Klaviaturada harf yozganda avtomatik country search'ga focus
 document.addEventListener('keydown', function(e){
   if(typeof currentPage==='undefined' || currentPage !== 'trade') return;
   var active = document.activeElement;
   if(active && (active.tagName==='INPUT' || active.tagName==='TEXTAREA' || active.tagName==='SELECT')) return;
   if(e.key && e.key.length === 1 && /[a-zA-Z0-9']/.test(e.key)){
-    var searchInput = document.getElementById('trade-country-search');
-    if(searchInput){
-      searchInput.value = '';
-      searchInput.focus();
-      searchInput.style.color = 'transparent';
-      document.getElementById('trade-country-label').textContent = '';
-      // Harf qo'shiladi focus'dan keyin
-      setTimeout(function(){
-        searchInput.value = e.key;
-        showTradeCountries();
-        filterTradeCountries();
-      }, 10);
-      e.preventDefault();
-    }
+    openTradePicker('country', e.key);
+    e.preventDefault();
   }
 });
 
@@ -2682,24 +2332,6 @@ function saveSettingsPatch(patch){
   if(!DB.settings) DB.settings = {};
   Object.keys(patch||{}).forEach(function(key){ DB.settings[key] = patch[key]; });
   if(typeof fbSaveSettings==='function') fbSaveSettings(DB.settings);
-}
-
-function setTradeCountrySelection(code, name){
-  var searchEl = document.getElementById('trade-country-search');
-  var labelEl = document.getElementById('trade-country-label');
-  var hiddenEl = document.getElementById('trade-country');
-  var listEl = document.getElementById('trade-country-list');
-  if(hiddenEl) hiddenEl.value = code||'';
-  if(searchEl){
-    searchEl.value = name||'';
-    searchEl.style.color = 'transparent';
-  }
-  if(labelEl){
-    labelEl.textContent = name ? ('📤 ' + name) : '🔍 Eksportyor davlat tanlang...';
-    labelEl.style.color = name ? 'var(--text)' : 'var(--text3)';
-  }
-  if(listEl) listEl.style.display = 'none';
-  if(typeof _updateTradeFlowVisibility === 'function') _updateTradeFlowVisibility();
 }
 
 function buildTradeSnapshotId(countryCode, year, flow, hsLevel, hsFilter, partnerCode){
@@ -2870,7 +2502,7 @@ function formatTariffCell(hsCode){
   if(!info){
     return '<span style="color:var(--text3);font-size:.58rem">—</span>';
   }
-  var badgeColor = info.type === 'AHS' ? '#7c3aed' : '#f59e0b';
+  var badgeColor = info.type === 'AHS' ? '#6C5CFF' : '#f59e0b';
   var title = (info.type === 'AHS' ? 'Applied tariff (Uzbekistan)' : 'MFN tariff (World)') + ' • ' + (info.productName||info.productCode||'');
   return '<div title="'+String(title).replace(/"/g,'&quot;')+'"><span style="display:inline-block;background:'+badgeColor+';color:#fff;padding:2px 8px;border-radius:999px;font-size:.55rem;font-weight:700">'+info.rate.toFixed(2)+'%</span><div style="font-size:.52rem;color:var(--text3);margin-top:3px">'+info.type+'</div></div>';
 }
@@ -3028,7 +2660,7 @@ function renderTradeSubTabs(countryName){
   var iconList = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
   tabs.innerHTML =
     '<button class="trade-subtab '+(_tradeViewMode==='navoi'?'active':'')+'" onclick="setTradeViewMode(\'navoi\')">'+iconNavoi+'Navoiy viloyatida ishlab chiqariladigan mahsulotlar ('+navoiCount+' | '+formatTradeMoney(navoiTotalValue)+')</button>'+
-    '<button class="trade-subtab '+(_tradeViewMode==='uzexport'?'active':'')+'" onclick="setTradeViewMode(\'uzexport\')">'+iconExport+'O\'zbekistondan '+(countryName||'shu davlatga')+' eksport bo\'lgan ('+exportCount+')</button>'+
+    (isTradeRegionView() ? '' : '<button class="trade-subtab '+(_tradeViewMode==='uzexport'?'active':'')+'" onclick="setTradeViewMode(\'uzexport\')">'+iconExport+'O\'zbekistondan '+(countryName||'shu davlatga')+' eksport bo\'lgan ('+exportCount+')</button>')+
     '<button class="trade-subtab '+(_tradeViewMode==='market'?'active':'')+'" onclick="setTradeViewMode(\'market\')">'+iconList+'Mahsulotlar ro\'yxati ('+marketCount+')</button>';
 }
 
@@ -3157,6 +2789,7 @@ function getTradeSnapshot(countryCode, year, flow, hsLevel, hsFilter, partnerCod
 function restoreTradeSnapshot(snapshot, quiet){
   var snapshotRows = getTradeSnapshotRows(snapshot);
   if(!snapshot || !snapshotRows.length) return false;
+  closeTradeRegion();
   setTradeCountrySelection(snapshot.countryCode||'', snapshot.countryName||'');
   // Partner davlatni ham qaytaramiz (agar saqlangan bo'lsa)
   if(snapshot.partnerCode && typeof selectTradePartnerCountry === 'function'){
@@ -3226,8 +2859,7 @@ function saveTradeSnapshot(countryName, year, flow, hsLevel, hsFilter, partnerCo
     partnerCode = _pe ? (_pe.value || '').trim() : '';
   }
   if(typeof partnerName === 'undefined'){
-    var _pl = document.getElementById('trade-partner-label');
-    partnerName = _pl ? String(_pl.textContent || '').replace(/^🤝\s*/, '').trim() : '';
+    partnerName = _getTradeCountryNameByCode(partnerCode);
   }
   var allRows = _tradeData.map(function(r){
     return {h:r.hsCode||'', d:r.description||'', v:Number(r.value||0)||0, w:Number(r.weight||0)||0};
@@ -3250,6 +2882,7 @@ function saveTradeSnapshot(countryName, year, flow, hsLevel, hsFilter, partnerCo
     flow: String(flow||'M'),
     hsLevel: String(hsLevel||'4'),
     hsFilter: hsFilter||'',
+    hasAllChapters: hsLevel === '2',
     source: _tradeSource||'UN Comtrade',
     totalValue: Number((_tradeMeta&&_tradeMeta.totalValue)||0)||0,
     isPartial: !!(_tradeMeta&&_tradeMeta.isPartial),
@@ -3294,6 +2927,8 @@ function restoreLastTradeSnapshot(){
 }
 
 async function loadGlobalTradeData(){
+  if(isTradeRegionSearch()) return loadTradeRegion();
+  closeTradeRegion();
   var countryCode = document.getElementById('trade-country').value;
   if(!countryCode){ toast('⚠️ Davlat tanlang','error'); return; }
   var year = document.getElementById('trade-year').value;
@@ -3304,11 +2939,7 @@ async function loadGlobalTradeData(){
   // Hamkor davlat (partner) — bo'sh bo'lsa World (0)
   var partnerEl = document.getElementById('trade-partner-country');
   var partnerCode = partnerEl ? (partnerEl.value || '').trim() : '';
-  var partnerLabelEl = document.getElementById('trade-partner-label');
-  var partnerName = '';
-  if(partnerCode && partnerLabelEl){
-    partnerName = String(partnerLabelEl.textContent || '').replace(/^🤝\s*/, '').trim();
-  }
+  var partnerName = _getTradeCountryNameByCode(partnerCode);
   // Partner tanlangan bo'lsa — mahsulot bo'yicha breakdown (AG6) majburiy
   if(partnerCode && hsLevel === 'all'){ hsLevel = '6'; }
   var flowName = flow==='M'?'Import':'Export';
@@ -3333,6 +2964,10 @@ async function loadGlobalTradeData(){
     } catch(_e){ /* silent */ }
   }
   var savedSnapshot = getTradeSnapshot(countryCode, year, flow, hsLevel, hsFilter, partnerCode);
+  // Eski 2-raqamli nusxalar 200 qatorda kesilgan bo'lishi mumkin — ularni qayta yuklaymiz
+  var isChapterSearch = hsLevel === '2' && !hsFilter;
+  var apiHs = isChapterSearch ? TRADE_HS_CHAPTERS.join(',') : hsFilter;
+  if(isChapterSearch && savedSnapshot && !savedSnapshot.hasAllChapters) savedSnapshot = null;
   if(savedSnapshot){
     restoreTradeSnapshot(savedSnapshot, false);
     return;
@@ -3388,7 +3023,7 @@ async function loadGlobalTradeData(){
     // ═══ SOURCE 1: UN Comtrade (Netlify proxy) ═══
     document.getElementById('tradeLoadingText').textContent = '🌐 UN Comtrade orqali...';
     try {
-      var _tradeUrl = BASE+'/api/trade?reporter='+encodeURIComponent(countryCode)+'&year='+encodeURIComponent(year)+'&flow='+encodeURIComponent(flow)+'&level='+encodeURIComponent(hsLevel)+(hsFilter?'&hs='+encodeURIComponent(hsFilter):'')+(partnerCode?'&partner='+encodeURIComponent(partnerCode):'')+(comtradeKey?'&key='+encodeURIComponent(comtradeKey):'');
+      var _tradeUrl = BASE+'/api/trade?reporter='+encodeURIComponent(countryCode)+'&year='+encodeURIComponent(year)+'&flow='+encodeURIComponent(flow)+'&level='+encodeURIComponent(hsLevel)+(apiHs?'&hs='+encodeURIComponent(apiHs):'')+(partnerCode?'&partner='+encodeURIComponent(partnerCode):'')+(comtradeKey?'&key='+encodeURIComponent(comtradeKey):'');
       console.log('[loadGlobalTradeData] fetch URL:', _tradeUrl);
       var r1 = await fetch(_tradeUrl);
       if(r1.ok){
@@ -3399,7 +3034,7 @@ async function loadGlobalTradeData(){
           _tradeMeta = {
             totalValue:Number(j1.total_value||0)||null,
             isPartial:!!j1.is_partial,
-            hsFilter:j1.hs_filter||hsFilter,
+            hsFilter:hsFilter,
             requestedLevel:j1.requested_level||hsLevel,
             requestedCmdCode:j1.requested_cmd_code||'',
             maxRecords:Number(j1.max_records||0)||0
@@ -3421,7 +3056,7 @@ async function loadGlobalTradeData(){
         var _vby = _vbFallbackYears[_vbi];
         document.getElementById('tradeLoadingText').textContent = '🌐 UN Comtrade ('+_vby+'-yil)...';
         try {
-          var _vbUrl = BASE+'/api/trade?reporter='+encodeURIComponent(countryCode)+'&year='+encodeURIComponent(_vby)+'&flow='+encodeURIComponent(flow)+'&level='+encodeURIComponent(hsLevel)+(hsFilter?'&hs='+encodeURIComponent(hsFilter):'')+(partnerCode?'&partner='+encodeURIComponent(partnerCode):'')+(comtradeKey?'&key='+encodeURIComponent(comtradeKey):'');
+          var _vbUrl = BASE+'/api/trade?reporter='+encodeURIComponent(countryCode)+'&year='+encodeURIComponent(_vby)+'&flow='+encodeURIComponent(flow)+'&level='+encodeURIComponent(hsLevel)+(apiHs?'&hs='+encodeURIComponent(apiHs):'')+(partnerCode?'&partner='+encodeURIComponent(partnerCode):'')+(comtradeKey?'&key='+encodeURIComponent(comtradeKey):'');
           var _vbr = await fetch(_vbUrl);
           if(_vbr.ok){
             var _vbj = await _vbr.json();
@@ -3432,7 +3067,7 @@ async function loadGlobalTradeData(){
               _tradeMeta = {
                 totalValue:Number(_vbj.total_value||0)||null,
                 isPartial:!!_vbj.is_partial,
-                hsFilter:_vbj.hs_filter||hsFilter,
+                hsFilter:hsFilter,
                 requestedLevel:_vbj.requested_level||hsLevel,
                 requestedCmdCode:_vbj.requested_cmd_code||'',
                 maxRecords:Number(_vbj.max_records||0)||0,
@@ -3790,8 +3425,8 @@ function renderTradeResults(countryName, flowName, year, hsFilter){
   document.getElementById('tradeKpis').innerHTML =
     '<div class="kpi-card c1"><div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" fill="currentColor"/></svg></div><div class="kpi-card-body"><div class="kpi-label">Jami '+flowName+'</div><div class="kpi-val">'+formatTradeMoney(totalValue)+'</div></div></div>'+
     '<div class="kpi-card c2"><div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 2H4c-1 0-2 .9-2 2v3.01c0 .72.43 1.34 1 1.69V20c0 1.1 1.1 2 2 2h14c.9 0 2-.9 2-2V8.7c.57-.35 1-.97 1-1.69V4c0-1.1-1-2-2-2zm-5 12H9v-2h6v2zm5-7H4V4h16v3z" fill="currentColor"/></svg></div><div class="kpi-card-body"><div class="kpi-label">Mahsulot turlari</div><div class="kpi-val">'+data.length+'</div></div></div>'+
-    '<div class="kpi-card c3"><div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" fill="currentColor"/></svg></div><div class="kpi-card-body"><div class="kpi-label">Eng katta</div><div class="kpi-val" style="font-size:.6rem">'+translateHS(topProduct.hsCode,topProduct.description).slice(0,25)+'</div></div></div>'+
-    '<div class="kpi-card c4"><div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z" fill="currentColor"/></svg></div><div class="kpi-card-body"><div class="kpi-label">Jami og\'irlik</div><div class="kpi-val">'+(totalWeight>=1e9?(totalWeight/1e9).toFixed(0)+'Kt':totalWeight>=1e6?(totalWeight/1e6).toFixed(0)+'t':(totalWeight/1e3).toFixed(0)+'kg')+'</div></div></div>';
+    '<div class="kpi-card c3"><div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" fill="currentColor"/></svg></div><div class="kpi-card-body"><div class="kpi-label">Eng katta</div><div class="kpi-val kpi-text">'+escHtml(translateHS(topProduct.hsCode,topProduct.description).replace(/ \(.*$/,'').slice(0,45))+'</div></div></div>'+
+    '<div class="kpi-card c4"><div class="kpi-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z" fill="currentColor"/></svg></div><div class="kpi-card-body"><div class="kpi-label">Jami og\'irlik</div><div class="kpi-val">'+(!totalWeight?'—':totalWeight>=1e9?(totalWeight/1e9).toFixed(0)+'Kt':totalWeight>=1e6?(totalWeight/1e6).toFixed(0)+'t':(totalWeight/1e3).toFixed(0)+'kg')+'</div></div></div>';
 
   // Chart — top 20
   var top20 = data.slice(0,20);
@@ -3803,7 +3438,7 @@ function renderTradeResults(countryName, flowName, year, hsFilter){
   document.getElementById('tradeChartArea').innerHTML = top20.map(function(r,i){
     var pct = Math.max(r.value/maxVal*100, 2);
     var valStr = formatTradeMoney(r.value);
-    var colors = ['#4361EE','#059669','#F59E0B','#EF233C','#8B5CF6','#14B8A6','#F97316','#EC4899','#6366F1','#10B981'];
+    var colors = ['#3B4DFF','#059669','#F59E0B','#EF233C','#8B5CF6','#14B8A6','#F97316','#EC4899','#6366F1','#10B981'];
     var color = colors[i%colors.length];
     var label = translateHS(r.hsCode, r.description);
     // Separate Uzbek category tag from English description
@@ -3848,8 +3483,9 @@ function renderTradeResults(countryName, flowName, year, hsFilter){
   _tradeViewMode = _tradeViewMode || 'market';
   document.getElementById('tradeTableCard').style.display = 'block';
   renderTradeListView(countryName, flowName, year);
-  ensureUzExportDataLoaded(document.getElementById('trade-country').value, countryName, year, document.getElementById('trade-hs-level').value, hsFilter);
-  ensureTradeTariffLoaded(document.getElementById('trade-country').value, countryName, year);
+  // Mintaqada tarif va O'zbekiston eksporti bitta davlatga bog'lanmaydi
+  if(!isTradeRegionView()) ensureUzExportDataLoaded(document.getElementById('trade-country').value, countryName, year, document.getElementById('trade-hs-level').value, hsFilter);
+  if(!isTradeRegionView()) ensureTradeTariffLoaded(document.getElementById('trade-country').value, countryName, year);
 
   var navProducts = (DB.products||[]);
   var matchCount = data.filter(function(r){
@@ -4206,7 +3842,7 @@ function getEntrepreneurTgStatusMeta(ent, tgCooldown){
     if(ent.tgReplyText) replyTitle += ' — ' + ent.tgReplyText.slice(0, 120);
     return {
       icon: ent.tgReplySeen ? '💬' : '🆕',
-      color: ent.tgReplySeen ? '#2563EB' : '#7C3AED',
+      color: ent.tgReplySeen ? '#2563EB' : '#6C5CFF',
       title: replyTitle,
       action: 'reply'
     };
@@ -4245,7 +3881,7 @@ function getEntrepreneurTgStatusMeta(ent, tgCooldown){
 function renderEntrepreneurTgStatusHtml(ent, tgMeta){
   if(tgMeta && tgMeta.action === 'reply'){
     return '<button class="btn btn-sm" onclick="showEntrepreneurReply(\''+ent.id+'\')" '+
-      'style="background:'+(ent.tgReplySeen?'rgba(37,99,235,.12)':'rgba(124,58,237,.12)')+';color:'+(ent.tgReplySeen?'#2563EB':'#7C3AED')+';border:1px solid rgba(37,99,235,.18);font-size:.58rem;padding:2px 6px" '+
+      'style="background:'+(ent.tgReplySeen?'rgba(37,99,235,.12)':'rgba(124,58,237,.12)')+';color:'+(ent.tgReplySeen?'#2563EB':'#6C5CFF')+';border:1px solid rgba(37,99,235,.18);font-size:.58rem;padding:2px 6px" '+
       'title="'+tgEscapeAttr(tgMeta.title)+'">'+tgMeta.icon+'</button>';
   }
   return '<span style="color:'+tgMeta.color+'" title="'+tgEscapeAttr(tgMeta.title)+'">'+tgMeta.icon+'</span>';
@@ -4622,18 +4258,6 @@ var SECTOR_KEYWORDS = {
 
 function renderEntrepreneurs(){
   var list = DB.entrepreneurs||[];
-  if(!list.length){
-    var fallbackEntrepreneurs = getLocalCollectionBackup('entrepreneurs');
-    if(!fallbackEntrepreneurs.length){
-      fallbackEntrepreneurs = (getDefaultDB().entrepreneurs||[]).map(function(item){ return Object.assign({}, item); });
-    }
-    if(fallbackEntrepreneurs.length){
-      DB.entrepreneurs = fallbackEntrepreneurs;
-      list = DB.entrepreneurs;
-      setLocalCollectionBackup('entrepreneurs', list);
-      if(typeof fbSaveCollection==='function') fbSaveCollection('entrepreneurs', list);
-    }
-  }
   var tgCooldown = getTgCooldownInfo();
   var el = document.getElementById('entr-count');
   if(el) el.textContent = list.length;
@@ -4662,13 +4286,13 @@ function renderEntrepreneurs(){
     var checked = hasSavedSelection ? _entrSelectedIds.indexOf(String(e.id)) !== -1 : !!e.matchedForum;
     var nameCell = '<span id="nm-display-'+e.id+'" style="cursor:pointer" onclick="editEntName(\''+e.id+'\')" title="Bosib tahrirlang"><b>'+escHtml(e.name||'—')+'</b> ✏️</span>'+
       '<div id="nm-edit-'+e.id+'" style="display:none;align-items:center;gap:4px;flex-wrap:wrap">'+
-        '<input style="width:220px;padding:2px 6px;font-size:.72rem;border:1px solid #4361EE;border-radius:4px" id="nm-input-'+e.id+'" value="'+tgEscapeAttr(e.name||'')+'" placeholder="Ism / Kompaniya" onkeydown="if(event.key===\'Enter\')saveEntName(\''+e.id+'\')">'+
+        '<input style="width:220px;padding:2px 6px;font-size:.72rem;border:1px solid #3B4DFF;border-radius:4px" id="nm-input-'+e.id+'" value="'+tgEscapeAttr(e.name||'')+'" placeholder="Ism / Kompaniya" onkeydown="if(event.key===\'Enter\')saveEntName(\''+e.id+'\')">'+
         '<button onclick="saveEntName(\''+e.id+'\')" style="background:#059669;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:.6rem;cursor:pointer">💾</button>'+
       '</div>';
     var phoneCell = e.phone ?
       '<span id="ph-display-'+e.id+'" style="cursor:pointer" onclick="editEntPhone(\''+e.id+'\')" title="Bosib tahrirlang">'+e.phone+' ✏️</span>' :
       '<button class="btn btn-sm" onclick="editEntPhone(\''+e.id+'\')" style="background:#F59E0B;color:#fff;border:none;font-size:.6rem;padding:2px 8px">📞 Qo\'shish</button>';
-    var phoneEdit = '<div id="ph-edit-'+e.id+'" style="display:none"><input style="width:120px;padding:2px 4px;font-size:.7rem;border:1px solid #4361EE;border-radius:4px" id="ph-input-'+e.id+'" value="'+(e.phone||'')+'" placeholder="+998..." onkeydown="if(event.key===\'Enter\')saveEntPhone(\''+e.id+'\')"><button onclick="saveEntPhone(\''+e.id+'\')" style="background:#059669;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:.6rem;margin-left:2px;cursor:pointer">💾</button></div>';
+    var phoneEdit = '<div id="ph-edit-'+e.id+'" style="display:none"><input style="width:120px;padding:2px 4px;font-size:.7rem;border:1px solid #3B4DFF;border-radius:4px" id="ph-input-'+e.id+'" value="'+(e.phone||'')+'" placeholder="+998..." onkeydown="if(event.key===\'Enter\')saveEntPhone(\''+e.id+'\')"><button onclick="saveEntPhone(\''+e.id+'\')" style="background:#059669;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:.6rem;margin-left:2px;cursor:pointer">💾</button></div>';
     return '<tr'+(e.matchedForum?' style="background:rgba(5,150,105,.04)"':'')+'>'+
       '<td><input type="checkbox" class="entr-check" data-id="'+e.id+'" '+(checked?'checked':'')+' onchange="updateEntrepreneurSelectedCount()"></td>'+
       '<td>'+(i+1)+'</td>'+
@@ -4677,7 +4301,7 @@ function renderEntrepreneurs(){
       '<td style="font-size:.75rem">'+phoneCell+phoneEdit+'</td>'+
       '<td style="font-size:.7rem">'+(e.sector||'—')+'</td>'+
       '<td style="font-size:.7rem;font-weight:700;color:#059669">'+(e.projectValue?'$'+e.projectValue+'M':'—')+'</td>'+
-      '<td style="font-size:.6rem;color:#4361EE">'+(e.matchedForum||'—')+'</td>'+
+      '<td style="font-size:.6rem;color:#3B4DFF">'+(e.matchedForum||'—')+'</td>'+
       '<td style="font-size:.65rem">'+stIcon+'</td>'+
       '<td style="font-size:.72rem;min-width:90px">'+replyBadge+'</td>'+
       '<td style="white-space:nowrap">'+
@@ -5050,11 +4674,14 @@ async function autoMatchAndNotify(importedCount){
   if(batch.message) toast(batch.message, batch.stopped?'error':'info');
 }
 
-function deleteEntrepreneur(id){
-  DB.entrepreneurs=(DB.entrepreneurs||[]).filter(function(e){return e.id!==id;});
-  setLocalCollectionBackup('entrepreneurs', DB.entrepreneurs||[]);
-  if(typeof fbDelete==='function') fbDelete('entrepreneurs',id);
+async function deleteEntrepreneur(id){
+  var ent=(DB.entrepreneurs||[]).find(function(e){return String(e.id)===String(id);});
+  if(!ent || !confirm('"'+(ent.name||'Tadbirkor')+'" o\'chirilsinmi?')) return;
+  if(typeof fbDelete==='function' && !(await fbDelete('entrepreneurs',id))) return;
+  DB.entrepreneurs=(DB.entrepreneurs||[]).filter(function(e){return String(e.id)!==String(id);});
+  setLocalCollectionBackup('entrepreneurs', DB.entrepreneurs);
   renderEntrepreneurs();
+  toast('🗑 Tadbirkor o\'chirildi');
 }
 
 function matchForumsToEntrepreneurs(){
@@ -5137,7 +4764,7 @@ function showForumEntrepreneurs(forumNom){
         var tgMeta = getEntrepreneurTgStatusMeta(e, tgCooldown);
         var st = renderEntrepreneurTgStatusHtml(e, tgMeta);
         var actionBtns = '<button class="btn btn-sm" onclick="checkSingleTelegramReply(\''+e.id+'\')" style="background:#2563EB;color:#fff;border:none;font-size:.55rem;padding:2px 6px;margin-right:2px" title="Telegram javobini tekshirish">💬</button>' +
-          (e.tgReplyText ? '<button class="btn btn-sm" onclick="showEntrepreneurReply(\''+e.id+'\')" style="background:#7C3AED;color:#fff;border:none;font-size:.55rem;padding:2px 6px" title="Telegram javobini ko\'rish">👁</button>' : '');
+          (e.tgReplyText ? '<button class="btn btn-sm" onclick="showEntrepreneurReply(\''+e.id+'\')" style="background:#6C5CFF;color:#fff;border:none;font-size:.55rem;padding:2px 6px" title="Telegram javobini ko\'rish">👁</button>' : '');
         return '<tr><td>'+(i+1)+'</td><td><b>'+e.name+'</b></td><td style="font-size:.65rem">'+(e.district||'—')+'</td><td>'+(e.phone||'—')+'</td><td style="font-size:.65rem">'+e.sector+'</td><td>'+st+'</td><td>'+actionBtns+'</td></tr>';
       }).join('')+'</tbody></table>';
   }
@@ -5193,10 +4820,10 @@ function checkForumAlerts(){
   el.style.display='block';
   el.innerHTML='<div class="tcard" style="padding:.8rem"><div style="font-size:.8rem;font-weight:700;color:var(--text);margin-bottom:.5rem">🔔 Yaqinlashib kelayotgan forumlar (bosing → mos tadbirkorlar)</div>'+
     alerts.sort(function(a,b){return a.days-b.days;}).map(function(a){
-      return '<div onclick="showForumEntrepreneurs(\''+a.nom.replace(/'/g,'')+'\')" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border-radius:8px;margin-bottom:4px;font-size:.75rem;cursor:pointer;transition:all .15s;border:1px solid var(--border)" onmouseover="this.style.background=\'rgba(67,97,238,.08)\';this.style.borderColor=\'#4361EE\'" onmouseout="this.style.background=\'var(--bg2)\';this.style.borderColor=\'var(--border)\'">'+
+      return '<div onclick="showForumEntrepreneurs(\''+a.nom.replace(/'/g,'')+'\')" style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border-radius:8px;margin-bottom:4px;font-size:.75rem;cursor:pointer;transition:all .15s;border:1px solid var(--border)" onmouseover="this.style.background=\'rgba(59,77,255,.08)\';this.style.borderColor=\'#3B4DFF\'" onmouseout="this.style.background=\'var(--bg2)\';this.style.borderColor=\'var(--border)\'">'+
         '<span>'+a.urgency+'</span>'+
         '<span style="flex:1"><b>'+a.nom.slice(0,40)+'</b> — '+a.sana+'</span>'+
-        '<span style="color:#4361EE;font-weight:700">'+a.days+' kun</span>'+
+        '<span style="color:#3B4DFF;font-weight:700">'+a.days+' kun</span>'+
         '<span style="background:'+(a.matches>0?'#059669':'var(--text3)')+';color:#fff;padding:2px 8px;border-radius:10px;font-size:.6rem;font-weight:700">'+a.matches+' ta tadbirkor</span>'+
         '<span style="font-size:.8rem">→</span>'+
       '</div>';
@@ -5243,9 +4870,9 @@ async function sendTelegramForForum(forumNom, forumSana){
    ═══════════════════════════════════════════════════════════════ */
 
 /* ═══ PPTX GENERATOR — Template Cloning via JSZip ═══ */
+var PPTX_TEMPLATE_URL = ''; // Sozlamalarda kiritilgan havola (bo'lsa birinchi sinaladi)
 var PPTX_TEMPLATE_URLS = [
   'https://navoiy-api-proxy.vercel.app/template.pptx',
-  'https://investnavoi.github.io/investitsiya/template_english.pptx',
   './template_english.pptx'
 ];
 var _pptxTemplateCache = null;
@@ -5253,9 +4880,11 @@ var _pptxTemplateCache = null;
 async function fetchPptxTemplate(){
   if(_pptxTemplateCache) return _pptxTemplateCache;
   toast('📥 Template yuklanmoqda (faqat 1 marta)...');
-  for(var i=0; i<PPTX_TEMPLATE_URLS.length; i++){
+  var customUrl = PPTX_TEMPLATE_URL || (window._apiKeys||{}).pptx_url || '';
+  var templateUrls = (customUrl ? [customUrl] : []).concat(PPTX_TEMPLATE_URLS);
+  for(var i=0; i<templateUrls.length; i++){
     try {
-      var resp = await fetch(PPTX_TEMPLATE_URLS[i]);
+      var resp = await fetch(templateUrls[i]);
       if(resp.ok){
         _pptxTemplateCache = await resp.arrayBuffer();
         toast('✅ Template yuklandi! ('+Math.round(_pptxTemplateCache.byteLength/1024)+'KB)');
@@ -5405,25 +5034,29 @@ function uploadPptxTemplate(){
 
 
 
-function deleteProduct(id){
+async function deleteProduct(id){
+  var product = (DB.products||[]).find(function(p){return p.id==id;});
+  if(!product || !confirm('"'+(product.name_uz||product.name_en||'Mahsulot')+'" o\'chirilsinmi?')) return;
+  if(typeof fbDelete==='function' && !(await fbDelete('products', id))) return;
   DB.products = (DB.products||[]).filter(function(p){return p.id!=id;});
-  if(typeof fbDelete==='function') fbDelete('products', id);
   renderProducts();
-  toast('🗑 Mahsulot o\'chirildi va Firebase\'dan ham o\'chirildi');
+  toast('🗑 Mahsulot o\'chirildi');
 }
 
-function deleteRawMaterial(id){
+async function deleteRawMaterial(id){
+  var raw = (DB.rawMaterials||[]).find(function(r){return r.id==id;});
+  if(!raw) return;
   // O'chirish oldidan shu xomashyoga tegishli mahsulotlarni ham o'chirish
   var relatedProducts = (DB.products||[]).filter(function(p){return p.raw_id==id;});
-  if(relatedProducts.length > 0){
-    if(!confirm(relatedProducts.length + ' ta mahsulot ham o\'chiriladi. Davom etsinmi?')) return;
-    relatedProducts.forEach(function(p){
-      if(typeof fbDelete==='function') fbDelete('products', p.id);
-    });
-    DB.products = (DB.products||[]).filter(function(p){return p.raw_id!=id;});
+  var rawLabel = '"'+(raw.name_uz||raw.name_en||'Xomashyo')+'"';
+  if(!confirm(rawLabel + (relatedProducts.length ? ' va unga tegishli '+relatedProducts.length+' ta mahsulot' : '') + ' o\'chirilsinmi?')) return;
+  if(typeof fbDelete==='function'){
+    var results = await Promise.all(relatedProducts.map(function(p){ return fbDelete('products', p.id); }));
+    var deletedIds = relatedProducts.filter(function(_p, i){ return results[i]; }).map(function(p){ return String(p.id); });
+    DB.products = (DB.products||[]).filter(function(p){ return deletedIds.indexOf(String(p.id)) === -1; });
+    if(deletedIds.length !== relatedProducts.length || !(await fbDelete('rawMaterials', id))){ renderProducts(); return; }
   }
   DB.rawMaterials = (DB.rawMaterials||[]).filter(function(r){return r.id!=id;});
-  if(typeof fbDelete==='function') fbDelete('rawMaterials', id);
   renderProducts();
   toast('🗑 Xomashyo va uning mahsulotlari o\'chirildi');
 }

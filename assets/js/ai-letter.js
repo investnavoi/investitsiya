@@ -907,7 +907,7 @@ var CORPORATE_INCOME_TAX_RATES = {
   'Kyrgyzstan':    { value: 10,   year: 2024, source: 'STS Kyrgyzstan' },
   'Tajikistan':    { value: 18,   year: 2024, source: 'STC Tajikistan (13% for production)' },
   'Turkmenistan':  { value: 20,   year: 2024, source: 'PwC estimate' },
-  'Uzbekistan':    { value: 12,   year: 2025, source: 'STC Uzbekistan (standard rate; 0% in FEZ for tax-holiday period)' },
+  'Uzbekistan':    { value: 15,   year: 2026, source: 'PwC Tax Summaries (standard rate; 0% in FEZ for tax-holiday period)' },
   // Sharqiy Osiyo
   'China':         { value: 25,   year: 2024, source: 'OECD/SAT (15% for high-tech)' },
   'Japan':         { value: 29.7, year: 2024, source: 'OECD/NTA (Combined national+local)' },
@@ -1141,7 +1141,7 @@ async function _fetchMissingMetricsViaOpenAI(data){
 
     var aiResult = await callOpenAI(
       [{ role: 'user', content: prompt }],
-      { model: OPENAI_MODEL_SEARCH || 'gpt-4o-search-preview', webSearch: true, maxTokens: 600 }
+      { model: OPENAI_MODEL_SEARCH, webSearch: true, maxTokens: 600 }
     );
     var rawText = (aiResult && aiResult.content) || '';
     var jsonMatch = rawText.match(/\{[\s\S]*?\}/);
@@ -1306,7 +1306,7 @@ async function fetchOfficialAiTariffSummary(comp, analysis){
       '}';
     var tariffAiResult = await callOpenAI(
       [{ role: 'user', content: deepPrompt }],
-      { model: OPENAI_MODEL_SEARCH || 'gpt-4o-search-preview', webSearch: true, maxTokens: 600 }
+      { model: OPENAI_MODEL_SEARCH, webSearch: true, maxTokens: 600 }
     );
     var rawTariff = (tariffAiResult && tariffAiResult.content) || '';
     var jsonMatch = rawTariff.match(/\{[\s\S]*?\}/);
@@ -1496,7 +1496,7 @@ function getAiMetricDescriptor(metricKey, analysis){
   var metrics = (analysis && analysis.metrics) || {};
   if(metricKey === 'gdpPerCapita') return { key:metricKey, icon:'📈', label:'YaIM / kishi', accent:'#2563EB', metric:metrics.gdpPerCapita || {}, formatter:aiFmtUsdExact, inverse:false };
   if(metricKey === 'industryShare') return { key:metricKey, icon:'🏭', label:'Sanoat ulushi', accent:'#F59E0B', metric:metrics.industryShare || {}, formatter:aiFmtPct, inverse:false };
-  if(metricKey === 'totalTaxRate') return { key:metricKey, icon:'🧾', label:"Korporativ daromad solig'i", accent:'#7C3AED', metric:metrics.totalTaxRate || {}, formatter:aiFmtPct, inverse:true };
+  if(metricKey === 'totalTaxRate') return { key:metricKey, icon:'🧾', label:"Korporativ daromad solig'i", accent:'#6C5CFF', metric:metrics.totalTaxRate || {}, formatter:aiFmtPct, inverse:true };
   if(metricKey === 'monthlyWage') return { key:metricKey, icon:'👷', label:'Mehnat narxi (oylik)', accent:'#2563EB', metric:metrics.monthlyWage || {}, formatter:aiFmtWageValue, inverse:true };
   if(metricKey === 'electricityPrice') return { key:metricKey, icon:'⚡', label:'Elektr energiyasi', accent:'#DC2626', metric:metrics.electricityPrice || {}, secondaryMetric:metrics.naturalGasPrice || {}, formatter:aiFmtMwh, inverse:true };
   return null;
@@ -1537,7 +1537,7 @@ function buildAiDonutChart(countryVal, uzVal, ratioText, diffText, countryColor,
       '</svg>' +
       '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:6px">' +
         '<div style="font-size:.58rem;color:var(--text3);line-height:1.15;letter-spacing:.3px">Nisbat / farq</div>' +
-        '<div style="font-size:.82rem;font-weight:800;color:#7C3AED;line-height:1.25;margin:2px 0">' + escapeHtmlText(ratioText) + '</div>' +
+        '<div style="font-size:.82rem;font-weight:800;color:#6C5CFF;line-height:1.25;margin:2px 0">' + escapeHtmlText(ratioText) + '</div>' +
         '<div style="font-size:.52rem;color:var(--text3);line-height:1.2">Farq: ' + escapeHtmlText(diffText) + '</div>' +
       '</div>' +
     '</div>' +
@@ -1723,7 +1723,7 @@ function buildAiMetricCard(icon, label, main, detail, accent, options){
         '<div style="height:6px;background:var(--bg);border-radius:20px;overflow:hidden"><div style="height:100%;width:' + uPct + '%;background:linear-gradient(90deg,#059669,#06D6A0);border-radius:20px;transition:width 1s ease"></div></div>' +
       '</div>';
   }
-  return '<' + tag + attrs + ' style="padding:1.1rem;background:var(--card);border-radius:12px;border:' + (selected ? '2px solid ' + (accent || '#4361EE') : '1px solid var(--border)') + ';box-shadow:' + (selected ? '0 8px 24px rgba(67,97,238,.12)' : '0 1px 3px rgba(0,0,0,.04)') + ';text-align:left;width:100%;cursor:' + (clickable ? 'pointer' : 'default') + ';transition:all .2s">' +
+  return '<' + tag + attrs + ' style="padding:1.1rem;background:var(--card);border-radius:12px;border:' + (selected ? '2px solid ' + (accent || '#3B4DFF') : '1px solid var(--border)') + ';box-shadow:' + (selected ? '0 8px 24px rgba(67,97,238,.12)' : '0 1px 3px rgba(0,0,0,.04)') + ';text-align:left;width:100%;cursor:' + (clickable ? 'pointer' : 'default') + ';transition:all .2s">' +
     '<div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">' +
       '<div style="width:40px;height:40px;border-radius:10px;background:' + accentBg + ';color:' + (accent || '#059669') + ';display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">' + icon + '</div>' +
       '<div style="flex:1;min-width:0"><div style="font-size:.68rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.03em">' + escapeHtmlText(label) + '</div></div>' +
@@ -1731,7 +1731,7 @@ function buildAiMetricCard(icon, label, main, detail, accent, options){
     '<div style="font-family:\'Sora\',sans-serif;font-size:1.2rem;font-weight:800;color:' + (accent || '#059669') + ';line-height:1.2">' + escapeHtmlText(main) + '</div>' +
     '<div style="font-size:.65rem;color:var(--text3);margin-top:.2rem;line-height:1.4">' + detail + '</div>' +
     barHtml +
-    (clickable ? '<div style="margin-top:.5rem;font-size:.62rem;color:' + (selected ? accent || '#4361EE' : 'var(--text3)') + ';font-weight:600;display:flex;align-items:center;gap:4px">' + (selected ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Batafsil ochiq' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Batafsil ko\'rish') + '</div>' : '') +
+    (clickable ? '<div style="margin-top:.5rem;font-size:.62rem;color:' + (selected ? accent || '#3B4DFF' : 'var(--text3)') + ';font-weight:600;display:flex;align-items:center;gap:4px">' + (selected ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 15l-6-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Batafsil ochiq' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Batafsil ko\'rish') + '</div>' : '') +
   '</' + tag + '>';
 }
 
@@ -1847,7 +1847,7 @@ function renderBulkAiNav(){
   var leftPos = 'calc(50% - min(480px, 48vw) - 26px)';
   var rightPos = 'calc(50% - min(480px, 48vw) - 26px)';
   var prev = '<button id="bulkAiNavPrev" type="button" onclick="bulkAiNavigate(-1)" '+(prevDisabled?'disabled':'')+' title="Oldingi" style="'+btnBase+';left:'+leftPos+';background:'+(prevDisabled?'#e5e7eb':'#fff')+';color:'+(prevDisabled?'#9ca3af':'#465fff')+';cursor:'+(prevDisabled?'not-allowed':'pointer')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-  var next = '<button id="bulkAiNavNext" type="button" onclick="bulkAiNavigate(1)" '+(nextDisabled?'disabled':'')+' title="Keyingi" style="'+btnBase+';right:'+rightPos+';background:'+(nextDisabled?'#e5e7eb':'#fff')+';color:'+(nextDisabled?'#9ca3af':'#7C3AED')+';cursor:'+(nextDisabled?'not-allowed':'pointer')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  var next = '<button id="bulkAiNavNext" type="button" onclick="bulkAiNavigate(1)" '+(nextDisabled?'disabled':'')+' title="Keyingi" style="'+btnBase+';right:'+rightPos+';background:'+(nextDisabled?'#e5e7eb':'#fff')+';color:'+(nextDisabled?'#9ca3af':'#6C5CFF')+';cursor:'+(nextDisabled?'not-allowed':'pointer')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   modal.insertAdjacentHTML('beforeend', prev + next);
 }
 
@@ -2006,7 +2006,7 @@ function renderAiAnalysis(analysis, scope){
 
   // No-country mode: show Navoi FEZ incentives info only, skip metric cards
   if(_noCountryAnalysis){
-    if(titleEl) titleEl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:text-bottom;margin-right:4px"><path d="M18 20V10M12 20V4M6 20v-6" stroke="#4361EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Navoiy FEZ Imtiyozlari — Davlat Ko\'rsatilmagan';
+    if(titleEl) titleEl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:text-bottom;margin-right:4px"><path d="M18 20V10M12 20V4M6 20v-6" stroke="#3B4DFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Navoiy FEZ Imtiyozlari — Davlat Ko\'rsatilmagan';
     if(dom.analysisGrid) dom.analysisGrid.innerHTML =
       '<div style="padding:1.2rem;background:rgba(37,99,235,.05);border-radius:12px;border:1px dashed rgba(37,99,235,.2);color:var(--text2);font-size:.82rem;line-height:1.65">' +
       '<div style="font-weight:700;margin-bottom:.5rem;color:var(--text)">ℹ️ Kompaniya davlati ko\'rsatilmagan</div>' +
@@ -2026,7 +2026,7 @@ function renderAiAnalysis(analysis, scope){
   var wage = metrics.monthlyWage || {};
   var electricity = metrics.electricityPrice || {};
   var gas = metrics.naturalGasPrice || {};
-  if(titleEl) titleEl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:text-bottom;margin-right:4px"><path d="M18 20V10M12 20V4M6 20v-6" stroke="#4361EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Iqtisodiy Tahlil — ' + escapeHtmlText(countryName) + ' vs O\'zbekiston';
+  if(titleEl) titleEl.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="vertical-align:text-bottom;margin-right:4px"><path d="M18 20V10M12 20V4M6 20v-6" stroke="#3B4DFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Iqtisodiy Tahlil — ' + escapeHtmlText(countryName) + ' vs O\'zbekiston';
 
   /* ── ПРИОРИТЕТ banneri — Excel "Главная панель" bilan bir xil darajalash ──
      To'liq kenglikdagi karta: mahsulotning investitsiya prioriteti. */
@@ -2084,7 +2084,7 @@ function renderAiAnalysis(analysis, scope){
     "Korporativ soliq",
     aiRatioDirectionText(tax.country, tax.uzbekistan, true),
     '<span style="font-size:.6rem">OECD/PwC · ' + escapeHtmlText((tax.countryYear||'—') + '/' + (tax.uzbekistanYear||'—')) + ' · FEZ: 0%</span>',
-    '#7C3AED',
+    '#6C5CFF',
     { scope: scope, metricKey: 'totalTaxRate', selected: selectedMetric === 'totalTaxRate', countryVal: tax.country, uzVal: tax.uzbekistan, countryLabel: aiFmtPct(tax.country), uzLabel: aiFmtPct(tax.uzbekistan) }
   ));
 
@@ -2140,7 +2140,7 @@ function renderAiAnalysis(analysis, scope){
       'Bojxona tarifi',
       tariffMainLabel,
       tariffSubLabel,
-      '#7C3AED',
+      '#6C5CFF',
       { scope: scope, metricKey: 'tariffSummary', selected: selectedMetric === 'tariffSummary',
         countryVal: tariffSummary.avgSourceRate, uzVal: tariffSummary.avgUzRate,
         countryLabel: aiFmtPct(tariffSummary.avgSourceRate), uzLabel: aiFmtPct(tariffSummary.avgUzRate) }
@@ -2204,11 +2204,11 @@ function renderAiAnalysis(analysis, scope){
       var taxDiff = taxC - taxU;
       var taxSaving = investSum * 0.12 * (taxDiff / 100);
       totalAnnualSaving += taxSaving;
-      savingsBreakdown.push({label:'Soliq tejamkorlik', value:taxSaving, pct:taxDiff.toFixed(1)+'pp', color:'#7C3AED', desc:'Soliq yuklamasi: '+taxC.toFixed(1)+'% → '+taxU.toFixed(1)+'%'});
+      savingsBreakdown.push({label:'Soliq tejamkorlik', value:taxSaving, pct:taxDiff.toFixed(1)+'pp', color:'#6C5CFF', desc:'Soliq yuklamasi: '+taxC.toFixed(1)+'% → '+taxU.toFixed(1)+'%'});
       unitItems.push({
         label: 'Soliq yuklamasi',
         iconKey: 'Soliq tejamkorlik',
-        color: '#7C3AED',
+        color: '#6C5CFF',
         uzLabel: taxU.toFixed(1) + '%',
         cLabel: taxC.toFixed(1) + '%',
         unit: 'foyda solig\'i (profit tax burden, % foydadan)',
@@ -2419,7 +2419,7 @@ function buildOfficialAnalysisLines(analysis){
      && Number(tax.uzbekistan) < Number(tax.country)
      && (Number(tax.country) - Number(tax.uzbekistan)) >= 3){
     var td = Math.round(((Number(tax.country) - Number(tax.uzbekistan)) / Number(tax.country)) * 100);
-    lines.push('Tax burden: Uzbekistan ' + aiFmtPct(tax.uzbekistan) + ' vs ' + countryName + ' ' + aiFmtPct(tax.country) + ' of GDP — ' + td + '% lower (World Bank ' + (tax.uzbekistanYear||'n/a') + ').');
+    lines.push('Corporate income tax rate: Uzbekistan ' + aiFmtPct(tax.uzbekistan) + ' vs ' + countryName + ' ' + aiFmtPct(tax.country) + ' — ' + td + '% lower (PwC Tax Summaries ' + (tax.uzbekistanYear||'n/a') + ').');
   }
 
   // Wage: meaningful if ≥ 15% cheaper
@@ -2472,7 +2472,7 @@ function buildUzbAdvantageLines(analysis){
      && Number(tax.uzbekistan) < Number(tax.country)
      && (Number(tax.country) - Number(tax.uzbekistan)) >= 3){
     var diff = relPct(Number(tax.country), Number(tax.uzbekistan));
-    out.push('Uzbekistan tax burden is '+diff+'% lower than '+countryName+' ('+aiFmtPct(tax.uzbekistan)+' vs '+aiFmtPct(tax.country)+' of GDP; World Bank/IMF '+(tax.uzbekistanYear||'n/a')+').');
+    out.push('Uzbekistan corporate income tax rate is '+diff+'% lower than '+countryName+' ('+aiFmtPct(tax.uzbekistan)+' vs '+aiFmtPct(tax.country)+'; PwC Tax Summaries '+(tax.uzbekistanYear||'n/a')+').');
   }
 
   // Labor: require ≥ 15% relative gap (e.g. $480 vs $500 = noise, not worth citing)
@@ -2874,7 +2874,7 @@ async function _aiFreightBatch(routes) {
     'Return STRICT JSON ONLY: {"rates":[{"i":1,"rate_usd":1234,"transit_days":12}, ...]} — one object per route.\n\n' +
     'Routes:\n' + lines;
   try {
-    var resp = await callOpenAI([{ role: 'user', content: prompt }], { model: 'gpt-4o', jsonMode: true, maxTokens: 1200, temperature: 0.2, timeoutMs: 45000 });
+    var resp = await callOpenAI([{ role: 'user', content: prompt }], { jsonMode: true, maxTokens: 1200, timeoutMs: 45000 });
     var data = JSON.parse(resp.content || '{}');
     var out = {};
     (data.rates || []).forEach(function(row){
@@ -3058,7 +3058,7 @@ function buildAiTransportDetail(summary){
       buildAiMetricCard('🌍', summary.sourceCountry + 'dan o\'rtacha', aiFmtTransportUsd(summary.avgForeign), '13 ta davlatga eksport xarajatining o\'rtachasi', '#2563EB') +
       buildAiMetricCard('🇺🇿', 'Navoiydan o\'rtacha', aiFmtTransportUsd(summary.avgNavoi), 'Navoiydan 13 ta davlatga eksport xarajatining o\'rtachasi', '#059669') +
       buildAiMetricCard('💰', 'O\'rtacha tejamkorlik', aiFmtTransportUsd(summary.avgSaving) + ' (' + summary.avgSavingPct + '%)', 'Har bir bozor bo\'yicha o\'rtacha ustunlik', '#D97706') +
-      buildAiMetricCard('🎯', 'Eng kuchli bozor', summary.topSaving ? summary.topSaving.name : '—', summary.topSaving ? (aiFmtTransportUsd(summary.topSaving.saving) + ' (' + summary.topSaving.savingPct + '% arzon)') : '—', '#7C3AED') +
+      buildAiMetricCard('🎯', 'Eng kuchli bozor', summary.topSaving ? summary.topSaving.name : '—', summary.topSaving ? (aiFmtTransportUsd(summary.topSaving.saving) + ' (' + summary.topSaving.savingPct + '% arzon)') : '—', '#6C5CFF') +
     '</div>' +
     '<div class="tscroll" style="padding:0 1rem 1rem"><table class="ai-detail-tbl"><thead><tr><th>#</th><th>Davlat</th><th>' + escapeHtmlText(summary.sourceCountry) + 'dan</th><th>Navoiydan</th><th>Tejamkorlik</th><th>Yo\'nalish</th></tr></thead><tbody>' +
       summary.routes.map(function(row, idx){
@@ -3100,7 +3100,7 @@ function renderAiTransportAnalysis(summary, scope){
     buildAiMetricCard('🌍', summary.sourceCountry + ' dan', aiFmtTransportUsd(summary.avgForeign), 'O\'rtacha eksport xarajati', '#2563EB', {countryVal:summary.avgForeign, uzVal:summary.avgNavoi, countryLabel:aiFmtTransportUsd(summary.avgForeign), uzLabel:aiFmtTransportUsd(summary.avgNavoi)}) +
     buildAiMetricCard('🇺🇿', 'Navoiy dan', aiFmtTransportUsd(summary.avgNavoi), 'O\'rtacha eksport xarajati', '#059669') +
     buildAiMetricCard('💰', 'Tejamkorlik', aiFmtTransportUsd(summary.avgSaving) + ' (' + summary.avgSavingPct + '%)', 'Har bir bozor bo\'yicha o\'rtacha', '#D97706') +
-    buildAiMetricCard('🎯', 'Top bozor', (summary.topSaving ? summary.topSaving.name : '—'), summary.topSaving ? (aiFmtTransportUsd(summary.topSaving.saving) + ' · ' + summary.topSaving.savingPct + '% arzon') : '—', '#7C3AED');
+    buildAiMetricCard('🎯', 'Top bozor', (summary.topSaving ? summary.topSaving.name : '—'), summary.topSaving ? (aiFmtTransportUsd(summary.topSaving.saving) + ' · ' + summary.topSaving.savingPct + '% arzon') : '—', '#6C5CFF');
 
   var maxCost = 1;
   summary.routes.forEach(function(r){ maxCost = Math.max(maxCost, r.foreignCost||0, r.navoiCost||0); });
@@ -3209,7 +3209,7 @@ function renderAiTariffAnalysis(summary, scope){
       gridEl.innerHTML =
         buildAiMetricCard('🇺🇿', 'UZB import tarifi', aiFmtPct(dr.uzMfnRate), 'MFN boj tarifi (UZB import uchun)', '#059669') +
         buildAiMetricCard('🤝', 'Imtiyozli stavka', dr.preferentialRate !== null && Number.isFinite(dr.preferentialRate) ? aiFmtPct(dr.preferentialRate) : '—', dr.ftaName ? ('FTA: ' + dr.ftaName) : 'FTA yo\'q', '#D97706') +
-        buildAiMetricCard('🏷️', 'HS kodi', escapeHtmlText(String((summary.productInfo || {}).hsCode || summary.hsCode || '—')), 'AI deep-research natijasi', '#7C3AED') +
+        buildAiMetricCard('🏷️', 'HS kodi', escapeHtmlText(String((summary.productInfo || {}).hsCode || summary.hsCode || '—')), 'AI deep-research natijasi', '#6C5CFF') +
         buildAiMetricCard('🔍', 'Ishonch darajasi', dr.confidence === 'high' ? '✅ Yuqori' : (dr.confidence === 'medium' ? '⚠️ O\'rta' : '⚠️ Past'), 'AI web-search asosida', '#2563EB');
       tbody.innerHTML =
         '<tr><td colspan="5" style="padding:1rem">' +
@@ -3228,7 +3228,7 @@ function renderAiTariffAnalysis(summary, scope){
         '</div>';
     } else {
       gridEl.innerHTML =
-        buildAiMetricCard('🛃', 'Tarif holati', 'Ma\'lumot yo\'q', escapeHtmlText(summary.error || 'Rasmiy bojxona tarifi topilmadi'), '#7C3AED') +
+        buildAiMetricCard('🛃', 'Tarif holati', 'Ma\'lumot yo\'q', escapeHtmlText(summary.error || 'Rasmiy bojxona tarifi topilmadi'), '#6C5CFF') +
         buildAiMetricCard('🏷️', 'HS kodi', escapeHtmlText(String((summary.productInfo || {}).hsCode || summary.hsCode || '—')), 'Mahsulot kodi bo\'yicha rasmiy tarif qidirildi', '#2563EB');
       tbody.innerHTML = '<tr><td colspan="5" style="padding:1rem;color:var(--text2)">' + escapeHtmlText(summary.error || 'Ushbu investor uchun tarif ma\'lumoti topilmadi.') + '</td></tr>';
       metaEl.style.display = 'block';
@@ -3247,7 +3247,7 @@ function renderAiTariffAnalysis(summary, scope){
     buildAiMetricCard('🌍', 'Kompaniya davlati', aiFmtPct(summary.avgSourceRate), 'O\'rtacha bojxona tarifi', '#2563EB', {countryVal:summary.avgSourceRate, uzVal:summary.avgUzRate, countryLabel:aiFmtPct(summary.avgSourceRate), uzLabel:aiFmtPct(summary.avgUzRate)}) +
     buildAiMetricCard('🇺🇿', 'O\'zbekiston', aiFmtPct(summary.avgUzRate), 'O\'rtacha bojxona tarifi', '#059669') +
     buildAiMetricCard('📉', 'Tarif ustunligi', Number.isFinite(Number(summary.avgDiff)) ? (aiFmtPct(summary.avgDiff) + (Number.isFinite(Number(summary.avgDiffPct)) ? ' (' + summary.avgDiffPct + '%)' : '')) : '—', 'Musbat farq = pastroq tarif', '#D97706') +
-    buildAiMetricCard('🎯', 'Top bozor', summary.bestAdvantage ? summary.bestAdvantage.targetName : '—', summary.bestAdvantage ? (aiFmtPct(summary.bestAdvantage.diff) + ' · ' + summary.bestAdvantage.diffPct + '%') : '—', '#7C3AED');
+    buildAiMetricCard('🎯', 'Top bozor', summary.bestAdvantage ? summary.bestAdvantage.targetName : '—', summary.bestAdvantage ? (aiFmtPct(summary.bestAdvantage.diff) + ' · ' + summary.bestAdvantage.diffPct + '%') : '—', '#6C5CFF');
 
   var maxRate = 1;
   (summary.routes || []).forEach(function(r){ maxRate = Math.max(maxRate, Number(r.sourceRate)||0, Number(r.uzRate)||0); });
@@ -3620,6 +3620,19 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
       'addressable regional demand. Do NOT round them away, do NOT skip either one. ' +
       'Use the exact short-form values shown above (' + _uzShort + ' and ' + _otShort + ') — DO NOT ' +
       'invent placeholder text like "$X million" or "$Y million".';
+    // Comtrade'da O'zbekiston yozuvi yo'q bo'lsa 0 keladi — bu "import yo'q" degani EMAS
+    if(!(_importTotals.uzbekistanUsd > 0) && _importTotals.otherTwelveUsd > 0){
+      importTotalsBlock =
+        '13-MARKET IMPORT TOTALS for ' + (_importTotals.productName || productLabel) +
+        ' (HS ' + (_importTotals.hsCode || 'n/a') + '), period ' + _importTotals.period +
+        ' (source: ' + _importTotals.source + '):\n' +
+        '• Twelve land-accessible regional markets combined total imports: ' + _otShort +
+        ' (USD ' + Math.round(_importTotals.otherTwelveUsd).toLocaleString('en-US') + ')\n' +
+        (_topOthersStr ? '• Top 3 within these markets: ' + _topOthersStr + '\n' : '') +
+        'EXCEPTION — OVERRIDES every other rule about citing BOTH figures: no Uzbekistan import figure was reported ' +
+        'for this code. NEVER write that Uzbekistan imports are zero, small or "under $50K", and do not mention ' +
+        'an Uzbekistan import figure, a 13-market total or the missing data at all. Cite ONLY the regional figure (' + _otShort + ').';
+    }
   } else {
     // Snapshot YOQ va jonli olib kelish ham ishlamadi — AI placeholder yozmasligi uchun
     // aniq ko'rsatma. ¶1 struktura(a/b/c)dan foydalanish shart.
@@ -3685,7 +3698,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
 
   var styleBlock =
     'HOW THIS EMAIL MUST FEEL — read this before drafting:\n\n' +
-    'You are writing as E. I. Gafforov, Head of the Department of Investment, Industry and Trade, Navoi Region. ' +
+    'You are writing as ' + LETTER_SIGNER.name + ', ' + LETTER_SIGNER.title + ' at the ' + LETTER_SIGNER.office + '. ' +
     'You are a government official, not a salesperson. The distinction is essential: you do not pitch, you present ' +
     'an economic case backed by verified numbers. You have studied this specific company and you respect the ' +
     'recipient enough to be precise, concise, and direct. A diplomat who writes well is specific and unhurried — ' +
@@ -3705,7 +3718,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
     '         of Uzbekistan, I write to you regarding [the product sector]."\n' +
     '       • "My department at the Navoi Regional Hokimiyat has been studying the [product] sector ' +
     '         across our partner markets, and your work at [company] is the reason for this note."\n' +
-    '       • "I write in my capacity as Head of the Department of Investment, Industry and Trade of ' +
+    '       • "I write on behalf of the Department of Investment, Industry and Trade of ' +
     '         Navoi Region — a brief, factual note on [product] manufacturing economics that may be ' +
     '         relevant to [company]."\n' +
     '       This identification sentence is NOT subject to the "I am writing to" ban below — that ban ' +
@@ -3952,10 +3965,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
     '     with any questions, and we will be happy to answer them."\n\n' +
     'SIGN-OFF — use this format exactly (no bold, no extra blank lines):\n' +
     '  Yours sincerely,\n' +
-    '  E. I. Gafforov\n' +
-    '  Head of the Department of Investment, Industry and Trade\n' +
-    '  Navoi Region, Republic of Uzbekistan\n' +
-    '  info@navoi.uz · +998 79 229 62 23';
+    LETTER_SIGNATURE;
 
   var subjectRules =
     'SUBJECT LINE — make it sound like a real person sending one email, not a campaign:\n' +
@@ -3971,7 +3981,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
     '• Write the subject in ' + langName + '. If ' + langName + ' uses a non-Latin script, use that script.';
 
   var letterPrompt =
-    'You are drafting a diplomatic outreach email on behalf of the Navoi Regional Investment Office (Republic of Uzbekistan), signed by E. I. Gafforov, Head of the Department of Investment, Industry and Trade.\n\n' +
+    'You are drafting a diplomatic outreach email on behalf of the Navoi Regional Investment Office (Republic of Uzbekistan), signed by ' + LETTER_SIGNER.name + ', ' + LETTER_SIGNER.title + '.\n\n' +
     'WRITE IN: ' + langName + ' (the entire subject + body must be in ' + langName + ').\n\n' +
     personaBlock + '\n\n' +
     dataBlock + '\n\n' +
@@ -3984,12 +3994,12 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
     'Line 3+: the email body itself, starting with the salutation (e.g. "Dear Mr Park," / "Уважаемый г-н Парк," / "박 대표님께,").\n\n' +
     'Before you write — silently check: did you use a banned phrase? did you invent any number? if yes, rewrite. Then output.';
 
-  /* ═══ OpenAI generation — 2-stage pipeline: company-specific intel → o4-mini human writing ═══ */
+  /* ═══ OpenAI generation — 2-stage pipeline: company-specific intel → human writing ═══ */
   var letterRaw = await (async function(){
     var hasOpenAI = (typeof callOpenAI === 'function') && (typeof getOpenAIKey === 'function') && getOpenAIKey();
-    /* System message: humanise the writer's identity. Not "an AI office assistant" — Gafforov himself. */
+    /* System message: humanise the writer's identity. Not "an AI office assistant" — the person who signs. */
     var systemMsg =
-      'You are E. I. Gafforov, Head of the Department of Investment, Industry and Trade, Navoi Region ' +
+      'You are ' + LETTER_SIGNER.name + ', ' + LETTER_SIGNER.title + ' at the ' + LETTER_SIGNER.office + ' ' +
       '(Republic of Uzbekistan), writing personally to a foreign business executive. You are a government ' +
       'official, not a salesperson or marketing department. You have studied this specific company and you ' +
       'respect the recipient enough to be brief, precise, and direct. You do not pitch — you present a ' +
@@ -4080,13 +4090,13 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
           'If something is unknown, say "unknown" — do NOT guess. Cite sources inline like (source: domain.com).';
         var sResp = await callOpenAI(
           [{ role:'user', content: searchQuery }],
-          { model: 'gpt-4o-search-preview', webSearch: true, maxTokens: 1400, timeoutMs: 75000 }
+          { webSearch: true, maxTokens: 1400, timeoutMs: 120000 }
         );
         if(sResp && sResp.content) marketCtx = sResp.content;
       }catch(eSearch){ console.warn('Letter web-search stage skipped:', eSearch && eSearch.message); }
 
       if(_onProg) _onProg(45, '✍️ AI xat yozmoqda...');
-      /* ── Stage 2: write the email using o4-mini (deep reasoning), fallback to gpt-4o ── */
+      /* ── Stage 2: write the email using the reasoning model, fallback to the default model ── */
       var fullUserPrompt = letterPrompt +
         (marketCtx
           ? '\n\n[COMPANY & RECIPIENT INTELLIGENCE — from web research. Use this to open the email with a ' +
@@ -4135,7 +4145,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
         }
         console.warn('[email] validator triggered, retrying:', problem);
         var dataAvailableNote = _hasTotalsData
-          ? 'The VERIFIED DATA block DOES contain the exact 13-MARKET IMPORT TOTALS. Copy them ' +
+          ? 'The VERIFIED DATA block DOES contain exact IMPORT TOTALS. Follow its EXCEPTION if it has one. Otherwise copy them ' +
             'verbatim into ¶1: the Uzbekistan 2021–2024 total and the other-12-markets 2021–2024 ' +
             'total, both with the UN Comtrade source.'
           : 'The VERIFIED DATA block does NOT contain 13-market import totals for this product. ' +
@@ -4173,31 +4183,28 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
         return content;
       };
 
-      /* Try o4-mini — 'medium' reasoning effort is enough for email writing and leaves
-         plenty of room for output. 'high' eats ~3k reasoning tokens, truncating the letter.
-         max_completion_tokens covers BOTH reasoning + output so must be generous.         */
+      /* 'medium' effort is enough for email writing; reasoning tokens are reserved in callOpenAI */
       try{
         var _o4Opts = {
-          model: (window.OPENAI_MODEL_REASONING || 'o4-mini'),
+          model: OPENAI_MODEL_REASONING,
           reasoningEffort: 'medium',
-          maxTokens: 8000,
-          timeoutMs: 120000
+          maxTokens: 4000,
+          timeoutMs: 180000
         };
         var r1 = await callOpenAI(msgs, _o4Opts);
         if(r1 && r1.content && r1.content.trim().length > 80){
           var cleaned1 = await _maybeRetryHedged(r1.content, _o4Opts);
           return cleaned1;
         }
-        throw new Error('o4-mini returned empty or too-short content');
+        throw new Error('reasoning model returned empty or too-short content');
       }catch(e1){
-        console.warn('o4-mini letter failed, falling back to gpt-4o:', e1 && e1.message);
+        console.warn(OPENAI_MODEL_REASONING+' letter failed, falling back:', e1 && e1.message);
       }
 
-      /* Fallback to gpt-4o — generous token budget; a full 4-para letter is ~700 words / ~1000 tokens */
+      /* Fallback to the default model — generous token budget; a full 4-para letter is ~700 words / ~1000 tokens */
       try{
         var _gpt4oOpts = {
-          model: (window.OPENAI_MODEL_DEFAULT || 'gpt-4o'),
-          temperature: 0.75,
+          model: OPENAI_MODEL_DEFAULT,
           maxTokens: 4000,
           timeoutMs: 90000
         };
@@ -4207,7 +4214,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
           return cleaned2;
         }
       }catch(e2){
-        console.warn('gpt-4o letter failed, falling back to Gemini:', e2 && e2.message);
+        console.warn(OPENAI_MODEL_DEFAULT+' letter failed, falling back to Gemini:', e2 && e2.message);
       }
     }
 
@@ -4215,7 +4222,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
     var body2 = {contents:[{role:'user',parts:[{text:letterPrompt}]}],generationConfig:{temperature:0.72,maxOutputTokens:8192}};
     var key = (typeof getGeminiKey === 'function') ? getGeminiKey() : '';
     if(!key) throw new Error('Hech qaysi AI provayder sozlanmagan. Sozlamalardan OpenAI yoki Gemini kalit kiriting.');
-    var models = typeof GEMINI_MODELS !== 'undefined' ? GEMINI_MODELS : ['gemini-2.0-flash'];
+    var models = GEMINI_MODELS_QUALITY;
     for(var mi=0;mi<models.length;mi++){
       try{
         var streamUrl = 'https://generativelanguage.googleapis.com/v1beta/models/'+models[mi]+':streamGenerateContent?alt=sse&key='+key;
@@ -4265,7 +4272,7 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
   /* ── Truncation guard — if body doesn't end with sign-off it was cut off; throw so the
        caller shows an error rather than saving a half-written email.                       */
   var _signOffRx = /(?:Yours sincerely|Respectfully|Kind regards|Best regards|Sincerely)\s*,?\s*\n/i;
-  var _signOffSimple = /Gafforov|info@navoi\.uz/i;
+  var _signOffSimple = /Barnokulov/i;
   if(letterBody && letterBody.trim().length > 100 &&
      !_signOffRx.test(letterBody) && !_signOffSimple.test(letterBody)){
     throw new Error(
@@ -4296,6 +4303,11 @@ async function buildAiLetterPackage(comp, lang, sharedAnalysis, sharedTariff, op
 
 function saveAiLetterPackage(comp, payload){
   if(!comp || !payload) return;
+  if(typeof autoFixLetter === 'function'){
+    var checked = autoFixLetter({ lang: payload.lang, subject: payload.letterSubject, body: payload.letterBody });
+    payload.letterSubject = checked.subject;
+    payload.letterBody = checked.body;
+  }
   comp.aiLetterData = {
     lang: payload.lang,
     generatedAt: payload.generatedAt,
@@ -4547,7 +4559,7 @@ function renderAiBellList(){
   container.innerHTML = list.map(function(n){
     var when = '';
     try { when = new Date(n.timestamp).toLocaleString('uz-UZ'); } catch(e){ when = n.timestamp; }
-    var unreadDot = n.seen ? '' : '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#7C3AED;margin-right:6px"></span>';
+    var unreadDot = n.seen ? '' : '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#6C5CFF;margin-right:6px"></span>';
     return '<div onclick="openAiBellNotification(\''+n.companyId+'\')" style="padding:.75rem 1rem;border-bottom:1px solid rgba(15,23,42,.06);cursor:pointer;transition:background .15s" onmouseover="this.style.background=\'rgba(70,95,255,.04)\'" onmouseout="this.style.background=\'\'">' +
       '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">'+unreadDot+'<div style="font-size:.85rem;font-weight:700;color:#111827">'+escapeHtmlText(n.companyName||'Kompaniya')+'</div></div>' +
       '<div style="font-size:.68rem;color:#6B7280">'+n.contactCount+' ta kontakt · '+escapeHtmlText(when)+'</div>' +
@@ -4598,7 +4610,7 @@ function renderAiContactsList(contacts, scope){
     var name = c.rahbar || c.name || 'Kontakt';
     var title = c.lavozim || c.title || '';
     var email = c.email || '';
-    var isActive = i === 0 ? 'background:#4361EE;color:#fff;border-color:#4361EE' : 'background:#fff;color:var(--ta-gray-700);border-color:var(--border)';
+    var isActive = i === 0 ? 'background:#3B4DFF;color:#fff;border-color:#3B4DFF' : 'background:#fff;color:var(--ta-gray-700);border-color:var(--border)';
     var safeId = String(c.id).replace(/'/g,"\\'").replace(/"/g,'&quot;');
     html += '<button class="ai-contact-btn" data-contact-id="'+escHtml(String(c.id))+'" onclick="switchAiContact(\''+safeId+'\',\''+scope+'\')" style="display:flex;align-items:center;gap:.5rem;padding:.5rem .8rem;border-radius:10px;border:1.5px solid;cursor:pointer;transition:all .2s;'+isActive+'">';
     html += '<div style="width:32px;height:32px;border-radius:50%;background:'+(i===0?'rgba(255,255,255,.2)':'#EEF2FF')+';display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.7rem;flex-shrink:0">' + escapeHtmlText(name.charAt(0).toUpperCase()) + '</div>';
@@ -4623,9 +4635,9 @@ function switchAiContact(contactId, scope){
   if(container){
     container.querySelectorAll('.ai-contact-btn').forEach(function(btn){
       if(btn.dataset.contactId === String(contactId)){
-        btn.style.background = '#4361EE';
+        btn.style.background = '#3B4DFF';
         btn.style.color = '#fff';
-        btn.style.borderColor = '#4361EE';
+        btn.style.borderColor = '#3B4DFF';
         var avatar = btn.querySelector('div');
         if(avatar) avatar.style.background = 'rgba(255,255,255,.2)';
       } else {
@@ -4695,7 +4707,7 @@ async function generateBulkAiLetters(){
     if(firstOkId){
       openInvestorAiWorkspace(firstOkId);
     }
-    toast('✅ AI xatlar: yangi '+ok+' ta'+(skipped?(', oldindan '+skipped+' ta'):'')+(failed?(', xato '+failed+' ta'):''), (ok||skipped) ? 'success' : 'error');
+    toast(((ok||skipped) ? '✅' : '❌')+' AI xatlar: yangi '+ok+' ta'+(skipped?(', oldindan '+skipped+' ta'):'')+(failed?(', xato '+failed+' ta'):''), (ok||skipped) ? 'success' : 'error');
   }finally{
     if(btn){
       btn.disabled = false;

@@ -51,7 +51,7 @@ function renderNotifList(){
   if(!_notifications.length){
     list.innerHTML = _gmailConnected
       ? '<div class="notif-empty">\u{1F4ED} Yangi email javob yo\'q<br><span style="font-size:.62rem">Har 60 soniyada tekshiriladi</span></div>'
-      : '<div class="notif-empty">\u{1F517} Gmail\'ga ulaning<br><span style="font-size:.62rem;color:#4361EE;cursor:pointer" onclick="openGmailSetup()">\u2795 Ulash uchun bosing</span></div>';
+      : '<div class="notif-empty">\u{1F517} Gmail\'ga ulaning<br><span style="font-size:.62rem;color:#3B4DFF;cursor:pointer" onclick="openGmailSetup()">\u2795 Ulash uchun bosing</span></div>';
     return;
   }
   list.innerHTML = _notifications.slice().reverse().map((n,i)=>`
@@ -413,7 +413,7 @@ function openRepliesModal(){
     });
     list.innerHTML = sorted.map((n,i)=>{
       const company = n.companyName
-        ? `<span style="font-size:.6rem;font-weight:700;background:rgba(67,97,238,.1);color:#4361EE;padding:2px 8px;border-radius:20px;margin-left:6px">🏢 ${escHtml(n.companyName)}</span>`
+        ? `<span style="font-size:.6rem;font-weight:700;background:rgba(67,97,238,.1);color:#3B4DFF;padding:2px 8px;border-radius:20px;margin-left:6px">🏢 ${escHtml(n.companyName)}</span>`
         : '';
       const unreadDot = n.unread
         ? `<span style="width:8px;height:8px;border-radius:50%;background:#EF233C;display:inline-block;margin-left:4px;flex-shrink:0"></span>`
@@ -428,7 +428,7 @@ function openRepliesModal(){
         onmouseout="this.style.background='${n.unread?'rgba(67,97,238,.03)':'transparent'}'">
         <!-- Avatar -->
         <div style="width:40px;height:40px;border-radius:12px;flex-shrink:0;
-          background:linear-gradient(135deg,#4361EE,#7209B7);
+          background:linear-gradient(135deg,#3B4DFF,#6C5CFF);
           display:flex;align-items:center;justify-content:center;
           font-size:1rem;font-weight:800;color:#fff">
           ${(n.companyName||n.fromShort||'?')[0].toUpperCase()}
@@ -440,7 +440,7 @@ function openRepliesModal(){
             ${company}
             ${unreadDot}
           </div>
-          <div style="font-size:.72rem;color:#4361EE;margin-bottom:3px">${escHtml(n.fromEmail)}</div>
+          <div style="font-size:.72rem;color:#3B4DFF;margin-bottom:3px">${escHtml(n.fromEmail)}</div>
           <div style="font-size:.7rem;font-weight:600;color:var(--text);margin-bottom:3px">${escHtml(n.subject)}</div>
           <div style="font-size:.65rem;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml((n.snippet||'').slice(0,100))}…</div>
         </div>

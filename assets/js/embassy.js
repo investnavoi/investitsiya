@@ -1,10 +1,9 @@
 /* ═══ EMBASSY (ELCHIXONA) SYSTEM ═══ */
 var _selectedEmbassyCountry = '';
 
-// Embassy data stored in DB.embassies = [{country:'US',countryName:'Amerika Qo\'shma Shtatlari',uzbEmbassy:{name:'',email:'',address:''},foreignEmbassy:{name:'',email:'',address:''}}]
+// Embassy data stored in DB.settings.embassies = [{country:'US',countryName:'Amerika Qo\'shma Shtatlari',uzbEmbassy:{name:'',email:'',address:''},foreignEmbassy:{name:'',email:'',address:''}}]
 function getEmbassyDB(){
-  if(!DB.embassies) DB.embassies = [];
-  return DB.embassies;
+  return (DB.settings && Array.isArray(DB.settings.embassies)) ? DB.settings.embassies : [];
 }
 
 function getEmbassyForCountry(countryCode){
@@ -360,7 +359,7 @@ async function openEmbassyModal(type){
     // Eski format cache — o'chiramiz va yangi shablonni ishlatamiz
     if(DB.settings && DB.settings.embassyAiCache){
       try { delete DB.settings.embassyAiCache[embassyMarkKey(code,type)]; } catch(_e){}
-      if(typeof fbSaveSettings==='function') fbSaveSettings(DB.settings);
+      if(isAdmin && typeof fbSaveSettings==='function') fbSaveSettings(DB.settings);
     }
     console.log('[Embassy] Eski format cache tashlandi:', code, type);
   }
@@ -390,7 +389,7 @@ async function openEmbassyModal(type){
         + (countryCompanies.length > 0 ? '<br>Top: ' + countryCompanies.slice(0,5).map(function(c){return c.kompaniya||c.name||'';}).join(', ') : '')
       + '</div>'
       + '<div style="display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap">'
-        + '<button id="emb-ai-btn" onclick="generateEmbassyAiLetter(\''+code+'\',\''+type+'\')" style="padding:.5rem 1rem;background:#7C3AED;color:#fff;border:none;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer">🤖 AI xat yaratish</button>'
+        + '<button id="emb-ai-btn" onclick="generateEmbassyAiLetter(\''+code+'\',\''+type+'\')" style="padding:.5rem 1rem;background:#6C5CFF;color:#fff;border:none;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer">🤖 AI xat yaratish</button>'
         + '<button onclick="saveEmbassyData(\''+code+'\',\''+type+'\')" style="padding:.5rem 1rem;background:#059669;color:#fff;border:none;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer">💾 Saqlash</button>'
         + '<button onclick="sendEmbassyLetter(\''+code+'\',\''+type+'\')" style="padding:.5rem 1rem;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer">📧 Xat yuborish</button>'
         + '<button onclick="document.getElementById(\'embassyModal\').remove()" style="padding:.5rem 1rem;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:.8rem;cursor:pointer">Yopish</button>'
@@ -414,22 +413,22 @@ async function openEmbassyModal(type){
   }, 200);
 }
 
-function saveEmbassyData(countryCode, type){
+async function saveEmbassyData(countryCode, type){
   var embassies = getEmbassyDB();
   var existing = embassies.find(function(e){return e.country===countryCode;});
   if(!existing){
     existing = {country:countryCode, countryName:_embassyCountryNames[countryCode]||countryCode, uzbEmbassy:{name:'',email:'',address:''}, foreignEmbassy:{name:'',email:'',address:''}};
-    embassies.push(existing);
   }
   var target = type==='uzb' ? 'uzbEmbassy' : 'foreignEmbassy';
-  existing[target] = {
+  var updated = Object.assign({}, existing);
+  updated[target] = {
     name: (document.getElementById('emb-name')||{}).value||'',
     email: (document.getElementById('emb-email')||{}).value||'',
     address: (document.getElementById('emb-address')||{}).value||''
   };
-  DB.embassies = embassies;
-  if(typeof saveDB === 'function') saveDB();
-  if(typeof fbSaveSettings === 'function') fbSaveSettings(DB.settings);
+  var nextEmbassies = embassies.filter(function(e){return e.country!==countryCode;}).concat([updated]);
+  if(typeof fbSaveSettings === 'function' && !(await fbSaveSettings({embassies: nextEmbassies}))) return;
+  DB.settings = Object.assign({}, DB.settings||{}, {embassies: nextEmbassies});
   toast('✅ Elchixona ma\'lumotlari saqlandi','success');
 }
 
@@ -484,7 +483,8 @@ function setEmbassyCache(code, type, payload){
   if(!DB.settings) DB.settings = {};
   if(!DB.settings.embassyAiCache) DB.settings.embassyAiCache = {};
   DB.settings.embassyAiCache[key] = payload;
-  if(typeof fbSaveSettings==='function') fbSaveSettings(DB.settings);
+  // settings'ga faqat admin yoza oladi; asosiy nusxa yuqorida embassyLetters'da saqlangan
+  if(isAdmin && typeof fbSaveSettings==='function') fbSaveSettings(DB.settings);
 }
 
 var _embassyCountryAliases = {
@@ -882,6 +882,7 @@ function sendEmbassyLetter(countryCode, type){
   var companiesToMark = window._currentEmbassyCompanies || [];
   if(typeof emailjs !== 'undefined' && emailjs.send){
     emailjs.send('service_1w08xxe','template_c1nxcvg',{
+      reply_to: OFFICE_EMAIL,
       to_email: email,
       subject: subject,
       message: body,

@@ -36,7 +36,9 @@ function loadSettings(){
   if(keys.pptx_url && typeof PPTX_TEMPLATE_URL!=='undefined') PPTX_TEMPLATE_URL = keys.pptx_url;
 }
 
-function saveSettings(){
+async function saveSettings(){
+  var saveJobs = [];
+  var queueApiKey = function(name, value){ saveJobs.push(saveApiKey(name, value)); };
   DB.settings = Object.assign({}, DB.settings||{}, {
     elektr: parseFloat(document.getElementById('set-elektr').value)||0.03,
     gaz: parseFloat(document.getElementById('set-gaz').value)||0.01,
@@ -54,56 +56,57 @@ function saveSettings(){
     tgChatId: document.getElementById('set-tg-chatid').value.trim()
   });
   // Save settings to Firebase
-  if(typeof fbSaveSettings==='function') fbSaveSettings(DB.settings);
+  if(typeof fbSaveSettings==='function') saveJobs.push(fbSaveSettings(DB.settings));
 
   // Save API keys to Firebase (alohida collection)
   var openaiVal = (document.getElementById('set-openai-key')||{}).value||'';
   if(openaiVal && typeof saveApiKey==='function'){
-    saveApiKey('openai', openaiVal.trim());
+    queueApiKey('openai', openaiVal.trim());
   }
   var geminiVal = (document.getElementById('set-gemini-key')||{}).value||'';
   var apolloVal = (document.getElementById('set-apollo-key')||{}).value||'';
   if(geminiVal && typeof saveApiKey==='function'){
-    saveApiKey('gemini', geminiVal.trim());
+    queueApiKey('gemini', geminiVal.trim());
     GEMINI_KEY = geminiVal.trim(); // Update runtime key
   }
   var gemini2Val = (document.getElementById('set-gemini-key2')||{}).value||'';
   if(gemini2Val && typeof saveApiKey==='function'){
-    saveApiKey('gemini2', gemini2Val.trim());
+    queueApiKey('gemini2', gemini2Val.trim());
   }
   if(apolloVal && typeof saveApiKey==='function'){
-    saveApiKey('apollo', apolloVal.trim());
+    queueApiKey('apollo', apolloVal.trim());
   }
   var searatesVal = (document.getElementById('set-searates-key')||{}).value||'';
   if(searatesVal && typeof saveApiKey==='function'){
-    saveApiKey('searates', searatesVal.trim());
+    queueApiKey('searates', searatesVal.trim());
   }
   var comtradeVal = (document.getElementById('set-comtrade-key')||{}).value||'';
   if(comtradeVal && typeof saveApiKey==='function'){
-    saveApiKey('comtrade', comtradeVal.trim());
+    queueApiKey('comtrade', comtradeVal.trim());
   }
   var comtrade2Val = (document.getElementById('set-comtrade-key2')||{}).value||'';
   if(comtrade2Val && typeof saveApiKey==='function'){
-    saveApiKey('comtrade2', comtrade2Val.trim());
+    queueApiKey('comtrade2', comtrade2Val.trim());
   }
   // Telegram token va chatId ham apiKeys ga saqlash
   var tgTokenVal = (document.getElementById('set-tg-token')||{}).value||'';
   var tgChatVal = (document.getElementById('set-tg-chatid')||{}).value||'';
-  if(tgTokenVal && typeof saveApiKey==='function') saveApiKey('tgToken', tgTokenVal.trim());
-  if(tgChatVal && typeof saveApiKey==='function') saveApiKey('tgChatId', tgChatVal.trim());
+  if(tgTokenVal && typeof saveApiKey==='function') queueApiKey('tgToken', tgTokenVal.trim());
+  if(tgChatVal && typeof saveApiKey==='function') queueApiKey('tgChatId', tgChatVal.trim());
   // MTProto credentials
   var tgApiId = (document.getElementById('set-tg-apiid')||{}).value||'';
   var tgApiHash = (document.getElementById('set-tg-apihash')||{}).value||'';
   var tgSession = (document.getElementById('set-tg-session')||{}).value||'';
-  if(tgApiId && typeof saveApiKey==='function') saveApiKey('tgApiId', tgApiId.trim());
-  if(tgApiHash && typeof saveApiKey==='function') saveApiKey('tgApiHash', tgApiHash.trim());
-  if(tgSession && typeof saveApiKey==='function') saveApiKey('tgSession', tgSession.trim());
+  if(tgApiId && typeof saveApiKey==='function') queueApiKey('tgApiId', tgApiId.trim());
+  if(tgApiHash && typeof saveApiKey==='function') queueApiKey('tgApiHash', tgApiHash.trim());
+  if(tgSession && typeof saveApiKey==='function') queueApiKey('tgSession', tgSession.trim());
   var pptxUrl = (document.getElementById('set-pptx-url')||{}).value||'';
   if(pptxUrl){
     PPTX_TEMPLATE_URL = pptxUrl.trim();
     _pptxTemplateCache = null; // reset cache
-    if(typeof saveApiKey==='function') saveApiKey('pptx_url', pptxUrl.trim());
+    if(typeof saveApiKey==='function') queueApiKey('pptx_url', pptxUrl.trim());
   }
-  toast('✅ Sozlamalar va API kalitlar Firebase ga saqlandi!');
+  var results = await Promise.all(saveJobs);
+  if(results.every(Boolean)) toast('✅ Sozlamalar va API kalitlar Firebase ga saqlandi!');
 }
 

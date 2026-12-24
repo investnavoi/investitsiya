@@ -1,7 +1,17 @@
 /* ═══════════════════════════════════════
    RENDER ADMIN LISTS
 ═══════════════════════════════════════ */
+var ADMIN_COMPANY_PAGE = 100;
+var _adminCompanyLimit = ADMIN_COMPANY_PAGE;
+
+function showMoreAdminCompanies(){
+  _adminCompanyLimit += ADMIN_COMPANY_PAGE * 3;
+  renderAdminCompanies();
+}
+
+// Admin sahifasi yopiq bo'lsa chizmaymiz: u ochilganda navigation.js qayta chaqiradi
 function renderAdminLists(){
+  if(currentPage !== 'admin') return;
   // Investors
   document.getElementById('inv-count').textContent=DB.investors.length;
   const ail=document.getElementById('admin-inv-list');
@@ -51,13 +61,17 @@ function renderAdminLists(){
     <td><button class="btn btn-danger btn-sm" onclick="deleteRecord('forums',${r.id})">🗑</button></td></tr>`).join('')
     :'<tr><td colspan="7"><div class="tc-empty"><div class="tc-empty-icon">🗓</div><p>Hali ma\'lumot yo\'q</p></div></td></tr>';
 
-  // Investor Companies
+  renderAdminCompanies();
+}
+
+function renderAdminCompanies(){
   const icEl = document.getElementById('ic-admin-count');
   if(icEl) icEl.textContent = (DB.investorCompanies||[]).length;
   const aicl = document.getElementById('admin-ic-list');
   if(aicl){
     const co = DB.investorCompanies||[];
-    aicl.innerHTML = co.length ? co.map((r,i)=>`
+    const left = co.length - _adminCompanyLimit;
+    aicl.innerHTML = co.length ? co.slice(0, _adminCompanyLimit).map((r,i)=>`
       <tr>
         <td>${i+1}</td>
         <td><b>${r.kompaniya||'—'}</b></td>
@@ -69,7 +83,7 @@ function renderAdminLists(){
         <td>${r.linkedin?'<a href="'+(r.linkedin.startsWith('http')?r.linkedin:'https://'+r.linkedin)+'" target="_blank" rel="noopener" style="color:#0A66C2;font-size:.62rem;text-decoration:none" title="'+r.linkedin+'">🔗 Ochish</a>':'—'}</td>
         <td style="font-size:.6rem;color:var(--text3)">${r.manba||'—'}</td>
         <td><button class="btn btn-danger btn-sm" onclick="deleteRecord('investorCompanies','${r.id}')">🗑</button></td>
-      </tr>`).join('')
+      </tr>`).join('') + (left > 0 ? `<tr><td colspan="13" style="text-align:center;padding:16px"><button class="btn btn-ghost" onclick="showMoreAdminCompanies()">Yana ko'rsatish (${left} ta qoldi)</button></td></tr>` : '')
       : '<tr><td colspan="13"><div class="tc-empty"><div class="tc-empty-icon">🏢</div><p>Hali ma\'lumot yo\'q</p></div></td></tr>';
   }
 }

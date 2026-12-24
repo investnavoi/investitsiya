@@ -1,0 +1,167 @@
+/* ═══════════════════════════════════════════════════════════
+   SAHIFALAR TUZILISHI — chapda tanlash va qidirish, o'ngda ma'lumot.
+   Menyu tepada (layout.css); bu fayl faqat sahifa ichini joylaydi.
+   ═══════════════════════════════════════════════════════════ */
+:root{--sun:#FFC83D;--sun-ink:#2B2100;--rail:330px;}
+
+/* ── Asosiy amal tugmasi: sariq; qolganlari och ko'k ── */
+.btn-blue,.btn-primary,.ta-btn-primary,.prod-act-primary,.finder-search-btn,.send-btn,#bulkSendBtn{background:var(--sun) !important;border-color:var(--sun) !important;color:var(--sun-ink) !important;font-weight:700 !important;box-shadow:none !important;}
+:is(.btn-blue,.btn-primary,.ta-btn-primary,.prod-act-primary,.finder-search-btn,.send-btn,#bulkSendBtn):hover:not(:disabled){background:#FFD566 !important;border-color:#FFD566 !important;color:var(--sun-ink) !important;}
+:is(.btn-blue,.btn-primary,.ta-btn-primary,.finder-search-btn,.send-btn,#bulkSendBtn) :is(svg,span){color:inherit !important;}
+.wk-go,.wk-alt,.wk-more{border:0;border-radius:14px;padding:13px 22px;font-weight:600;white-space:nowrap;}
+.wk-go{background:var(--sun);color:var(--sun-ink);font-weight:700;}.wk-go:hover{background:#FFD566;}.wk-go:active{transform:translateY(1px);}
+.wk-alt,.wk-more{background:var(--accent-soft);color:var(--accent-strong);}.wk-alt:hover,.wk-more:hover{background:var(--border-strong);}
+#workHost button:disabled{opacity:.6;cursor:wait;}
+
+.wk-tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 28px;scrollbar-width:none;}
+.wk-tabs button{flex:none;border:0;border-radius:14px;padding:12px 18px;background:var(--card);color:var(--text2);font-weight:500;}
+.wk-tabs button:hover{background:var(--accent-soft);}.wk-tabs b{margin-left:6px;color:var(--text3);font-weight:600;}
+.wk-tabs [aria-pressed="true"],.wk-tabs [aria-pressed="true"]:hover{background:#3A3FE4;color:#fff;}.wk-tabs [aria-pressed="true"] b{color:#fff;}
+
+/* ── Bosqich: ro'yxat va kompaniya ── */
+.wk-stage{display:grid;grid-template-columns:390px minmax(0,1fr);height:min(820px,calc(100vh - 150px));min-height:560px;border-top:1px solid var(--border);}
+.wk-list{display:flex;flex-direction:column;min-height:0;padding:22px 0 0;background:var(--bg);}
+.wk-list > h1,.wk-list > p{padding:0 26px;}#workHost .wk-list > h1{font-size:1.5rem;}.wk-list > p{margin:5px 0 14px;color:var(--text3);}
+.wk-list > input{margin:0 26px 12px;padding:12px 16px;border:0;border-radius:12px;background:var(--card);color:var(--text);}
+.wk-items{flex:1;min-height:0;overflow:auto;padding:0 14px 20px;}.wk-items ul{margin:0;padding:0;list-style:none;}
+.wk-co{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;padding:12px 14px;border:0;border-radius:14px;background:none;color:var(--text);text-align:left;}
+.wk-co b{font-weight:600;overflow-wrap:anywhere;}.wk-co small{font-size:.9rem;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wk-co i{grid-row:span 2;align-self:center;font-style:normal;font-size:.9rem;font-weight:600;color:var(--accent);}
+.wk-co:hover{background:var(--card);}.wk-co[aria-current="true"]{background:#3A3FE4;color:#fff;}.wk-co[aria-current="true"] :is(small,i){color:#fff;}
+.wk-more{display:block;margin:12px auto;}.wk-none{padding:20px 14px;color:var(--text3);}
+.wk-detail{overflow:auto;padding:36px 48px 60px;}.wk-detail .wk-lead{margin-bottom:20px;}
+.wk-people{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;}
+.wk-people button{border:0;border-radius:10px;padding:8px 14px;background:var(--bg);color:var(--text2);font-weight:500;}.wk-people [aria-pressed="true"]{background:var(--accent);color:#fff;}
+[data-bs-theme="dark"] .wk-people [aria-pressed="true"]{color:#1C2450;}
+.wk-box{margin-bottom:26px;padding:26px;border-radius:24px;background:var(--bg);}.wk-box > p{margin:6px 0 18px;max-width:40em;color:var(--text2);}
+.wk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:26px;}.wk-box .wk-bar{margin-bottom:0;}.wk-bar span{color:var(--text3);}
+.wk-mail :is(input,textarea),.wk-manual input,.wk-set select{width:100%;border:0;border-radius:12px;padding:12px 16px;background:var(--card);color:var(--text);}
+.wk-mail input{margin:14px 0 10px;font-weight:600;}.wk-mail textarea{margin-bottom:14px;line-height:1.6;resize:vertical;}
+.wk-manual{display:flex;gap:10px;margin-top:16px;max-width:560px;}.wk-note{margin:30px 0 0;}.wk-note input{background:var(--bg);}
+.wk-set{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:32px;}.wk-set label{flex:0 1 230px;margin:0;color:var(--text3);}.wk-set select{display:block;margin-top:5px;background:var(--bg) !important;border:0 !important;font-weight:500;}
+.wk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:32px 48px;}
+.wk-facts,.wk-log{margin:12px 0 0;padding:0;list-style:none;}
+.wk-facts li{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid var(--border);}.wk-facts span{flex:none;color:var(--text3);}.wk-facts b{font-weight:600;text-align:right;overflow-wrap:anywhere;}.wk-facts em{font-style:normal;font-weight:400;color:var(--text3);}
+.wk-log li{padding:10px 0;border-top:1px solid var(--border);}.wk-log small{display:block;color:var(--text3);}
+.wk-empty{min-height:50vh;padding:60px 48px;background:var(--card);}.wk-empty p{margin:12px 0 24px;font-size:1.1rem;color:var(--text3);}
+
+
+/* ── Raqamlar: alohida kartalar emas, bitta yaxlit tasma ── */
+html body[data-page] .page[id] .kpi-grid,html body[data-page] .page .ta-metrics.ta-metrics--stage{gap:0 !important;border-radius:var(--radius);overflow:hidden;margin-bottom:20px !important;}
+html body[data-page] .page[id] .kpi-grid .kpi-card.kpi-card,html body[data-page] .page[id] .ta-metrics--stage .ta-metric.ta-metric{border-radius:0 !important;box-shadow:none !important;}
+#page-investor .kpi-card.c1{flex-wrap:wrap !important;row-gap:8px;}
+
+/* ── Chap panel + o'ng ma'lumot ── */
+.pg-split{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:20px;align-items:start;}
+.page .pg-split > .pg-side.pg-side{position:relative !important;top:auto !important;z-index:20;margin:0 !important;}
+@media(min-width:1000px) and (min-height:800px){.page .pg-split > .pg-side.pg-side{position:sticky !important;top:100px !important;}}
+.pg-main{min-width:0;}
+@media(min-width:1000px){
+  .pg-side > div:not([id]),.pg-side .finder-search,.pg-side .finder-filters,.pg-side .finder-action-group{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:12px !important;}
+  .pg-side .form-group,.pg-side .form-input,.pg-side .btn,.pg-side .finder-search > *,.pg-side .finder-action-group > *,.pg-side .finder-filters > .finder-pill{flex:none !important;width:100% !important;max-width:none !important;min-width:0 !important;justify-content:flex-start;margin-bottom:0 !important;}
+  .pg-side .btn,.pg-side .finder-action-group > *{justify-content:center;}
+  .pg-side .finder-search-divider,.pg-side .finder-search-icon,.pg-side .finder-spacer{display:none !important;}
+  .pg-side #trade-swap-group{align-items:center !important;}.pg-side #trade-swap-btn svg{transform:rotate(90deg);}
+  .pg-side .finder-filters{margin-top:16px;}.pg-side .finder-pill select,.pg-side .finder-pill input{flex:1;min-width:0;}
+  .pg-side #finderSidebarFilters{max-height:44vh;overflow:auto;}
+  /* Natijalar bo'limlari chapda ro'yxat bo'lib turadi */
+  .pg-split.is-tabs{grid-template-columns:230px minmax(0,1fr);}
+  html .pg-split.is-tabs > #crm-tabs{position:sticky;top:100px;flex-direction:column;align-items:stretch;width:100% !important;margin:0 !important;padding:10px !important;border-radius:var(--radius) !important;}
+  .is-tabs .crm-tab{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;padding:12px 16px !important;border-radius:12px !important;text-align:left;}
+}
+#finderAnalysisGrid{margin-top:0 !important;padding-top:0 !important;border-top:0 !important;}
+.pg-main > .finder-intro{grid-template-columns:minmax(0,1fr) minmax(0,520px);}
+@media(max-width:999px){.pg-split{grid-template-columns:minmax(0,1fr);}.pg-main > .finder-intro{grid-template-columns:1fr;}}
+
+/* ── Investorlar bazasi ── */
+#workHost{margin-bottom:36px;border-radius:var(--radius);background:var(--card);overflow:hidden;}
+#workHost h1{margin:0;font:500 clamp(1.4rem,1.9vw,1.9rem)/1.15 var(--font-display);letter-spacing:-.05em;color:var(--text);overflow-wrap:anywhere;}
+#workHost h2{margin:0;font-size:1.1rem;font-weight:600;color:var(--text);}
+.wk-lead{margin:8px 0 26px;font-size:1.08rem;color:var(--text3);}
+.wk-warn{margin:12px 0 0 !important;padding:12px 16px;border-radius:12px;background:var(--sun);color:var(--sun-ink) !important;font-weight:500;}
+#workHost .wk-list > input{width:calc(100% - 52px) !important;border:0 !important;background:var(--card) !important;font-size:1rem !important;}
+#workHost :is(.wk-mail,.wk-manual) :is(input,textarea){border:0 !important;}#workHost .wk-facts a{color:var(--accent);}
+#workHost .wk-tabs button{background:var(--bg);}#workHost .wk-tabs [aria-pressed="true"]{background:#3B4DFF;color:#fff;}
+.inv-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px;}.inv-row h2{margin:0 auto 0 0;font:500 1.35rem/1.2 var(--font-display);letter-spacing:-.05em;color:var(--text);}
+.inv-row select{width:auto !important;min-width:160px;padding:10px 14px;background:var(--card);color:var(--text);}
+.inv-geo{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-bottom:20px;}
+.inv-geo > .import-map-card{grid-column:1;grid-row:1;margin:0 !important;display:flex;flex-direction:column;}
+.inv-geo > .chart-row{grid-column:2;grid-row:1;display:grid !important;grid-template-columns:minmax(0,1fr) !important;margin:0 !important;gap:16px !important;}
+.inv-geo .import-map-wrap{flex:1;}.inv-geo #investorGeoJvMap{height:100%;min-height:520px;}
+@media(max-width:1199.98px){.inv-geo{grid-template-columns:minmax(0,1fr);}.inv-geo > *{grid-column:1 !important;grid-row:auto !important;}.inv-geo #investorGeoJvMap{min-height:0;height:440px;}}
+
+/* ── Mahsulotlar: bitta katta, ikkita yonma-yon ustma-ust ── */
+.resurs-grid{display:grid;grid-template-columns:1.7fr 1fr;grid-template-rows:260px 260px;gap:14px;}
+.resurs-grid .resurs-slide{min-height:0 !important;height:100% !important;border-radius:var(--radius) !important;}
+.resurs-grid .resurs-slide:first-child{grid-row:span 2;}.resurs-grid video{height:100% !important;}
+.resurs-grid .resurs-slide > div > div:first-child{font-size:1.25rem !important;}.resurs-grid .resurs-slide:first-child > div > div:first-child{font-size:2rem !important;letter-spacing:-.03em;}
+.resurs-grid .resurs-slide > div > div:last-child{font-size:.95rem !important;color:rgba(255,255,255,.85) !important;}
+
+/* ── Forumlar: rasm-kartalar emas, kun tartibi ro'yxati ── */
+@media(min-width:1000px){
+  .intl-section{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 20px;align-items:start;}.intl-section > div:first-child{grid-column:1 / -1;}
+  .intl-region-tabs{position:sticky;top:100px;flex-direction:column;align-items:stretch;gap:6px !important;padding:10px;border-radius:var(--radius);background:var(--card);}
+  .intl-region-btn{width:100%;justify-content:flex-start;border:0 !important;border-radius:12px !important;background:none;}.intl-region-btn .region-count{margin-left:auto;}
+}
+.intl-forums-grid.intl-forums-grid{display:flex !important;flex-direction:column;gap:0 !important;border-radius:var(--radius);background:var(--card);overflow:hidden;}
+.intl-forum-card.intl-forum-card{display:grid;grid-template-columns:190px minmax(0,1fr);gap:26px;align-items:center;padding:18px 22px;border:0 !important;border-radius:0 !important;box-shadow:none !important;transform:none !important;}
+.intl-forum-card + .intl-forum-card{border-top:1px solid var(--border) !important;}.intl-forum-card:hover{background:var(--card-sunken) !important;}
+.intl-forum-card > :is(img,.intl-forum-img-fallback){width:190px !important;height:120px !important;border-radius:14px;object-fit:cover;}
+.intl-forum-body{padding:0 !important;}.intl-forum-name{font-size:1.15rem !important;font-weight:600;}.intl-forum-desc{max-width:70ch;}
+@media(max-width:600px){.intl-forum-card.intl-forum-card{grid-template-columns:1fr;gap:12px;padding:16px;}.intl-forum-card > :is(img,.intl-forum-img-fallback){width:100% !important;height:150px !important;}.resurs-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:220px;}.resurs-grid .resurs-slide:first-child{grid-row:auto;}}
+
+@media(max-width:999px){.wk-stage{grid-template-columns:minmax(0,1fr);height:auto;}.wk-items{max-height:340px;}.wk-detail{padding:28px 18px 60px;scroll-margin-top:80px;}}
+@media(max-width:600px){.wk-tabs{padding:14px;}.wk-box{padding:18px;}.wk-manual{flex-direction:column;align-items:flex-start;}}
+
+/* Savdo: hali qidirilmaganda o'ng tomon bo'sh qolmasin */
+#tradeEmpty.tc-empty{display:grid;place-content:center;min-height:420px;border-radius:var(--radius);background:var(--card);}
+#tradeEmpty.tc-empty[style*="display: none"],#tradeEmpty.tc-empty[style*="display:none"]{display:none;}
+#tradeEmpty p{max-width:34ch;margin:0;font:500 1.35rem/1.35 var(--font-display);letter-spacing:-.04em;color:var(--text);}
+.intl-forum-link.intl-forum-link,.intl-forum-tag.date-tag.date-tag{color:var(--accent);}
+
+/* ── Bugungi ishlar ── */
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;}
+#workHost .wk-tabs .wk-today{background:var(--sun);color:var(--sun-ink);font-weight:700;}#workHost .wk-tabs .wk-today b{color:inherit;}
+#workHost .wk-tabs .wk-today[aria-pressed="true"]{background:#3B4DFF;color:#fff;}
+.wk-group{margin:18px 14px 6px;font-size:.95rem;font-weight:600;color:var(--text2);}.wk-group:first-child{margin-top:4px;}.wk-group b{color:var(--text3);}
+.wk-me{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:0 26px 14px;color:var(--text3);}.wk-me p{margin:0 0 10px;}.wk-me p b{color:var(--text);white-space:nowrap;}
+.wk-me label{display:grid;gap:5px;flex:0 1 150px;}.wk-me select{width:100% !important;border:0 !important;padding:10px 12px;background:var(--card);color:var(--text);}
+#workHost{scroll-margin-top:96px;}
+@media(max-width:600px){.wk-me{padding:0 18px 14px;}}
+
+/* ── Xat tekshiruvchi ── */
+.wk-warn ul{margin:6px 0 12px;padding-left:20px;}.wk-warn .wk-alt{background:var(--card);color:var(--text);}
+#workHost .wk-ok{margin:10px 0 0;color:#0B7A55;font-weight:500;}[data-bs-theme="dark"] #workHost .wk-ok{color:#5FDCAE;}
+.wk-link{border:0;padding:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+.wk-fixall{margin:0 26px 12px;padding:12px 16px;border:0;border-radius:12px;background:var(--sun);color:var(--sun-ink);font-weight:600;text-align:left;}.wk-fixall:hover{background:#FFD566;}
+
+/* ── Uchrashuvlar ── */
+.mt-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-top:14px;}
+.mt-form label{display:grid;gap:5px;color:var(--text3);}.mt-form .mt-wide{grid-column:1 / -1;}.mt-form .wk-go{grid-column:1 / -1;justify-self:start;}
+.mt-form :is(input,select){width:100% !important;border:0 !important;border-radius:12px !important;padding:11px 13px !important;background:var(--card) !important;color:var(--text) !important;font-size:1rem !important;}
+.mt-rows{margin:12px 0 0;padding:0;list-style:none;}.mt-rows li{padding:12px 0;border-bottom:1px solid var(--border);}.mt-rows li span{margin-left:10px;color:var(--text3);}.mt-rows .wk-bar{margin-top:10px;}
+.mt-page{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;color:var(--text);}
+.mt-cal,.mt-side{padding:22px;border-radius:var(--radius);background:var(--card);}
+.mt-cal header{display:flex;align-items:center;gap:8px;margin-bottom:14px;}.mt-cal h2{margin:0 auto 0 0;font:500 1.5rem/1.2 var(--font-display);letter-spacing:-.05em;color:var(--text);}
+.mt-cal header button{border:0;border-radius:12px;padding:9px 15px;background:var(--bg);color:var(--text);font-weight:500;}.mt-cal header button:hover{background:var(--accent-soft);}
+.mt-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.mt-grid > b{padding:9px 10px;background:var(--card);font-weight:500;color:var(--text3);}
+.mt-grid > button{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:104px;padding:8px;border:0;background:var(--card);color:var(--text);text-align:left;}
+.mt-grid > button:hover{background:var(--bg);}.mt-grid > .is-out{background:var(--card-sunken);color:var(--text3);}
+.mt-grid em{align-self:start;min-width:28px;padding:3px 6px;border-radius:9px;font-style:normal;text-align:center;}.mt-grid .is-today em{background:var(--sun);color:var(--sun-ink);font-weight:700;}
+.mt-grid [aria-pressed="true"]{box-shadow:inset 0 0 0 2px #3B4DFF;}
+.mt-grid span{overflow:hidden;padding:3px 7px;border-radius:7px;background:#3B4DFF;color:#fff;font-size:.82rem;white-space:nowrap;text-overflow:ellipsis;}.mt-grid .is-done{background:var(--accent-soft);color:var(--text2);}
+.mt-side{background:var(--card-sunken);}.mt-side h3{margin:22px 0 8px;font-size:1.05rem;font-weight:600;color:var(--text);}.mt-side h3:first-child{margin-top:0;}.mt-side p{margin:0;color:var(--text3);}
+.mt-side ul{margin:0;padding:0;list-style:none;}.mt-side li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;color:var(--text);text-align:left;}
+.mt-side li button:hover{background:var(--card);}.mt-side li b{font-weight:600;overflow-wrap:anywhere;}.mt-side li span{grid-column:1;color:var(--text3);font-size:.9rem;}.mt-side li i{grid-area:1 / 2 / span 2;align-self:center;font-style:normal;color:var(--accent);}
+.mt-side .mt-form{grid-template-columns:1fr 1fr;padding-bottom:4px;}.mt-side .mt-form label:has(select){grid-column:1 / -1;}
+@media(max-width:1199.98px){.mt-page{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:600px){.mt-form{grid-template-columns:1fr 1fr;}.mt-cal{padding:12px;}.mt-cal h2{font-size:1.15rem;}.mt-grid > button{min-height:58px;padding:4px;}.mt-grid > b{padding:6px 2px;text-align:center;font-size:.8rem;}.mt-grid span{height:8px;padding:0;color:transparent;}}
+
+/* ── Oylik hisobot ── */
+#monthlyReport{margin-bottom:36px;}#monthlyReport .mr{border-radius:var(--radius);}
+.mr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:794px;margin:0 auto 14px;}.mr-bar h2{margin:0 auto 0 0;font:500 1.35rem/1.2 var(--font-display);letter-spacing:-.05em;color:var(--text);}
+.mr-bar select{width:auto !important;padding:11px 14px;background:var(--card);color:var(--text);}
+
+/* Yashirilgan (emaili yo'q) kompaniyalar */
+#workHost .wk-tabs .wk-hidden{margin-left:auto;background:none;color:var(--text3);font-weight:400;}#workHost .wk-tabs .wk-hidden:hover{color:var(--accent);}

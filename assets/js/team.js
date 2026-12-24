@@ -72,6 +72,7 @@
     rerenderIc();
   }
   window.setMyTeamMember = setMyTeamMember;
+  window.getCurrentMember = getCurrentMember;
 
   /* ── Lead status enum ──────────────────────────────────────────── */
   window.LEAD_STATUSES = ['new','email_sent','replied','meeting','loi','contract','not_interested'];
@@ -131,6 +132,25 @@
     return list.find(function(r){ return String(r.id) === String(id); }) || null;
   }
 
+  /* Leadni o'zgartirib saqlaydi; baza rad etsa eski holatiga qaytaradi */
+  async function saveLeadChange(rec, applyChange, successMsg){
+    var before = Object.assign({}, rec, {
+      activityLog: Array.isArray(rec.activityLog) ? rec.activityLog.slice() : []
+    });
+    applyChange();
+    rerenderIc();
+    var isSaved = typeof fbSave !== 'function' || await fbSave('investorCompanies', rec);
+    if(isSaved){
+      if(typeof toast === 'function') toast(successMsg);
+      return true;
+    }
+    Object.keys(rec).forEach(function(k){ if(!(k in before)) delete rec[k]; });
+    Object.assign(rec, before);
+    if(typeof setLocalCollectionBackup === 'function') setLocalCollectionBackup('investorCompanies', DB.investorCompanies);
+    rerenderIc();
+    return false;
+  }
+
   /* ── Activity log ──────────────────────────────────────────────── */
   function logLeadActivity(rec, action, detail){
     if(!rec) return;
@@ -163,20 +183,15 @@
   function assignLeadOwner(recId, memberId){
     var rec = findRec(recId);
     if(!rec) return;
-    var prev = rec.assignedTo || '';
-    rec.assignedTo = memberId ? String(memberId) : '';
-    if(!rec.createdBy){ // eski yozuvlarda createdBy bo'lmasligi mumkin
-      var me = getCurrentMember();
-      rec.createdBy = me ? me.id : (currentAuthEmail() || '');
-    }
-    logLeadActivity(rec, 'assign', memberId
-      ? ('Mas\'ul: ' + memberName(memberId))
-      : 'Mas\'ul olib tashlandi');
-    if(typeof fbSave === 'function') fbSave('investorCompanies', rec);
-    if(typeof toast === 'function'){
-      toast(memberId ? ('👤 Mas\'ul: ' + memberName(memberId)) : '👤 Mas\'ul olib tashlandi');
-    }
-    rerenderIc();
+    var label = memberId ? ('Mas\'ul: ' + memberName(memberId)) : 'Mas\'ul olib tashlandi';
+    return saveLeadChange(rec, function(){
+      rec.assignedTo = memberId ? String(memberId) : '';
+      if(!rec.createdBy){ // eski yozuvlarda createdBy bo'lmasligi mumkin
+        var me = getCurrentMember();
+        rec.createdBy = me ? me.id : (currentAuthEmail() || '');
+      }
+      logLeadActivity(rec, 'assign', label);
+    }, '👤 ' + label);
   }
   window.assignLeadOwner = assignLeadOwner;
 
@@ -211,12 +226,11 @@
       return;
     }
     var me = getCurrentMember();
-    rec.reservedBy = me ? me.id : (currentAuthEmail() || 'unknown');
-    rec.reservedAt = new Date().toISOString();
-    logLeadActivity(rec, 'reserve', 'Band qilindi');
-    if(typeof fbSave === 'function') fbSave('investorCompanies', rec);
-    if(typeof toast === 'function') toast('🔒 Lead band qilindi — endi u sizniki');
-    rerenderIc();
+    return saveLeadChange(rec, function(){
+      rec.reservedBy = me ? me.id : (currentAuthEmail() || 'unknown');
+      rec.reservedAt = new Date().toISOString();
+      logLeadActivity(rec, 'reserve', 'Band qilindi');
+    }, '🔒 Lead band qilindi — endi u sizniki');
   }
   window.reserveLead = reserveLead;
 
@@ -228,12 +242,11 @@
       if(typeof toast === 'function') toast('🔒 Buni faqat ' + memberName(r.by) + ' bo\'shata oladi','error');
       return;
     }
-    rec.reservedBy = '';
-    rec.reservedAt = '';
-    logLeadActivity(rec, 'release', 'Band bo\'shatildi');
-    if(typeof fbSave === 'function') fbSave('investorCompanies', rec);
-    if(typeof toast === 'function') toast('🔓 Lead bo\'shatildi');
-    rerenderIc();
+    return saveLeadChange(rec, function(){
+      rec.reservedBy = '';
+      rec.reservedAt = '';
+      logLeadActivity(rec, 'release', 'Band bo\'shatildi');
+    }, '🔓 Lead bo\'shatildi');
   }
   window.releaseLead = releaseLead;
 
@@ -266,7 +279,7 @@
     var unBtn = document.getElementById('icUnassignedBtn');
     if(mineBtn) mineBtn.setAttribute('data-active', window._icOwnerFilter === 'mine' ? '1' : '0');
     if(unBtn) unBtn.setAttribute('data-active', window._icOwnerFilter === 'unassigned' ? '1' : '0');
-    if(mineBtn) mineBtn.style.background = window._icOwnerFilter === 'mine' ? '#4361EE' : 'var(--ta-gray-100)';
+    if(mineBtn) mineBtn.style.background = window._icOwnerFilter === 'mine' ? '#3B4DFF' : 'var(--ta-gray-100)';
     if(mineBtn) mineBtn.style.color = window._icOwnerFilter === 'mine' ? '#fff' : 'var(--ta-gray-700)';
     if(unBtn) unBtn.style.background = window._icOwnerFilter === 'unassigned' ? '#D97706' : 'var(--ta-gray-100)';
     if(unBtn) unBtn.style.color = window._icOwnerFilter === 'unassigned' ? '#fff' : 'var(--ta-gray-700)';
@@ -282,7 +295,7 @@
     members().forEach(function(m){
       opts.push('<option value="'+m.id+'"'+(owner===m.id?' selected':'')+'>'+escOpt(m.name)+'</option>');
     });
-    var dotColor = owner ? '#4361EE' : '#9CA3AF';
+    var dotColor = owner ? '#3B4DFF' : '#9CA3AF';
     // Reserve holati
     var resv = getReservation(rec);
     var reserveHtml = '';
@@ -331,6 +344,8 @@
   function markLeadEmailSent(rec, mailboxEmail){
     if(!rec) return;
     rec.emailSent = true;
+    // Bir martalik reja qolsa, xuddi shu xat ikkinchi marta ketadi
+    if(rec.emailSchedule && rec.emailSchedule.active && rec.emailSchedule.type === 'once') rec.emailSchedule = Object.assign({}, rec.emailSchedule, { active: false });
     if(!rec.emailSentDate) rec.emailSentDate = new Date().toISOString().split('T')[0];
     rec.emailSentAt = new Date().toISOString();
     if(mailboxEmail) rec.sentByMailbox = mailboxEmail;
@@ -349,11 +364,11 @@
     if(window.LEAD_STATUSES.indexOf(status) === -1) return;
     var rec = findRec(recId);
     if(!rec) return;
-    rec.status = status;
-    logLeadActivity(rec, 'status', 'Status: ' + (window.LEAD_STATUS_LABELS[status] || status));
-    if(typeof fbSave === 'function') fbSave('investorCompanies', rec);
-    if(typeof toast === 'function') toast('🔄 Status: ' + (window.LEAD_STATUS_LABELS[status] || status));
-    rerenderIc();
+    var label = 'Status: ' + (window.LEAD_STATUS_LABELS[status] || status);
+    return saveLeadChange(rec, function(){
+      rec.status = status;
+      logLeadActivity(rec, 'status', label);
+    }, '🔄 ' + label);
   }
   window.setLeadStatus = setLeadStatus;
 
@@ -419,7 +434,7 @@
     var rowsHtml = members().map(function(m){
       var s = stats[m.id];
       var isCoord = m.role === 'coordinator', isTech = m.role === 'tech_lead';
-      var roleColor = isTech ? '#4361EE' : isCoord ? '#D97706' : '#059669';
+      var roleColor = isTech ? '#3B4DFF' : isCoord ? '#D97706' : '#059669';
       return '<tr>'+
         '<td style="padding:8px 10px;border-bottom:1px solid var(--border)"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+roleColor+';margin-right:7px"></span><b>'+escOpt(m.name)+'</b><div style="font-size:.6rem;color:var(--text3);margin-left:15px">'+escOpt(m.roleLabel)+'</div></td>'+
         '<td style="text-align:center;border-bottom:1px solid var(--border)">'+stat(s.assigned)+'</td>'+

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════
-   CHATBOT — OpenAI gpt-4o-search-preview (web search yoqilgan)
+   CHATBOT — OpenAI (web search yoqilgan). Modellar openai.js da
    Eski Gemini implementatsiyasi olib tashlandi.
    Har bir savol uchun real-time web search qilinadi — natijada
    investorga aniq, joriy va sourced javob qaytariladi.
@@ -93,7 +93,7 @@ LOGISTIKA
 HUKUMAT
 - Navoiy viloyati hokimi: Normat Tursunov (joriy holatni web search bilan tekshir)
 - Investitsiyalar, sanoat va savdo bo'limi boshlig'i: E. I. Gafforov
-- Aloqa: info@navoi.uz | +998 79 229 62 23
+- Aloqa: Shakhzod Barnokulov, investitsiya mutaxassisi, sh.barnokulov@investnavoi.uz | +998 88 890 1110
 
 ═══ MAN ETILGAN HARAKATLAR ═══
 - Soxta statistika yoki dekret raqami o'ylab chiqarma
@@ -197,7 +197,7 @@ function formatChatText(text){
       if(cells[cells.length-1].trim() === '') cells.pop();
       var tag = isHeader ? 'th' : 'td';
       var rowStyle = isHeader
-        ? 'background:rgba(67,97,238,.12);'
+        ? 'background:rgba(59,77,255,.12);'
         : (ri % 2 === 0 ? '' : 'background:rgba(0,0,0,.03);');
       html += '<tr style="' + rowStyle + '">' +
         cells.map(function(c){
@@ -224,7 +224,7 @@ function formatChatText(text){
     var fullUrl = proto + rest;
     // Domen nomini ajratamiz — ko'rsatish uchun
     var domain = rest.replace(/\/.*$/, '').replace(/^www\./, '');
-    return '<a href="' + fullUrl + '" target="_blank" rel="noopener" style="color:#4361EE;text-decoration:underline">' + domain + '</a>';
+    return '<a href="' + fullUrl + '" target="_blank" rel="noopener" style="color:#3B4DFF;text-decoration:underline">' + domain + '</a>';
   });
 
   // ── 7. Markdown link placeholderlarni qaytarish ─────────────────────────
@@ -237,7 +237,7 @@ function formatChatText(text){
     }
     var safeText = displayText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     s = s.split('\x00LNK' + i + '\x00').join(
-      '<a href="' + link.u + '" target="_blank" rel="noopener" style="color:#4361EE;text-decoration:underline">' + safeText + '</a>'
+      '<a href="' + link.u + '" target="_blank" rel="noopener" style="color:#3B4DFF;text-decoration:underline">' + safeText + '</a>'
     );
   });
 
@@ -283,7 +283,7 @@ async function sendChat(){
 
   var messages = [{ role: 'system', content: NAVOIY_CONTEXT }].concat(chatHistory);
 
-  /* Barcha savollar uchun: web qidiruv + o4-mini chuqur tahlil */
+  /* Barcha savollar uchun: web qidiruv + chuqur tahlil */
   var botDiv = addChatMsg('🔎 Internet ma\'lumotlari yig\'ilmoqda...', 'bot typing');
 
   try {
@@ -299,8 +299,6 @@ async function sendChat(){
       console.warn('Chatbot: barcha bosqichlar muvaffaqiyatsiz, so\'nggi fallback:', err && err.message);
       if(botDiv) updateChatMsg(botDiv, '⏳ Qayta urinilmoqda...');
       var fb = await callOpenAI(messages, {
-        model: 'gpt-4o',
-        temperature: 0.3,
         maxTokens: 1500,
         timeoutMs: 60000
       });
@@ -325,7 +323,7 @@ async function sendChat(){
   }
 }
 
-/* gpt-4o-search-preview ba'zan javob oxiriga footnote blok qo'shadi:
+/* Qidiruv modeli ba'zan javob oxiriga footnote blok qo'shadi:
    [1] https://... yoki [1]: https://...
    Bu blockni olib tashlaymiz — manba nomi allaqachon matn ichida bor. */
 function stripCitationFootnotes(text){
@@ -336,9 +334,9 @@ function stripCitationFootnotes(text){
 
 /* ─── sendChatComplex ───────────────────────────────────────────────────────
    Murakkab savollar uchun ikki bosqich:
-   1) gpt-4o-search-preview → joriy web ma'lumot yig'ish (max ~45s)
-   2) o4-mini reasoning_effort:'high' → chuqur sintez (max ~90s)
-   Birinchi bosqich ishlamasa, faqat o4-mini bilan davom etiladi.
+   1) OPENAI_MODEL_SEARCH → joriy web ma'lumot yig'ish
+   2) OPENAI_MODEL_REASONING → chuqur sintez
+   Birinchi bosqich ishlamasa, faqat 2-bosqich bilan davom etiladi.
 ──────────────────────────────────────────────────────────────────────────── */
 async function sendChatComplex(messages, msg, botDiv){
   /* ── Bosqich 1: Web qidiruv — haqiqiy raqamlar va manbalar ── */
@@ -359,10 +357,9 @@ async function sendChatComplex(messages, msg, botDiv){
     var sr = await callOpenAI(
       [{ role: 'system', content: searchSystem }, { role: 'user', content: msg }],
       {
-        model: window.OPENAI_MODEL_SEARCH || 'gpt-4o-search-preview',
         webSearch: true,
         maxTokens: 700,
-        timeoutMs: 45000
+        timeoutMs: 60000
       }
     );
     webData = stripCitationFootnotes(sr.content || '');
@@ -371,7 +368,7 @@ async function sendChatComplex(messages, msg, botDiv){
     /* Web data yo'qsiz ham davom etamiz */
   }
 
-  /* ── Bosqich 2: chuqur tahlil — o4-mini → gpt-4o fallback ── */
+  /* ── Bosqich 2: chuqur tahlil, zaxirasi bilan ── */
   if(botDiv) updateChatMsg(botDiv, '🧠 Chuqur tahlil qilinmoqda...');
 
   /* Oxirgi user xabarini web data bilan boyitamiz */
@@ -381,23 +378,21 @@ async function sendChatComplex(messages, msg, botDiv){
     : msg;
   reasonMsgs.push({ role: 'user', content: enrichedMsg });
 
-  /* Avval o4-mini (reasoning model) urinib ko'ramiz */
+  /* Avval kuchli modelni sinab ko'ramiz */
   var result;
   try {
     result = await callOpenAI(reasonMsgs, {
-      model: 'o4-mini',
-      reasoningEffort: 'high',
-      maxTokens: 4000,   /* reasoning + output token uchun keng joy */
-      timeoutMs: 90000
+      model: OPENAI_MODEL_REASONING,
+      reasoningEffort: 'medium',
+      maxTokens: 3000,
+      timeoutMs: 120000
     });
-    /* o4-mini ba'zan bo'sh content qaytaradi — bu holda gpt-4o ga o'tamiz */
-    if(!result.content) throw new Error('o4-mini bo\'sh javob');
+    /* Bo'sh javob kelsa zaxira modelga o'tamiz */
+    if(!result.content) throw new Error('bo\'sh javob');
   } catch(e){
-    console.warn('o4-mini ishlamadi, gpt-4o ga o\'tilmoqda:', e && e.message);
+    console.warn('Asosiy model ishlamadi, zaxiraga o\'tilmoqda:', e && e.message);
     if(botDiv) updateChatMsg(botDiv, '🧠 Tahlil davom etmoqda...');
     result = await callOpenAI(reasonMsgs, {
-      model: 'gpt-4o',
-      temperature: 0.2,
       maxTokens: 2500,
       timeoutMs: 60000
     });

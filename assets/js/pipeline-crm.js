@@ -409,7 +409,8 @@ function switchCrmTab(id){
   if(id==='companies') renderCrmCompanies();
   if(id==='activities') renderCrmActivities();
   if(id==='geo') renderCrmGeo();
-  if(id==='reports') renderCrmReports();
+  if(id==='meetings') renderMeetings();
+  if(id==='reports'){ renderMonthlyReport(); renderCrmReports(); }
   if(id==='kanban') renderPipeline();
   if(id==='mailbox') renderMailboxPanel();
   if(id==='settings') renderCrmSettings();
@@ -641,17 +642,41 @@ function exportCrmData(){
   if(typeof toast==='function') toast('📥 Ma\'lumotlar eksport qilindi','success');
 }
 
+var CRM_COLLECTIONS=['investorCompanies','investors','zoom','forums'];
+var CRM_ID_PATTERN=/^[^'"`<>\\\/]{1,200}$/; // ID onclick atributlariga tushadi — qo'shtirnoq va teglar mumkin emas
+
+function isCrmRow(row){
+  return !!row && typeof row==='object' && row.id!=null && CRM_ID_PATTERN.test(String(row.id));
+}
+
+// Fayldagi yozuvlarni bazaga qo'shadi/yangilaydi; faylda yo'q yozuvlar o'chirilmaydi
+async function mergeCrmCollection(col, rows){
+  if(!(await fbSaveMany(col, rows))) return false;
+  var ids=new Set(rows.map(function(r){return String(r.id);}));
+  DB[col]=(DB[col]||[]).filter(function(r){return !ids.has(String(r.id));}).concat(rows);
+  setLocalCollectionBackup(col, DB[col]);
+  return true;
+}
+
 function importCrmData(evt){
   var file=evt.target.files[0];if(!file)return;
+  if(!isAdmin){ toast('🔐 Avval admin sifatida kiring!','error'); evt.target.value=''; return; }
   var reader=new FileReader();
-  reader.onload=function(e){
+  reader.onload=async function(e){
     try{
       var data=JSON.parse(e.target.result);
-      if(data.investorCompanies) DB.investorCompanies=data.investorCompanies;
-      if(data.investors) DB.investors=data.investors;
-      if(data.zoom) DB.zoom=data.zoom;
-      if(data.forums) DB.forums=data.forums;
-      if(data.finderResults) DB.finderResults=data.finderResults;
+      var cols=CRM_COLLECTIONS.filter(function(col){return Array.isArray(data[col])&&data[col].length;});
+      var hasBadRow=cols.some(function(col){return !data[col].every(isCrmRow);});
+      if(hasBadRow){ toast('❌ Faylda ID si yo\'q yoki noto\'g\'ri yozuvlar bor. Hech narsa import qilinmadi.','error'); return; }
+      var total=cols.reduce(function(sum,col){return sum+data[col].length;},0);
+      if(!confirm(total+' ta yozuv bazaga qo\'shiladi. ID si bir xil bo\'lgan mavjud yozuvlar fayldagi bilan almashtiriladi. Davom etasizmi?')) return;
+      for(var i=0;i<cols.length;i++){
+        if(!(await mergeCrmCollection(cols[i], data[cols[i]]))) return;
+      }
+      if(Array.isArray(data.finderResults)){
+        DB.finderResults=data.finderResults;
+        setLocalCollectionBackup('finderResults', DB.finderResults);
+      }
       if(data.settings){
         if(data.settings.pipelineStages) localStorage.setItem('_crmPipelineStages',JSON.stringify(data.settings.pipelineStages));
         if(data.settings.lossReasons) localStorage.setItem('_crmLossReasons',JSON.stringify(data.settings.lossReasons));
@@ -659,7 +684,7 @@ function importCrmData(evt){
         if(data.settings.userRoles) localStorage.setItem('_crmUserRoles',JSON.stringify(data.settings.userRoles));
         if(data.settings.notifications) localStorage.setItem('_crmNotifications',JSON.stringify(data.settings.notifications));
       }
-      if(typeof saveDB==='function') saveDB();
+      renderAll();
       renderCrmSettings();
       if(typeof toast==='function') toast('📤 Ma\'lumotlar import qilindi','success');
     }catch(err){
@@ -670,13 +695,21 @@ function importCrmData(evt){
   evt.target.value='';
 }
 
-function resetCrmData(){
-  if(!confirm('Haqiqatan ham barcha CRM ma\'lumotlarini o\'chirmoqchimisiz? Bu amalni qaytarib bo\'lmaydi!')) return;
-  DB.investorCompanies=[];DB.investors=[];DB.zoom=[];DB.forums=[];DB.finderResults=[];
-  if(typeof saveDB==='function') saveDB();
+async function resetCrmData(){
+  if(!isAdmin){ toast('🔐 Avval admin sifatida kiring!','error'); return; }
+  var answer=prompt('DIQQAT: barcha investorlar, kompaniyalar, Zoom va forumlar HAMMA xodimlar uchun bazadan o\'chadi. Avval zaxira nusxa yuklab olinadi.\n\nTasdiqlash uchun OCHIRISH deb yozing:');
+  if(String(answer||'').trim().toUpperCase()!=='OCHIRISH') return;
+  exportCrmData();
+  for(var i=0;i<CRM_COLLECTIONS.length;i++){
+    if(!(await fbDeleteCollection(CRM_COLLECTIONS[i]))) return;
+    DB[CRM_COLLECTIONS[i]]=[];
+  }
+  DB.finderResults=[];
+  setLocalCollectionBackup('finderResults', []);
   localStorage.removeItem('_crmPipelineStages');localStorage.removeItem('_crmLossReasons');
   localStorage.removeItem('_crmQuestionCats');localStorage.removeItem('_crmUserRoles');
   localStorage.removeItem('_crmNotifications');
+  renderAll();
   renderCrmSettings();
   if(typeof toast==='function') toast('🗑️ Barcha CRM ma\'lumotlari tozalandi','success');
 }
@@ -720,7 +753,7 @@ function inRange(it, range){
 
 function renderCrmDashboard(){
   if(typeof renderTeamDashboard === 'function') renderTeamDashboard();
-  var allCo = DB.investorCompanies||[];
+  var allCo = getActiveInvestorRecords();
   var allInv = DB.investors||[];
   var allZoom = DB.zoom||[];
   var allForums = DB.forums||[];
@@ -770,7 +803,7 @@ function renderCrmDashboard(){
     {label:"Navoiyga tashrif buyurgan",val:totalVisits,icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>',color:'#14B8A6',bg:'rgba(20,184,166,.1)'},
     {label:"Korxona ochildi",val:totalOpened2,icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>',color:'#059669',bg:'rgba(5,150,105,.1)'},
     {label:"Yer ajratildi",val:totalLand,icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>',color:'#D97706',bg:'rgba(217,119,6,.1)'},
-    {label:"Pipeline qiymati",val:'$'+(_fmtNum(pipelineVal)),icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>',color:'#7C3AED',bg:'rgba(124,58,237,.1)'}
+    {label:"Pipeline qiymati",val:'$'+(_fmtNum(pipelineVal)),icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>',color:'#6C5CFF',bg:'rgba(124,58,237,.1)'}
   ];
 
   var treeEl = document.getElementById('crm-kpi-tree');
@@ -846,7 +879,7 @@ function renderCrmDashboard(){
   var navFunnel="switchCrmTab(\'funnel\')";
   var navGeo="switchCrmTab(\'geo\')";
   var navReports="switchCrmTab(\'reports\')";
-  var navInvestors="showPage(\'investors\')";
+  var navInvestors="showPage(HOME_PAGE)";
   var navMailbox="switchCrmTab(\'mailbox\')";
   var navFinder="showPage(\'finder\')";
   var navTrade="showPage(\'trade\')";
@@ -1193,15 +1226,15 @@ function _renderCrmReplyHourChart(co){
 
   if(typeof ApexCharts !== 'undefined'){
     apexRender('crm-reply-hour', el, {
-      chart:{type:'bar',height:240,fontFamily:'Inter,sans-serif',toolbar:{show:false},animations:{enabled:true,speed:800},dropShadow:{enabled:true,top:2,left:0,blur:6,color:'#4361EE',opacity:.15}},
+      chart:{type:'bar',height:240,fontFamily:'Inter,sans-serif',toolbar:{show:false},animations:{enabled:true,speed:800},dropShadow:{enabled:true,top:2,left:0,blur:6,color:'#3B4DFF',opacity:.15}},
       series:[{name:'Javoblar', data:buckets}],
       xaxis:{categories:labels.map(function(h){return String(h).padStart(2,'0')+':00';}),labels:{style:{fontSize:'10px'},rotate:0}},
       yaxis:{labels:{style:{fontSize:'10px'}},decimalsInFloat:0},
       fill:{
         type:'gradient',
         gradient:{shade:'dark',type:'vertical',shadeIntensity:.3,opacityFrom:1,opacityTo:.88,stops:[0,100],colorStops:[
-          {offset:0,color:'#5168ff',opacity:1},
-          {offset:100,color:'#3b4fd9',opacity:.85}
+          {offset:0,color:'#2637E0',opacity:1},
+          {offset:100,color:'#2637E0',opacity:.85}
         ]}
       },
       stroke:{show:false},
@@ -1212,7 +1245,7 @@ function _renderCrmReplyHourChart(co){
         custom:function(o){
           var v = o.series[0][o.dataPointIndex];
           var hr = o.dataPointIndex;
-          return '<div style="padding:8px 12px;font-size:.72rem"><b>'+String(hr).padStart(2,'0')+':00 — '+String((hr+1)%24).padStart(2,'0')+':00</b><br><span style="color:#4361EE;font-weight:700">'+v+'</span> ta javob</div>';
+          return '<div style="padding:8px 12px;font-size:.72rem"><b>'+String(hr).padStart(2,'0')+':00 — '+String((hr+1)%24).padStart(2,'0')+':00</b><br><span style="color:#3B4DFF;font-weight:700">'+v+'</span> ta javob</div>';
         }
       },
       grid:{borderColor:'rgba(15,23,42,.05)',strokeDashArray:4}
@@ -1223,7 +1256,7 @@ function _renderCrmReplyHourChart(co){
       + buckets.map(function(v,h){
           var pct = Math.max(Math.round(v/max*100), v?4:0);
           return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">'
-            + '<div style="width:100%;background:linear-gradient(180deg,#5168ff,#3b4fd9);border-radius:4px 4px 0 0;height:'+pct+'%;min-height:'+(v?3:0)+'px" title="'+String(h).padStart(2,'0')+':00 — '+v+' ta"></div>'
+            + '<div style="width:100%;background:linear-gradient(180deg,#2637E0,#2637E0);border-radius:4px 4px 0 0;height:'+pct+'%;min-height:'+(v?3:0)+'px" title="'+String(h).padStart(2,'0')+':00 — '+v+' ta"></div>'
             + '<div style="font-size:9px;color:var(--text3)">'+String(h).padStart(2,'0')+'</div>'
             + '</div>';
         }).join('')
@@ -1232,9 +1265,9 @@ function _renderCrmReplyHourChart(co){
 
   // Append summary line
   var summary = document.createElement('div');
-  summary.style.cssText = 'margin-top:8px;padding:8px 10px;background:linear-gradient(135deg,rgba(70,95,255,.08),rgba(70,95,255,.03));border-radius:8px;font-size:.7rem;color:var(--text2);display:flex;gap:16px;flex-wrap:wrap';
+  summary.style.cssText = 'margin-top:8px;padding:8px 10px;background:linear-gradient(135deg,rgba(59,77,255,.08),rgba(59,77,255,.03));border-radius:8px;font-size:.7rem;color:var(--text2);display:flex;gap:16px;flex-wrap:wrap';
   summary.innerHTML = '<span>📊 Jami tahlillangan: <b style="color:var(--text)">'+matched+'</b></span>'
-    + '<span>⭐ Eng faol vaqt: <b style="color:#4361EE">'+String(peakHour).padStart(2,'0')+':00</b> (<b>'+max+'</b> ta javob)</span>'
+    + '<span>⭐ Eng faol vaqt: <b style="color:#3B4DFF">'+String(peakHour).padStart(2,'0')+':00</b> (<b>'+max+'</b> ta javob)</span>'
     + (noCountry ? '<span style="color:var(--text3)">⚠️ '+noCountry+' ta davlat noma\'lum</span>' : '');
   el.appendChild(summary);
 }
@@ -1480,7 +1513,7 @@ function renderCrmActivities(){
   var kpisEl=document.getElementById('crm-act-kpis');
   if(!tbody)return;
 
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var inv=DB.investors||[];
   var zoom=DB.zoom||[];
   var typeF=(document.getElementById('crm-act-filter-type')||{}).value||'all';
@@ -1603,7 +1636,7 @@ function renderCrmActivities(){
 }
 
 function openQuickActivity(){
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var options=co.map(function(c,i){
     return '<option value="'+i+'">'+(c.kompaniya||c.name||'Kompaniya #'+(i+1))+'</option>';
   }).join('');
@@ -1646,7 +1679,7 @@ function openQuickActivity(){
 
 function saveQuickActivity(){
   var idx=parseInt((document.getElementById('crm-qact-company')||{}).value)||0;
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var c=co[idx];
   var type=(document.getElementById('crm-qact-type')||{}).value||'note';
   var dur=String((document.getElementById('crm-qact-dur')||{}).value||'').trim();
@@ -1825,7 +1858,7 @@ function connectOutlookIntegration(){
 
 /* ═══ CRM REPORTS (HISOBOTLAR) ═══ */
 function renderCrmReports(){
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var inv=DB.investors||[];
   var zoom=DB.zoom||[];
   var periodVal=(document.getElementById('crm-rpt-period')||{}).value||'all';
@@ -2030,7 +2063,7 @@ function exportCrmReport(type){
       // Generate simple print view
       var printWin=window.open('','_blank');
       if(!printWin){toast('Pop-up bloklangan','error');return;}
-      var co=DB.investorCompanies||[];
+      var co=getActiveInvestorRecords();
       var emailsSent=co.filter(function(c){return c.emailSent||c.emailSentDate;}).length;
       var replied=co.filter(function(c){return c.emailReplied||c.replyDate;}).length;
       var visits=(DB.investors||[]).length;
@@ -2038,7 +2071,7 @@ function exportCrmReport(type){
       printWin.document.write('<!DOCTYPE html><html><head><title>CRM Report</title><style>'
         +'body{font-family:Inter,Arial,sans-serif;padding:2rem;color:#1a1a2e;}'
         +'h1{font-size:1.5rem;margin-bottom:.5rem;}'
-        +'h2{font-size:1rem;margin-top:1.5rem;color:#465fff;}'
+        +'h2{font-size:1rem;margin-top:1.5rem;color:#3B4DFF;}'
         +'table{width:100%;border-collapse:collapse;margin-top:.5rem;}'
         +'th,td{padding:8px 12px;border:1px solid #e2e8f0;text-align:left;font-size:.85rem;}'
         +'th{background:#f1f5f9;font-weight:600;}'
@@ -2069,7 +2102,7 @@ function exportCrmReport(type){
   } else if(type==='excel'){
     toast('📊 Excel hisobot tayyorlanmoqda...','info');
     setTimeout(function(){
-      var co=DB.investorCompanies||[];
+      var co=getActiveInvestorRecords();
       var csv='#,Kompaniya,Davlat,Sanoat,Status,Email,Kontakt,Sana\n';
       co.forEach(function(c,i){
         var st=c.pipelineStage||(c.emailReplied?'Engaged':(c.emailSent?'Contacted':'Lead'));
@@ -2096,7 +2129,7 @@ function exportCrmReport(type){
 
 /* ═══ CRM REPORT TEMPLATES & AI ═══ */
 function generateCrmReport(type){
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var emailsSent=co.filter(function(c){return c.emailSent||c.emailSentDate;}).length;
   var replied=co.filter(function(c){return c.emailReplied||c.replyDate;}).length;
   var visits=(DB.investors||[]).length;
@@ -2112,7 +2145,7 @@ function generateCrmReport(type){
     printWin.document.write('<!DOCTYPE html><html><head><title>'+title+'</title><style>'
       +'body{font-family:Inter,Arial,sans-serif;padding:2rem;color:#1a1a2e;max-width:800px;margin:0 auto;}'
       +'h1{font-size:1.4rem;margin-bottom:.3rem;}'
-      +'h2{font-size:1rem;margin-top:1.5rem;color:#465fff;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem;}'
+      +'h2{font-size:1rem;margin-top:1.5rem;color:#3B4DFF;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem;}'
       +'table{width:100%;border-collapse:collapse;margin-top:.5rem;font-size:.85rem;}'
       +'th,td{padding:8px 12px;border:1px solid #e2e8f0;text-align:left;}'
       +'th{background:#f1f5f9;font-weight:600;}'
@@ -2120,7 +2153,7 @@ function generateCrmReport(type){
       +'.kpi{padding:10px 16px;border:1px solid #e2e8f0;border-radius:8px;min-width:120px;}'
       +'.kpi-val{font-size:1.3rem;font-weight:800;}'
       +'.kpi-label{font-size:.75rem;color:#64748b;}'
-      +'.summary{background:#f8fafc;border-left:3px solid #465fff;padding:12px 16px;margin:1rem 0;font-size:.9rem;line-height:1.6;}'
+      +'.summary{background:#f8fafc;border-left:3px solid #3B4DFF;padding:12px 16px;margin:1rem 0;font-size:.9rem;line-height:1.6;}'
       +'@media print{body{padding:1cm;}}'
       +'</style></head><body>'
       +'<div style="'+headerStyle+'">'+orgName+'<h1>'+title+'</h1>'
@@ -2148,7 +2181,7 @@ function generateCrmReport(type){
 }
 
 function generateAiReport(){
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var emailsSent=co.filter(function(c){return c.emailSent||c.emailSentDate;}).length;
   var replied=co.filter(function(c){return c.emailReplied||c.replyDate;}).length;
   var meetings=co.filter(function(c){return c.pipelineStage==='meeting';}).length;
@@ -2223,7 +2256,7 @@ function saveDigestSettings(){
 }
 
 function previewWeeklyDigest(){
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var emailsSent=co.filter(function(c){return c.emailSent||c.emailSentDate;}).length;
   var replied=co.filter(function(c){return c.emailReplied||c.replyDate;}).length;
   var el=document.getElementById('crm-digest-preview');
@@ -2257,7 +2290,7 @@ function previewWeeklyDigest(){
 
 /* ═══ CRM GEOGRAPHIC INSIGHTS ═══ */
 function renderCrmGeo(){
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var finder=DB.finderResults||[];
   var inv=DB.investors||[];
 
@@ -2497,7 +2530,7 @@ function renderCrmGeo(){
           markers:markerData,
           markerStyle:{
             initial:{fill:'#3B82F6',stroke:'#fff',r:5,'fill-opacity':0.7,'stroke-width':1.5},
-            hover:{fill:'#465fff',r:7,'fill-opacity':1}
+            hover:{fill:'#3B4DFF',r:7,'fill-opacity':1}
           },
           showTooltip:true,
           onRegionTooltipShow:function(event,tooltip,code){
@@ -2650,7 +2683,7 @@ function renderCrmCompanies(){
   var countEl=document.getElementById('crm-co-count');
   if(!tbody)return;
 
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var finder=DB.finderResults||[];
   var search=((document.getElementById('crm-co-search')||{}).value||'').toLowerCase();
   var srcFilter=(document.getElementById('crm-co-source')||{}).value||'all';
@@ -2940,7 +2973,7 @@ function saveCrmActivity(){
 
 /* ═══ CRM FUNNEL TAB ═══ */
 function renderCrmFunnelTab(){
-  var co = DB.investorCompanies||[];
+  var co = getActiveInvestorRecords();
   _renderCrmFunnelBig(co);
   _renderCrmVelocity(co);
   renderCrmPipelineTable();
@@ -3101,7 +3134,7 @@ function renderCrmPipelineTable(){
   var summary=document.getElementById('crm-pipe-summary');
   if(!tbody)return;
 
-  var co=DB.investorCompanies||[];
+  var co=getActiveInvestorRecords();
   var filterStatus=(document.getElementById('crm-pipe-filter-status')||{}).value||'all';
   var searchTerm=((document.getElementById('crm-pipe-search')||{}).value||'').toLowerCase();
 
@@ -3161,7 +3194,7 @@ function renderCrmPipelineTable(){
 
 function renderPipeline(){
   renderMailboxPanel();
-  var co = DB.investorCompanies||[];
+  var co = getActiveInvestorRecords();
   var stages = {new:[],sent:[],opened:[],replied:[],meeting:[]};
 
   co.forEach(function(c){
@@ -3269,7 +3302,7 @@ function showKanbanDetail(id){
         +'<div style="font-size:.62rem;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Kontakt</div>'
         +'<div style="font-size:.7rem;color:var(--text);font-weight:600">'+(comp.rahbar||'—')+'</div>'
         +(comp.lavozim?'<div style="font-size:.62rem;color:var(--text3)">'+comp.lavozim+'</div>':'')
-        +(comp.email?'<div style="font-size:.62rem;color:#465fff;margin-top:3px">✉️ '+comp.email+'</div>':'')
+        +(comp.email?'<div style="font-size:.62rem;color:#3B4DFF;margin-top:3px">✉️ '+comp.email+'</div>':'')
         +(comp.website?'<div style="font-size:.62rem;color:var(--text3);margin-top:2px">🌐 '+comp.website+'</div>':'')
       +'</div>'
       +'<hr style="border:none;border-top:1px solid var(--border);margin:0">'

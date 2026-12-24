@@ -19,7 +19,7 @@ jobs:
           node-version: '20'
 
       - name: Kutubxonalarni o'rnatish
-        run: npm install nodemailer firebase-admin
+        run: npm install --no-save nodemailer@6 firebase-admin@12
 
       - name: Email yuborish skriptini ishga tushirish
         env:
@@ -28,4 +28,4 @@ jobs:
           FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-        run: node scripts/send-scheduled-emails.js
+        run: node scripts/send-scheduled-emails.cjs
