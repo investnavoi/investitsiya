@@ -106,7 +106,7 @@
   function detailHtml(company){
     var rec = currentContact(company), isBusy = view.busy === String(rec.id);
     return '<h1>' + esc(company.name) + '</h1><p class="wk-lead">' + esc([uzCountryName(company.country), company.product].filter(Boolean).join(', ') || 'Davlati va mahsuloti hali aniqlanmagan') + '</p>' +
-      contactsHtml(company, rec) + actionHtml(company, rec, isBusy) + (company.stage >= 3 || (rec.meetings || []).length ? meetingBoxHtml(rec, view.meetingDraft) : '') + (company.stage >= 3 ? outcomeHtml(company, rec) : '') +
+      contactsHtml(company, rec) + repliesHtml(company) + actionHtml(company, rec, isBusy) + (company.stage >= 3 || (rec.meetings || []).length ? meetingBoxHtml(rec, view.meetingDraft) : '') + (company.stage >= 3 ? outcomeHtml(company, rec) : '') +
       '<div class="wk-set"><label>Mas\'ul<select data-owner><option value="">Biriktirilmagan</option>' + TEAM_MEMBERS.map(function(m){
         return '<option value="' + esc(m.id) + '"' + (getLeadOwner(rec) === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
       }).join('') + '</select></label><label>Holati<select data-status>' + LEAD_STATUSES.map(function(s){
@@ -154,6 +154,16 @@
     }).join('') + '</div>';
   }
 
+  function repliesHtml(company){
+    return getStoredReplies(company).slice(0, 3).map(function(m){
+      return '<div class="wk-box wk-answer"><h2>' + (m.isAuto ? 'Avtomatik javob' : 'Investor javobi') + '</h2><small>' + esc(m.name || m.from) + ', ' + esc(m.from) + ', ' + new Date(m.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (m.isSpam ? ', spam papkasidan' : '') + '</small>' +
+        '<b>' + esc(m.subject) + '</b><p>' + esc(m.text || 'Matni yo\'q') + '</p>' + (m.files && m.files.length ? '<small>Ilova: ' + esc(m.files.join(', ')) + '. Faylni Spacemail\'da oching.</small>' : '') +
+        (m.isAuto ? '' : '<div class="wk-bar"><a class="wk-alt" href="' + WEBMAIL_URL + '" target="_blank" rel="noopener">Spacemail\'da javob yozish</a></div>') + '</div>';
+    }).join('');
+  }
+
+  function hasReplyNotice(rec){ return _notifications.some(function(n){ return n.fromEmail && n.fromEmail.toLowerCase() === rec.email.toLowerCase(); }); }
+
   function actionHtml(company, rec, isBusy){
     var wait = isBusy ? ' disabled' : '';
     if(!hasWorkEmail(rec)){
@@ -165,7 +175,7 @@
     if(rec.emailSent || company.stage > 1){
       var isReplied = company.stage === 3;
       return '<div class="wk-bar">' + (isReplied
-        ? '<button type="button" class="wk-go" data-reply>Javobni o\'qish</button>'
+        ? (!getStoredReplies(company).length && hasReplyNotice(rec) ? '<button type="button" class="wk-go" data-reply>Javobni o\'qish</button>' : '')
         : company.stage === 4 ? '<button type="button" class="wk-go" data-set="contract">Shartnoma tuzildi</button><button type="button" class="wk-alt" data-set="loi">Niyat xati (LOI) imzolandi</button>'
         : '<button type="button" class="wk-go" data-set="replied">Javob keldi</button><button type="button" class="wk-alt" data-resend>Qayta yuborish</button>') +
         (rec.emailSentDate ? '<span>Xat ' + esc(rec.emailSentDate) + ' kuni yuborilgan</span>' : '') + '</div>';
@@ -231,7 +241,7 @@
   function followUpHtml(rec, isBusy){
     var wait = isBusy ? ' disabled' : '', draft = rec.followUpDraft, days = getSilentDays(rec, new Date());
     var replied = '<button type="button" class="wk-alt" data-set="replied">Javob kelgan</button><button type="button" class="wk-alt" data-set="not_interested">Qiziqmadi</button>';
-    if(!draft) return '<div class="wk-box"><h2>' + days + ' kundan beri javob yo\'q</h2><p>AI birinchi xatga tayanib qisqa eslatma yozadi. Siz o\'qib, tasdiqlamaguncha yuborilmaydi. Avval investnavoi.uz pochtangizni tekshiring: javob kelgan bo\'lishi mumkin.</p><div class="wk-bar"><button type="button" class="wk-go" data-follow' + wait + '>' + (isBusy ? 'Yozilmoqda...' : 'Eslatma yozsin') + '</button>' + replied + '</div></div>';
+    if(!draft) return '<div class="wk-box"><h2>' + days + ' kundan beri javob yo\'q</h2><p>AI birinchi xatga tayanib qisqa eslatma yozadi. Siz o\'qib, tasdiqlamaguncha yuborilmaydi. Kelgan javoblarni sayt o\'zi belgilaydi. Odam boshqa manzildan yozgan bo\'lishi ham mumkin, shuning uchun pochtangizga bir qarab qo\'ying.</p><div class="wk-bar"><button type="button" class="wk-go" data-follow' + wait + '>' + (isBusy ? 'Yozilmoqda...' : 'Eslatma yozsin') + '</button>' + replied + '</div></div>';
     return '<div class="wk-box wk-mail"><h2>Eslatma xat (' + ((rec.followUpCount || 0) + 1) + '/' + MAX_FOLLOW_UPS + ')</h2><input data-fsubject aria-label="Mavzu" value="' + esc(draft.subject) + '"><textarea data-fbody rows="10" aria-label="Eslatma matni">' + esc(draft.body) + '</textarea>' + mailFilesHtml(mailFilesKey(rec)) +
       '<div class="wk-bar"><button type="button" class="wk-go" data-fsend' + wait + '>' + (isBusy ? 'Bajarilmoqda...' : 'Yuborish va keyingisi') + '</button><button type="button" class="wk-alt" data-follow' + wait + '>Qayta yozdirish</button>' + replied + '<span>' + esc(rec.email) + '</span></div></div>';
   }

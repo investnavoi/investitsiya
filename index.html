@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="assets/css/main.css?v=globus-v1">
 <link rel="stylesheet" href="assets/css/theme.css?v=22">
 <link rel="stylesheet" href="assets/css/layout.css?v=motion-2">
-<link rel="stylesheet" href="assets/css/workspace.css?v=20">
+<link rel="stylesheet" href="assets/css/workspace.css?v=21">
 <link rel="stylesheet" href="assets/css/results.css?v=4">
 <link rel="stylesheet" href="assets/css/deck.css?v=2">
 <script src="assets/js/state.js?v=globus-v1"></script>
@@ -70,10 +70,10 @@
 <script src="assets/js/meetings.js?v=2" defer></script>
 <script src="assets/js/monthly-report.js?v=aniq-1" defer></script>
 <script src="assets/js/results-team.js?v=1" defer></script>
-<script src="assets/js/results-analytics.js?v=aniq-1" defer></script>
+<script src="assets/js/results-analytics.js?v=mail-2" defer></script>
 <script src="assets/js/results.js?v=aniq-1" defer></script>
 <script src="assets/js/workspace-today.js?v=3" defer></script>
-<script src="assets/js/workspace.js?v=mail-1" defer></script>
+<script src="assets/js/workspace.js?v=mail-2" defer></script>
 <script src="assets/js/lead-intake.js?v=1" defer></script>
 <script src="assets/js/lead-search.js?v=2" defer></script>
 <script src="assets/js/lead-panel.js?v=aniq-1" defer></script>
@@ -83,7 +83,8 @@
 <script src="assets/js/products.js?v=ts-1" defer></script>
 <script src="assets/js/trade-picker.js?v=aniq-1" defer></script>
 <script src="assets/js/trade-region.js?v=5" defer></script>
-<script src="assets/js/mailer.js?v=1" defer></script>
+<script src="assets/js/mailer.js?v=2" defer></script>
+<script src="assets/js/mail-replies.js?v=1" defer></script>
 <script src="assets/js/mail-files.js?v=1" defer></script>
 <script src="assets/js/email-modal.js?v=mail-1" defer></script>
 <script src="assets/js/investor-companies.js?v=ish-1"></script>
@@ -96,7 +97,7 @@
 <script src="assets/js/navigation.js?v=aniq-1"></script>
 <script src="assets/js/render-pages.js?v=aniq-1"></script>
 <script src="assets/js/app-init.js?v=aniq-2"></script>
-<script src="assets/js/gmail.js?v=aniq-1" defer></script>
+<script src="assets/js/gmail.js?v=mail-2" defer></script>
 <script src="assets/js/embassy.js?v=mail-1" defer></script>
 <script src="assets/js/deck-data.js?v=2" defer></script>
 <script src="assets/js/deck-finance.js?v=1" defer></script>
@@ -497,7 +498,7 @@ setTimeout(function(){
 
             <!-- Notifications -->
             <li class="nav-item dropdown" id="notifWrap">
-              <a href="#" class="nav-link" id="notification-drop" data-bs-toggle="dropdown" title="Gmail xabarlar">
+              <a href="#" class="nav-link" id="notification-drop" data-bs-toggle="dropdown" title="Investor javoblari">
                 <svg class="icon-24" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M22 6.98V16.56C22 17.8 21.5 18.92 20.69 19.74C19.88 20.55 18.76 21.05 17.52 21.05H6.48C5.24 21.05 4.12 20.55 3.31 19.74C2.5 18.92 2 17.8 2 16.56V6.98C2 5.31 3.31 4 4.98 4H19.02C20.69 4 22 5.31 22 6.98Z" fill="#EA4335"/>
                   <path d="M22 6.98L14 12.54C12.78 13.36 11.22 13.36 10 12.54L2 6.98V6.98C2 5.31 3.31 4 4.98 4H19.02C20.69 4 22 5.31 22 6.98Z" fill="#FBBC04"/>
@@ -511,24 +512,19 @@ setTimeout(function(){
                 <div class="m-0 shadow-none card">
                   <div class="py-3 card-header d-flex justify-content-between bg-primary rounded-top">
                     <div class="header-title">
-                      <h5 class="mb-0 text-white">Email Javoblar</h5>
+                      <h5 class="mb-0 text-white">Investor javoblari</h5>
                     </div>
                     <div class="d-flex gap-2 align-items-center">
                       <span id="gmailStatus" style="font-size:.6rem;color:rgba(255,255,255,.6)">Ulanmagan</span>
-                      <button class="btn btn-sm btn-light" id="gmailConnectBtn" onclick="openGmailSetup()" style="font-size:.6rem;padding:2px 8px">Gmail ulash</button>
                     </div>
                   </div>
                   <div class="p-0 card-body" id="notifList" style="max-height:320px;overflow-y:auto">
-                    <div class="p-3 text-center text-muted" style="font-size:.8rem">Gmail'ga ulaning - javoblar shu yerda ko'rinadi</div>
+                    <div class="p-3 text-center text-muted" style="font-size:.8rem">Hali javob kelmagan</div>
                   </div>
                   <div class="card-footer d-flex justify-content-between align-items-center py-2">
                     <span style="font-size:.62rem;color:#5C689B" id="notifLastCheck">Tekshirilmagan</span>
                     <div class="d-flex gap-1 align-items-center">
-                      <select id="pollIntervalSelect" onchange="changePollInterval()" class="form-select form-select-sm" style="font-size:.6rem;width:auto;padding:2px 20px 2px 6px">
-                        <option value="30">30s</option><option value="60" selected>1 daq</option><option value="120">2 daq</option><option value="300">5 daq</option><option value="0">O'chiq</option>
-                      </select>
-                      <button class="btn btn-sm btn-soft-secondary" onclick="forceRecheckGmail()" style="font-size:.65rem;padding:2px 6px">&#8635;</button>
-                      <button class="btn btn-sm btn-soft-primary" onclick="checkGmailReplies(true)" style="font-size:.65rem;padding:2px 6px">&#128260;</button>
+                      <button class="btn btn-sm btn-soft-primary" onclick="checkMailReplies(true)" style="font-size:.72rem;padding:4px 10px">Hozir tekshirish</button>
                     </div>
                   </div>
                 </div>
@@ -3552,7 +3548,7 @@ setTimeout(function(){
   </div>
   <div class="reply-drawer-foot">
     <button class="btn btn-ghost btn-sm" style="flex:1" onclick="closeReplyDrawer()">Yopish</button>
-    <button class="btn btn-blue btn-sm" style="flex:2" id="rdReplyBtn" onclick="replyToSender()">↩ Javob yozish</button>
+    <button class="btn btn-blue btn-sm" style="flex:2" id="rdReplyBtn" onclick="replyToSender()">↩ Spacemail'da javob yozish</button>
     <!-- Queue: next unread -->
     <div style="position:relative">
       <button class="btn btn-ghost btn-sm" onclick="showNextReply()" title="Keyingi javob">›</button>

@@ -34,24 +34,15 @@ function toggleNotifPanel(){
 }
 
 function updateBellBadge(){
-  const dot = document.getElementById('notifDot');
   const cnt = document.getElementById('notifCount');
-  if(_unreadCount > 0){
-    dot.classList.add('has-new');
-    cnt.classList.add('visible');
-    cnt.textContent = _unreadCount > 9 ? '9+' : _unreadCount;
-  } else {
-    dot.classList.remove('has-new');
-    cnt.classList.remove('visible');
-  }
+  cnt.style.display = _unreadCount > 0 ? '' : 'none';
+  cnt.textContent = _unreadCount > 9 ? '9+' : _unreadCount;
 }
 
 function renderNotifList(){
   const list = document.getElementById('notifList');
   if(!_notifications.length){
-    list.innerHTML = _gmailConnected
-      ? '<div class="notif-empty">\u{1F4ED} Yangi email javob yo\'q<br><span style="font-size:.62rem">Har 60 soniyada tekshiriladi</span></div>'
-      : '<div class="notif-empty">\u{1F517} Gmail\'ga ulaning<br><span style="font-size:.62rem;color:#3B4DFF;cursor:pointer" onclick="openGmailSetup()">\u2795 Ulash uchun bosing</span></div>';
+    list.innerHTML = '<div class="notif-empty">Hali javob kelmagan<br><span style="font-size:.62rem">Har 5 daqiqada o\'zi tekshiriladi</span></div>';
     return;
   }
   list.innerHTML = _notifications.slice().reverse().map((n,i)=>`
@@ -400,7 +391,7 @@ function openRepliesModal(){
     list.innerHTML = `<div style="text-align:center;padding:3rem;color:var(--text3)">
       <div style="font-size:2rem;margin-bottom:.5rem">📭</div>
       <div style="font-size:.8rem">Hali email javob kelmagan</div>
-      <div style="font-size:.68rem;margin-top:.3rem">Gmail ulanganda javoblar shu yerda ko'rinadi</div>
+      <div style="font-size:.68rem;margin-top:.3rem">Investor javob yozsa, shu yerda ko'rinadi</div>
     </div>`;
     if(countEl) countEl.textContent = '0 ta javob';
   } else {
@@ -567,25 +558,14 @@ function showNextReply(){
   }
 }
 
-function replyToSender(){
-  if(!_currentReply) return;
-  // Open single email modal pre-filled
-  const co = DB.investorCompanies.find(r=>r.email&&r.email.toLowerCase()===_currentReply.fromEmail.toLowerCase());
-  if(co){
-    closeReplyDrawer();
-    openEmailModal(co.id);
-  } else {
-    // Generic mailto fallback
-    window.open(`mailto:${_currentReply.fromEmail}?subject=Re: ${encodeURIComponent(_currentReply.subject)}`);
-  }
-}
+/* Javob suhbat davomi bo'lib ketishi uchun pochtaning o'zida yoziladi */
+function replyToSender(){ window.open(WEBMAIL_URL, '_blank', 'noopener'); }
 
 // Also allow opening drawer from notification list
 function openNotifAsDrawer(idx){
   const reversed = _notifications.slice().reverse();
   const n = reversed[idx];
   if(n){
-    document.getElementById('notifPanel').classList.remove('open');
     openReplyDrawer(n);
   }
 }
@@ -610,8 +590,6 @@ window.addEventListener('load', ()=>{
     startPolling();
   } else if(savedEmail2){
     // Token muddati o'tgan — emailni ko'rsatib, qayta ulash taklifi
-    const statusEl = document.getElementById('gmailStatus');
-    if(statusEl) statusEl.textContent = savedEmail2 + ' (qayta ulang)';
     localStorage.removeItem('_gmailToken');
     if(typeof renderPipeline==='function') renderPipeline();
   }

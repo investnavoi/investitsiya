@@ -183,7 +183,7 @@ var ResultAnalytics = (function(){
     var body = data.known ? '<div class="ra-hours" role="img" aria-label="Javoblar soatlar bo\'yicha, eng ko\'pi soat ' + peak + ' da">' + data.hours.map(function(v, h){
         return '<div><b>' + (v || '') + '</b><i style="height:' + (v / max * 100) + '%"></i><span>' + String(h).padStart(2, '0') + '</span></div>';
       }).join('') + '</div><p class="rs-note">' + num(data.known) + ' ta javob bo\'yicha. Eng ko\'p javob keladigan vaqt: ' + String(peak).padStart(2, '0') + ':00.' + (data.unknown ? ' ' + num(data.unknown) + ' tasining davlati noma\'lum.' : '') + '</p>'
-      : '<p class="rs-note">Hali javob vaqti yozilmagan. Kompaniyani ochib, "Javob kelgan vaqti"ni kiriting. Gmail ulansa, vaqt o\'zi yoziladi.</p>';
+      : '<p class="rs-note">Hali javob vaqti yozilmagan. Kompaniyani ochib, "Javob kelgan vaqti"ni kiriting. Spacemail\'ga kelgan javoblarning vaqti o\'zi yoziladi.</p>';
     return '<section class="rs-card"><h2>Javob kelgan vaqt <small>kompaniya davlati vaqti bilan</small></h2>' + body + '</section>';
   }
 
