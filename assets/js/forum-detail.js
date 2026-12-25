@@ -4702,6 +4702,7 @@ function sendBulkEmail(){
     msgEl.style.display = '';
     msgEl.value = `Hurmatli tadbirkor,\n\nNavoiy viloyati investitsiya bo'limi sizning kompaniyangiz bilan hamkorlik qilishdan manfaatdor.\n\nQo'shimcha ma'lumot uchun biz bilan bog'laning.`;
   }
+  clearMailFiles('bulk');
   document.getElementById('bulkProgress').style.display='none';
   document.getElementById('bulkSendBtnModal').disabled=false;
   document.getElementById('bulkSendBtnModal').textContent = allHaveAi ? 'AI XATLARNI YUBORISH 📧' : 'HAMMAGA YUBORISH 📧';
@@ -4749,45 +4750,37 @@ async function executeBulkSend(){
   const progressBar = document.getElementById('bulkProgressBar');
   progress.style.display='block';
 
-  emailjs.init('tPxgtKC4xvZkjqpd7');
-  let sent=0, failed=0;
+  const files = getMailFiles('bulk');
+  let sent=0, failed=0, firstError='';
 
   for(let i=0; i<targets.length; i++){
     const r = targets[i];
-    const mailboxEmail = getPrimaryMailboxEmail();
     progressText.textContent = `"${r.kompaniya}" ga yuborilmoqda...`;
     progressCount.textContent = `${i+1}/${targets.length}`;
     progressBar.style.width = `${Math.round((i+1)/targets.length*100)}%`;
     try{
-      const result = await emailjs.send('service_1w08xxe','template_c1nxcvg',{
-        to_email: r.email,
-        to_name: r.rahbar,
-        company_name: r.kompaniya,
-        subject: hasLetter(r) ? (r.aiLetterData.subject || '') : '',
-        message: hasLetter(r) ? r.aiLetterData.body : msg,
-        reply_to: OFFICE_EMAIL,
-        from_name: 'Navoiy Investitsiya Bo\'limi',
+      const result = await sendMail({
+        to: r.email,
+        toName: r.rahbar,
+        subject: hasLetter(r) ? r.aiLetterData.subject : '',
+        text: hasLetter(r) ? r.aiLetterData.body : msg,
+        files: files,
       });
-      if(result.status===200){
-        const rec = DB.investorCompanies.find(x=>String(x.id)===String(r.id));
-        if(rec){
-          rec.emailSent=true;
-          rec.emailSentDate=new Date().toISOString().split('T')[0];
-          rec.sentByMailbox = mailboxEmail || '';
-          if(typeof markLeadEmailSent==='function') markLeadEmailSent(rec, mailboxEmail || '');
-          if(typeof fbSave==='function') fbSave('investorCompanies',rec);
-        }
-        recordMailboxActivity(mailboxEmail, 'cold', 1);
-        sent++;
-      } else { failed++; }
-    } catch(e){ console.error(e); failed++; }
+      markMailSent(r.id, result.from, files);
+      sent++;
+    } catch(e){
+      console.error(e);
+      failed++;
+      firstError = firstError || e.message;
+      if(e.isFatal) break; // kirish yoki parol muammosi: qolganlari ham ketmaydi
+    }
     // Small delay to avoid rate limit
     if(i < targets.length-1) await new Promise(res=>setTimeout(res,500));
   }
 
   renderInvestorCompanies();
   if(typeof renderPipeline==='function') renderPipeline();
-  progressText.textContent = `✅ ${sent} ta yuborildi${failed?`, ❌ ${failed} ta xato`:''}`;
+  progressText.textContent = `✅ ${sent} ta yuborildi${failed?`, ❌ ${targets.length-sent} tasi ketmadi: ${firstError}`:''}`;
   progressBar.style.background = failed ? 'linear-gradient(90deg,#059669,#EF233C)' : 'linear-gradient(90deg,#059669,#06D6A0)';
   btn.textContent = 'TAYYOR ✅';
   cancelBtn.disabled=false; cancelBtn.textContent='Yopish';

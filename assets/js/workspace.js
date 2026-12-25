@@ -175,7 +175,7 @@
     }
     var issues = checkLetter(rec.aiLetterData, rec.rahbar);
     return '<div class="wk-box wk-mail"><h2>Tayyor xat</h2>' + issuesHtml(rec, issues, isBusy) + (typeof preSendLeadWarning === 'function' ? preSendLeadWarning(rec) : '') +
-      '<input data-subject aria-label="Mavzu" value="' + esc(rec.aiLetterData.subject) + '"><textarea data-body rows="12" aria-label="Xat matni">' + esc(rec.aiLetterData.body) + '</textarea>' +
+      '<input data-subject aria-label="Mavzu" value="' + esc(rec.aiLetterData.subject) + '"><textarea data-body rows="12" aria-label="Xat matni">' + esc(rec.aiLetterData.body) + '</textarea>' + mailFilesHtml(mailFilesKey(rec)) +
       '<div class="wk-bar"><button type="button" class="wk-go" data-send' + wait + '>' + (isBusy ? 'Yuborilmoqda...' : 'Yuborish va keyingisi') + '</button><button type="button" class="wk-alt" data-later>Vaqtini belgilash</button><button type="button" class="wk-alt" data-write' + wait + '>Qayta yozdirish</button><span>' + esc(rec.email) + '</span></div></div>';
   }
 
@@ -232,7 +232,7 @@
     var wait = isBusy ? ' disabled' : '', draft = rec.followUpDraft, days = getSilentDays(rec, new Date());
     var replied = '<button type="button" class="wk-alt" data-set="replied">Javob kelgan</button><button type="button" class="wk-alt" data-set="not_interested">Qiziqmadi</button>';
     if(!draft) return '<div class="wk-box"><h2>' + days + ' kundan beri javob yo\'q</h2><p>AI birinchi xatga tayanib qisqa eslatma yozadi. Siz o\'qib, tasdiqlamaguncha yuborilmaydi. Avval investnavoi.uz pochtangizni tekshiring: javob kelgan bo\'lishi mumkin.</p><div class="wk-bar"><button type="button" class="wk-go" data-follow' + wait + '>' + (isBusy ? 'Yozilmoqda...' : 'Eslatma yozsin') + '</button>' + replied + '</div></div>';
-    return '<div class="wk-box wk-mail"><h2>Eslatma xat (' + ((rec.followUpCount || 0) + 1) + '/' + MAX_FOLLOW_UPS + ')</h2><input data-fsubject aria-label="Mavzu" value="' + esc(draft.subject) + '"><textarea data-fbody rows="10" aria-label="Eslatma matni">' + esc(draft.body) + '</textarea>' +
+    return '<div class="wk-box wk-mail"><h2>Eslatma xat (' + ((rec.followUpCount || 0) + 1) + '/' + MAX_FOLLOW_UPS + ')</h2><input data-fsubject aria-label="Mavzu" value="' + esc(draft.subject) + '"><textarea data-fbody rows="10" aria-label="Eslatma matni">' + esc(draft.body) + '</textarea>' + mailFilesHtml(mailFilesKey(rec)) +
       '<div class="wk-bar"><button type="button" class="wk-go" data-fsend' + wait + '>' + (isBusy ? 'Bajarilmoqda...' : 'Yuborish va keyingisi') + '</button><button type="button" class="wk-alt" data-follow' + wait + '>Qayta yozdirish</button>' + replied + '<span>' + esc(rec.email) + '</span></div></div>';
   }
 
@@ -331,7 +331,7 @@
     var following = nextKey();
     return runBusy(rec, async function(){
       emailTarget = rec;
-      await sendViaEmailJS(rec.aiLetterData.body);
+      await sendInvestorMail(rec.aiLetterData.body);
       if(!rec.emailSent) throw new Error('email xizmati xatni qabul qilmadi');
       view.key = following; view.contactId = '';
     });
@@ -351,7 +351,7 @@
     return runBusy(rec, async function(){
       // Mavzu eslatmaniki bo'lsin; birinchi xat yozuvda o'zgarmay qoladi
       emailTarget = Object.assign({}, rec, { aiLetterData: { subject: draft.subject, body: draft.body } });
-      await sendViaEmailJS(draft.body);
+      await sendInvestorMail(draft.body);
       if(rec.emailSentAt === before) throw new Error('email xizmati xatni qabul qilmadi');
       // Xat ketib bo'ldi: baza yozmasa ham belgi qoladi, aks holda ikkinchi marta yuboriladi
       rec.followUpCount = (rec.followUpCount || 0) + 1;
@@ -403,7 +403,10 @@
     if('send' in d) return sendLetter(now.rec);
     if('follow' in d) return writeReminder(now.rec);
     if('fsend' in d) return sendReminder(now.rec);
-    if('later' in d) return openScheduleModal(now.rec.id);
+    if('later' in d){
+      if(getMailFiles(mailFilesKey(now.rec)).length) toast('Vaqti belgilangan xatga fayl qo\'shilmaydi. Fayl kerak bo\'lsa, xatni hozir yuboring', 'error');
+      return openScheduleModal(now.rec.id);
+    }
     if('resend' in d) return openEmailModal(now.rec.id);
     if('reply' in d) return openCompanyReply(now.rec.email);
     if(d.set && canEdit()) return setWorkStatus(now.rec, d.set);

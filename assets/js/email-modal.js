@@ -29,6 +29,7 @@ function openEmailModal(id){
   }
   document.getElementById('sendBtn').disabled=false;
   document.getElementById('sendBtn').textContent= co.emailSent ? 'AI XATNI QAYTA YUBORISH 📧' : 'AI XATNI YUBORISH 📧';
+  document.getElementById('emailFiles').innerHTML = mailFilesHtml(mailFilesKey(co));
   document.getElementById('emailModal').classList.add('open');
 }
 function toggleEmailAiPreview(){
@@ -343,60 +344,12 @@ function disableSchedule(){
   toast('🚫 Rejalashtirilgan email o\'chirildi');
 }
 
-var _emailAttachment = null;
-
 function closeEmailModal(){
-  clearEmailFile();
   document.getElementById('emailModal').classList.remove('open');
+  document.getElementById('emailFiles').innerHTML = '';
   emailTarget=null;
-  const linkEl=document.getElementById('emailFileLink');
-  if(linkEl) linkEl.value='';
   const btn=document.getElementById('sendBtn');
   if(btn){btn.disabled=false;btn.textContent='YUBORISH 📧';}
-}
-/* ── Email File Attachment ──── */
-var _emailAttachment = null; // { name, size, type, base64 }
-
-function handleEmailFile(file){
-  if(!file) return;
-  const warnEl = document.getElementById('emailFileSizeWarn');
-  const previewEl = document.getElementById('emailFilePreview');
-  const labelEl = document.getElementById('emailAttachLabel');
-
-  if(file.size > 5 * 1024 * 1024){
-    warnEl.style.display = 'block';
-    previewEl.style.display = 'none';
-    _emailAttachment = null;
-    return;
-  }
-  warnEl.style.display = 'none';
-
-  const icons = { pdf:'📕', doc:'📝', docx:'📝', xls:'📊', xlsx:'📊', png:'🖼', jpg:'🖼', jpeg:'🖼', zip:'🗜' };
-  const ext = file.name.split('.').pop().toLowerCase();
-  const icon = icons[ext] || '📄';
-  const sizeStr = file.size > 1024*1024 ? (file.size/1024/1024).toFixed(1)+' MB' : Math.round(file.size/1024)+' KB';
-
-  document.getElementById('emailFileIcon').textContent = icon;
-  document.getElementById('emailFileName').textContent = file.name;
-  document.getElementById('emailFileSize').textContent = sizeStr;
-  previewEl.style.display = 'flex';
-  labelEl.style.display = 'none';
-
-  // Read as base64
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const base64 = e.target.result.split(',')[1];
-    _emailAttachment = { name: file.name, size: file.size, type: file.type, base64, ext };
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeEmailFile(){
-  _emailAttachment = null;
-  document.getElementById('emailFilePreview').style.display = 'none';
-  document.getElementById('emailAttachLabel').style.display = 'block';
-  document.getElementById('emailFileSizeWarn').style.display = 'none';
-  document.getElementById('emailFileInput').value = '';
 }
 
 /* Xatosi bor xat faqat ongli tasdiq bilan ketadi */
@@ -414,69 +367,42 @@ async function sendEmail(){
   const btn = document.getElementById('sendBtn');
   btn.disabled = true; btn.textContent = 'YUBORILMOQDA...';
   try{
-    await sendViaEmailJS(msg);
+    await sendInvestorMail(msg);
   } catch(err){
     console.error(err);
-    toast('❌ Xatolik: Email yuborilmadi','error');
+    toast('❌ Xat yuborilmadi: ' + err.message,'error');
     btn.disabled = false; btn.textContent = 'YUBORISH 📧';
   }
 }
 
-var _emailAttachment = null;
-
-function onEmailFileSelect(input){
-  const file = input.files[0];
-  if(!file) return;
-  if(file.size > 5 * 1024 * 1024){ toast('⚠️ Fayl 5MB dan kichik bo\'lishi kerak','error'); return; }
-  const reader = new FileReader();
-  reader.onload = e => {
-    _emailAttachment = { data: e.target.result, filename: file.name, contentType: file.type };
-    const info = document.getElementById('emailFileInfo');
-    document.getElementById('emailFileName').textContent = '📎 ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
-    info.style.display = 'flex';
-    document.getElementById('emailAttachArea').style.borderColor = '#3B4DFF';
-    document.getElementById('emailAttachArea').style.color = '#3B4DFF';
-    document.getElementById('emailAttachArea').textContent = '✅ ' + file.name;
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearEmailFile(){
-  _emailAttachment = null;
-  document.getElementById('emailFileInput').value = '';
-  document.getElementById('emailFileInfo').style.display = 'none';
-  document.getElementById('emailAttachArea').style.borderColor = '';
-  document.getElementById('emailAttachArea').style.color = '';
-  document.getElementById('emailAttachArea').textContent = '📂 Fayl tanlash uchun bosing';
-}
-
-async function sendViaEmailJS(fullMsg){
-  if(isEmailUnverified(emailTarget)) throw new Error(UNVERIFIED_EMAIL_TEXT);
-  emailjs.init('tPxgtKC4xvZkjqpd7');
-  const mailboxEmail = getPrimaryMailboxEmail();
-  const result=await emailjs.send('service_1w08xxe','template_c1nxcvg',{
-    to_email:  emailTarget.email,
-    to_name:   emailTarget.rahbar,
-    company_name: emailTarget.kompaniya,
-    subject:   (emailTarget.aiLetterData && emailTarget.aiLetterData.subject) || '',
-    message:   fullMsg,
-    reply_to:  OFFICE_EMAIL,
-    from_name: 'Navoiy Investitsiya Bo\'limi',
+async function sendInvestorMail(fullMsg){
+  const target = emailTarget; // yuborish paytida oyna yopilsa ham belgi to'g'ri kompaniyaga tushsin
+  const filesKey = mailFilesKey(target), files = getMailFiles(filesKey);
+  if(isEmailUnverified(target)) throw new Error(UNVERIFIED_EMAIL_TEXT);
+  const result = await sendMail({
+    to:      target.email,
+    toName:  target.rahbar,
+    subject: target.aiLetterData && target.aiLetterData.subject,
+    text:    fullMsg,
+    files:   files,
   });
-  if(result.status===200){
-    const rec=DB.investorCompanies.find(r=>r.id===emailTarget.id);
-    if(rec){
-      rec.emailSent=true;
-      rec.emailSentDate=new Date().toISOString().split('T')[0];
-      rec.sentByMailbox = mailboxEmail || '';
-      if(typeof markLeadEmailSent==='function') markLeadEmailSent(rec, mailboxEmail || '');
-      if(typeof fbSave==='function') fbSave('investorCompanies',rec);
-    }
-    recordMailboxActivity(mailboxEmail, 'cold', 1);
-    renderInvestorCompanies();
-    if(typeof renderPipeline==='function') renderPipeline();
-    toast('✅ Xabar yuborildi (EmailJS)!');
-    closeEmailModal();
+  clearMailFiles(filesKey);
+  markMailSent(target.id, result.from, files);
+  renderInvestorCompanies();
+  if(typeof renderPipeline==='function') renderPipeline();
+  toast('✅ Xat yuborildi!');
+  if(emailTarget === target) closeEmailModal();
+}
+
+function markMailSent(id, mailboxEmail, files){
+  const rec=DB.investorCompanies.find(r=>String(r.id)===String(id));
+  if(rec){
+    rec.emailSent=true;
+    rec.emailSentDate=new Date().toISOString().split('T')[0];
+    rec.sentByMailbox = mailboxEmail;
+    if(typeof markLeadEmailSent==='function') markLeadEmailSent(rec, mailboxEmail, files.map(f=>f.name));
+    if(typeof fbSave==='function') fbSave('investorCompanies',rec);
   }
+  recordMailboxActivity(mailboxEmail, 'cold', 1);
 }
 

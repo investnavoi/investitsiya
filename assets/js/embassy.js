@@ -384,6 +384,7 @@ async function openEmbassyModal(type){
         + '<input id="emb-subject" type="text" value="'+escHtml(letterSubject)+'" style="width:100%;padding:.5rem .7rem;border:1px solid var(--border);border-radius:8px;font-size:.82rem"></div>'
       + '<div style="margin-bottom:1rem"><label style="font-size:.72rem;font-weight:600;color:var(--text3);display:block;margin-bottom:4px">Xat matni</label>'
         + '<textarea id="emb-body" rows="8" style="width:100%;padding:.6rem .7rem;border:1px solid var(--border);border-radius:8px;font-size:.8rem;resize:vertical;line-height:1.5">'+escHtml(letterBody)+'</textarea></div>'
+      + mailFilesHtml('embassy')
       + '<div style="background:var(--bg2);border-radius:10px;padding:.7rem .9rem;margin-bottom:1rem;font-size:.72rem;color:var(--text3)">'
         + '📊 <b>'+cName+'</b> dan bazadagi kompaniyalar: <b>'+countryCompanies.length+'</b> ta'
         + (countryCompanies.length > 0 ? '<br>Top: ' + countryCompanies.slice(0,5).map(function(c){return c.kompaniya||c.name||'';}).join(', ') : '')
@@ -400,6 +401,7 @@ async function openEmbassyModal(type){
   var old = document.getElementById('embassyModal');
   if(old) old.remove();
   document.body.insertAdjacentHTML('beforeend', modalHtml);
+  clearMailFiles('embassy'); // oldingi elchixonaga tanlangan fayl bunga o'tmasin
   // Static shablon (aynan foydalanuvchi yuborgan format) ishlatiladi.
   // AI avtomatik ishga tushmaydi — foydalanuvchi xohlasa "🤖 AI xat yaratish" tugmasini bosadi.
   setTimeout(function(){
@@ -880,25 +882,17 @@ function sendEmbassyLetter(countryCode, type){
   if(!email){toast('⚠️ Email manzil kiritilmagan','error');return;}
   saveEmbassyData(countryCode, type);
   var companiesToMark = window._currentEmbassyCompanies || [];
-  if(typeof emailjs !== 'undefined' && emailjs.send){
-    emailjs.send('service_1w08xxe','template_c1nxcvg',{
-      reply_to: OFFICE_EMAIL,
-      to_email: email,
-      subject: subject,
-      message: body,
-      from_name: 'Navoiy EIZ'
-    }).then(function(){
-      markEmbassyCompaniesSent(companiesToMark, countryCode, type);
-      toast('✅ Xat yuborildi: '+email+(companiesToMark.length?(' ('+companiesToMark.length+' ta kompaniya belgilandi)'):''),'success');
-      document.getElementById('embassyModal').remove();
-      window._currentEmbassyCompanies = null;
-    },function(err){
-      toast('❌ Xat yuborilmadi: '+err.text,'error');
-    });
-  } else {
-    var mailtoUrl = 'mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    window.open(mailtoUrl);
+  if(window._embassySending) return;
+  window._embassySending = true;
+  toast('Xat yuborilmoqda...');
+  sendMail({ to: email, subject: subject, text: body, fromName: 'Navoiy EIZ', files: getMailFiles('embassy') }).then(function(){
     markEmbassyCompaniesSent(companiesToMark, countryCode, type);
-    toast('📧 Email dasturi ochildi','success');
-  }
+    toast('✅ Xat yuborildi: '+email+(companiesToMark.length?(' ('+companiesToMark.length+' ta kompaniya belgilandi)'):''),'success');
+    var modal = document.getElementById('embassyModal');
+    if(modal) modal.remove();
+    window._currentEmbassyCompanies = null;
+  }).catch(function(err){
+    console.error(err);
+    toast('❌ Xat yuborilmadi: '+err.message,'error');
+  }).finally(function(){ window._embassySending = false; });
 }

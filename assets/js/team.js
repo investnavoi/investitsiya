@@ -337,7 +337,7 @@
   window.preSendLeadWarning = preSendLeadWarning;
 
   /* ── Email yuborilganda lead bookkeeping (barcha yuborish yo'llari) ── */
-  function markLeadEmailSent(rec, mailboxEmail){
+  function markLeadEmailSent(rec, mailboxEmail, fileNames){
     if(!rec) return;
     rec.emailSent = true;
     // Bir martalik reja qolsa, xuddi shu xat ikkinchi marta ketadi
@@ -351,7 +351,7 @@
     var order = window.LEAD_STATUSES;
     var cur = getLeadStatus(rec);
     if(order.indexOf(cur) < order.indexOf('email_sent') || !rec.status) rec.status = 'email_sent';
-    logLeadActivity(rec, 'email_sent', 'Email yuborildi' + (mailboxEmail ? (' (' + mailboxEmail + ')') : ''));
+    logLeadActivity(rec, 'email_sent', 'Email yuborildi' + (mailboxEmail ? (' (' + mailboxEmail + ')') : '') + (fileNames && fileNames.length ? ', ilova: ' + fileNames.join(', ') : ''));
   }
   window.markLeadEmailSent = markLeadEmailSent;
 
