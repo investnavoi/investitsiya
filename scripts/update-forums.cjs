@@ -5,7 +5,7 @@
    Ishlatish: node scripts/update-forums.cjs <natija.json> [avvalgi.json]
 ═══════════════════════════════════════ */
 const fs = require('node:fs'), path = require('node:path');
-const { readJsonLd, findDates, findRegisterLink, findInnerPages } = require('./forum-page.cjs');
+const { isNotEvent, readJsonLd, findDates, findRegisterLink, findInnerPages } = require('./forum-page.cjs');
 
 const SOURCES = path.join(__dirname, 'forum-sources.txt'), CHECKED = path.join(__dirname, 'forum-checked.txt');
 const USER_AGENT = 'Mozilla/5.0 (compatible; NavoiForumCalendar/1.0)';
@@ -77,6 +77,8 @@ function isPlaceOnly(venue, country) {
 /* Tartib: rasmiy sahifadagi sana → avval topilgan sana → qo'lda tekshirilgan sana → "e'lon qilinmagan" */
 function buildRecord(source, result, before, checked, now) {
   const today = now.slice(0, 10), { register: fixed, ...info } = source;
+  // Avval adashib olingan sana (taqdimot, ariza muddati) sahifada endi topilmasa, saqlanib qolmaydi
+  if (!result.error && before && isNotEvent(before.evidence || '')) before = null;
   const kept = (checked && checked.isFixed ? [checked, before] : [before, checked]).find((x) => x && x.end >= today) || {};
   const isFixed = checked && checked.isFixed && checked.end >= today;
   const found = result.date && !isFixed ? { start: result.date.start, end: result.date.end, venue: isPlaceOnly(result.date.venue, source.country) ? '' : result.date.venue || '', sourceUrl: result.from, evidence: result.date.evidence.slice(0, 260), checkedAt: now }

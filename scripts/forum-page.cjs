@@ -45,7 +45,7 @@ const PATTERNS = [
   [rx(D + '\\s*' + DE + '\\s*' + M + Y), (g) => [day(+g[3], month(g[2]), +g[1]), day(+g[3], month(g[2]), +g[1])], 1],
   [rx(M + '\\s*' + D + Y), (g) => [day(+g[3], month(g[1]), +g[2]), day(+g[3], month(g[1]), +g[2])], 1]
 ];
-const NOT_EVENT = /deadline|early.?bird|until|submi|last date|closes|call for|updated|published|posted|©|copyright|privacy|newsletter|application|award|period|срок|дедлайн|опубликован|before|by the/i;
+const NOT_EVENT = /deadline|early.?bird|until|submi|last date|closes|call for|updated|published|posted|©|copyright|privacy|newsletter|application|award|period|global launch|срок|дедлайн|опубликован|before|by the/i;
 const NOT_EVENT_AFTER = /unavailable|closed|maintenance|deadline/i;
 const CROWDED = 4; // sahifada shuncha har xil sana bo'lsa, u bitta tadbir sahifasi emas, taqvim
 
@@ -142,4 +142,6 @@ function findInnerPages(html, pageUrl, limit) {
   return list.sort((a, b) => b.rank - a.rank).slice(0, limit).map((x) => x.url);
 }
 
-module.exports = { toText, readJsonLd, findDates, findRegisterLink, findInnerPages };
+const isNotEvent = (text) => NOT_EVENT.test(text);
+
+module.exports = { isNotEvent, toText, readJsonLd, findDates, findRegisterLink, findInnerPages };

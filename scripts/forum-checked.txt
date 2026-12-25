@@ -5,7 +5,7 @@ big5-saudi-may | 2027-05-24 | 2027-05-27 | https://www.big5constructsaudi.com | 
 big5-saudi | 2027-09-19 | 2027-09-22 | https://www.big5constructsaudi.com | aniq
 smarter-e | 2027-06-08 | 2027-06-10 | https://www.intersolar.de/home | aniq
 ces | 2027-01-06 | 2027-01-09 | https://www.ces.tech
-vibrant | 2027-01-10 | 2027-01-12 | https://www.vibrantgujarat.com
+vibrant | 2027-01-10 | 2027-01-12 | https://www.vibrantgujarat.com | aniq
 cityscape | 2027-02-01 | 2027-02-04 | https://cityscapeglobal.com
 morningstar-nl | 2027-02-02 | 2027-02-03 | https://www.morningstar.com/en-gb/business/events/morningstar-sustainable-investing-summit
 batibouw | 2027-02-13 | 2027-02-21 | https://www.batibouw.com/en
@@ -17,12 +17,12 @@ leap | 2027-04-12 | 2027-04-15 | https://www.onegiantleap.com
 canton | 2027-04-15 | 2027-05-05 | https://www.cantonfair.org.cn/en-US/content-detail?id=727090749086445568
 delphi | 2027-04-21 | 2027-04-24 | https://delphiforum.gr
 ebrd | 2027-04-26 | 2027-04-28 | https://www.ebrd.com/home/news-and-events/news/events/ebrd-annual-meeting-and-business-forum.html
-labcompounding | 2027-04-27 | 2027-04-29 | https://www.european-coatings-show.com/en
+labcompounding | 2027-04-27 | 2027-04-29 | https://www.european-coatings-show.com/en | aniq
 adb | 2027-05-02 | 2027-05-05 | https://www.adb.org/annual-meeting/2027
 africaceo | 2027-05-03 | 2027-05-04 | https://www.theafricaceoforum.com/en/
 enlit-africa | 2027-05-11 | 2027-05-13 | https://www.enlit-africa.com
 gef | 2027-06-08 | 2027-06-10 | https://www.globalenergyshow.com
-provada | 2027-06-15 | 2027-06-17 | https://www.provada.nl/en
+provada | 2027-06-15 | 2027-06-17 | https://www.provada.nl/en | aniq
 spief | 2027-06-16 | 2027-06-19 | https://tass.com/politics/2177959
 vivatech | 2027-06-16 | 2027-06-19 | https://vivatech.com
 innoprom | 2027-07-05 | 2027-07-08 | https://innoprom.com

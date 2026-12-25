@@ -42,6 +42,8 @@ test('sayt ochilmasa avvalgi sana qoladi, hech qayerda bo\'lmasa bo\'sh qoladi',
   const kept = buildRecord(source, { error: 'HTTP 403' }, before, undefined, NOW);
   assert.deepEqual([kept.start, kept.registerUrl, kept.checkedAt, kept.failed], ['2027-03-01', 'https://a.com/r', '2026-12-01', 'HTTP 403']);
   assert.equal(buildRecord(source, { error: 'HTTP 403' }, { ...before, end: '2026-03-02' }, undefined, NOW).start, '');
+  assert.equal(buildRecord(source, { date: null }, { ...before, evidence: 'SIEW 2027 Global Launch Date 28 Jan 2027' }, undefined, NOW).start, '');
+  assert.equal(buildRecord(source, { date: null }, before, undefined, NOW).start, '2027-03-01');
   assert.equal(buildRecord(source, { date: null }, undefined, { start: '2027-05-01', end: '2027-05-02', sourceUrl: 'https://a.com' }, NOW).start, '2027-05-01');
 });
 test('manbalar ro\'yxati to\'g\'ri: takror yo\'q, davlat va soha nomi bor', () => {
