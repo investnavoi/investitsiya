@@ -106,7 +106,8 @@ function createTranslator(dictionary){
   }
 
   function updateText(node){
-    if(!/\p{L}/u.test(node.nodeValue)) return;
+    // Tarjimasida harf qolmagan matn ("245 ta" → "245") ham asliga qaytishi kerak
+    if(!shown.has(node) && !/\p{L}/u.test(node.nodeValue)) return;
     var parent = node.parentNode;
     // value yozilmagan <option> qiymatini matnidan oladi: bazaga tarjimasi tushib qolmasin
     if(parent && parent.nodeName === 'OPTION' && !parent.hasAttribute('value')) parent.setAttribute('value', normalizeI18n(node.nodeValue));

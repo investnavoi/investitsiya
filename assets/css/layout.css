@@ -345,7 +345,29 @@ html #ic-tbody tr.ic-group-row td.ic-actions{white-space:nowrap;}
 html .glide-to.glide-to.glide-to{position:relative;z-index:1;isolation:isolate;background:transparent !important;border-color:transparent !important;box-shadow:none !important;transition:none !important;}
 html .glide-to.glide-to.glide-to::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--glide-fill);transform-origin:0 0;pointer-events:none;}
 html .glide-still.glide-still.glide-still{transition:none !important;}
-/* Hamma tugmada rang asta o'zgaradi, bosilganda sal botadi */
+/* ── Tugma harakati: bosilishi button-motion.js da, ustiga borilganda ko'tarilishi shu yerda ── */
 :where(button,.btn,[role="button"]){transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;}
-@media(prefers-reduced-motion:no-preference){:where(button,.btn):active:not(:disabled){transform:scale(.97);}}
 @media(prefers-reduced-motion:reduce){html :is(button,.btn,[role="button"]){transition-duration:.22s !important;}}
+html :is(.btn,.wk-go,.wk-alt,.wk-more,.wk-fixall,.mf-add,.wk-mark),html #langDrop #currentLangLabel{transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,translate .22s cubic-bezier(.2,.8,.3,1.4) !important;}
+@media(hover:hover){
+  html :is(.btn,.wk-go,.wk-alt,.wk-more,.wk-fixall,.mf-add,.wk-mark):hover:not(:disabled),#langDrop:hover #currentLangLabel{translate:0 -3px;box-shadow:0 10px 22px -8px rgba(40,56,150,.38) !important;}
+  html :is(#themeToggle,#ai-bell-drop,#notification-drop,#printPage) svg{transform-origin:50% 50%;}
+  html #themeToggle:hover svg{animation:icon-spin .8s cubic-bezier(.3,.7,.3,1) !important;}
+  html #ai-bell-drop:hover svg{transform-origin:50% 10%;animation:icon-ring .8s ease-in-out !important;}
+  html #notification-drop:hover svg{animation:icon-hop .6s ease !important;}
+  html #printPage:hover svg{animation:icon-hop .6s ease !important;}
+}
+/* Rangli kartochkalar: bosiladiganlarida belgisi va soni jonlanadi, manba tugmalari ko'tariladi */
+html :is(.kpi-card,.ta-metric) :is(.kpi-icon,.ta-metric-icon,.kpi-val,.ta-metric-val){transition:scale .3s cubic-bezier(.2,.8,.3,1.6),rotate .3s cubic-bezier(.2,.8,.3,1.6),translate .25s ease !important;}
+html :is(.kpi-card,.ta-metric)[onclick]{transition:filter .25s ease !important;}
+html .kpi-card.c1 > [onclick]:not(:first-child){transition:background .2s ease,box-shadow .22s ease,translate .22s cubic-bezier(.2,.8,.3,1.4) !important;}
+@media(hover:hover){
+  html :is(.kpi-card,.ta-metric)[onclick]:hover{filter:brightness(1.07) saturate(1.05);}
+  html :is(.kpi-card[onclick],.ta-metric[onclick],.kpi-card > [onclick]:first-child):hover :is(.kpi-icon,.ta-metric-icon){scale:1.16;rotate:-8deg;}
+  html :is(.kpi-card[onclick],.ta-metric[onclick],.kpi-card > [onclick]:first-child):hover :is(.kpi-val,.ta-metric-val){translate:4px 0;}
+  html .kpi-card.c1 > [onclick]:not(:first-child):hover{translate:0 -4px;box-shadow:0 10px 20px -6px rgba(10,20,90,.5);}
+}
+@keyframes icon-spin{to{rotate:180deg;}}
+@keyframes icon-ring{20%{rotate:16deg;}40%{rotate:-13deg;}60%{rotate:8deg;}80%{rotate:-4deg;}}
+@keyframes icon-hop{35%{translate:0 -5px;}65%{translate:0 1px;}}
+.tap-layer{position:fixed;z-index:100000;overflow:hidden;pointer-events:none;}.tap-layer i{position:absolute;border-radius:50%;}

@@ -9,7 +9,7 @@
 :is(.btn-blue,.btn-primary,.ta-btn-primary,.prod-act-primary,.finder-search-btn,.send-btn,#bulkSendBtn):hover:not(:disabled){background:#FFD566 !important;border-color:#FFD566 !important;color:var(--sun-ink) !important;}
 :is(.btn-blue,.btn-primary,.ta-btn-primary,.finder-search-btn,.send-btn,#bulkSendBtn) :is(svg,span){color:inherit !important;}
 .wk-go,.wk-alt,.wk-more{border:0;border-radius:14px;padding:13px 22px;font-weight:600;white-space:nowrap;}
-.wk-go{background:var(--sun);color:var(--sun-ink);font-weight:700;}.wk-go:hover{background:#FFD566;}.wk-go:active{transform:translateY(1px);}
+.wk-go{background:var(--sun);color:var(--sun-ink);font-weight:700;}.wk-go:hover{background:#FFD566;}
 .wk-alt,.wk-more{background:var(--accent-soft);color:var(--accent-strong);}.wk-alt:hover,.wk-more:hover{background:var(--border-strong);}
 #workHost button:disabled{opacity:.6;cursor:wait;}
 
