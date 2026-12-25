@@ -11,6 +11,9 @@ var WEBMAIL_URL = 'https://www.spacemail.com/';
 
 function getMailDomain(email){ return String(email || '').toLowerCase().split('@')[1] || ''; }
 
+/* Xat saytdan yuborilgan yoki saytdan tashqarida yuborilib, holati qo'lda belgilangan */
+function isMailedRecord(rec){ return hasWorkEmail(rec) && (!!rec.emailSent || getWorkContactStage(rec, {}) >= 2); }
+
 /* Birinchi xat kuni: qayta yuborilganda emailSentDate yangilanib ketadi */
 function getFirstSentDay(rec){
   var days = (rec.activityLog || []).filter(function(a){ return a.action === 'email_sent' && a.at; }).map(function(a){ return String(a.at).slice(0, 10); });
@@ -20,7 +23,7 @@ function getFirstSentDay(rec){
 /* Javob qaysi kontaktga tegishli: avval aniq manzil, keyin shu kompaniya domeni; bir nechtasi bo'lsa oxirgi yozilgani */
 function findReplyRecord(reply, records){
   var day = reply.at.slice(0, 10);
-  var mailed = records.filter(function(r){ return r.emailSent && hasWorkEmail(r) && getFirstSentDay(r) <= day; })
+  var mailed = records.filter(function(r){ return isMailedRecord(r) && getFirstSentDay(r) <= day; })
     .sort(function(a, b){ return String(b.emailSentDate || '').localeCompare(String(a.emailSentDate || '')); });
   return mailed.find(function(r){ return r.email.trim().toLowerCase() === reply.from; }) || mailed.find(function(r){ return getMailDomain(r.email.trim()) === getMailDomain(reply.from); }) || null;
 }
@@ -78,7 +81,7 @@ function getStoredReplies(company){
   }
 
   function buildRequest(){
-    var mailed = DB.investorCompanies.filter(function(r){ return r.emailSent && hasWorkEmail(r); });
+    var mailed = DB.investorCompanies.filter(isMailedRecord);
     var since = new Date(Date.now() - (hasChecked ? REPLY_NEXT_DAYS : REPLY_FIRST_DAYS) * 86400000);
     return {
       action: 'replies', since: since.toISOString(),

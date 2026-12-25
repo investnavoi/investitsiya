@@ -8,7 +8,7 @@ const LOG = [];
 const ctx = vm.createContext({
   addEventListener() {}, setTimeout() {}, setInterval() {},
   LEAD_STATUSES: ['new', 'email_sent', 'replied', 'meeting', 'loi', 'contract', 'not_interested'], WORK_PIPELINE_BY_STATUS: { replied: 'replied' },
-  hasWorkEmail: r => !!r.email, getLeadStatus: r => r.status || (r.emailSent ? 'email_sent' : 'new'), logLeadActivity: (r, action, detail) => LOG.push(detail)
+  hasWorkEmail: r => !!r.email, getWorkContactStage: r => r.pipelineStage === 'sent' ? 2 : 1, getLeadStatus: r => r.status || (r.emailSent ? 'email_sent' : 'new'), logLeadActivity: (r, action, detail) => LOG.push(detail)
 });
 ctx.window = ctx;
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/mail-replies.js'), 'utf8'), ctx);
@@ -22,6 +22,8 @@ test('javob aniq manzilga, bo\'lmasa shu kompaniya domeniga yoziladi', () => {
   assert.equal(ctx.findReplyRecord(reply(), records).id, 'aniq');
   assert.equal(ctx.findReplyRecord(reply({ from: 'hr@acme.com' }), records).id, 'yangi');
   assert.equal(ctx.findReplyRecord(reply({ from: 'boss@beta.com' }), records), null);
+  // Saytdan tashqarida yozilgan, qo'lda belgilangan
+  assert.equal(ctx.findReplyRecord(reply({ from: 'boss@beta.com' }), [{ id: 'qolda', email: 'boss@beta.com', pipelineStage: 'sent' }]).id, 'qolda');
 });
 
 test('birinchi xatdan oldin kelgan xat javob hisoblanmaydi, qayta yuborilgani xalaqit bermaydi', () => {
