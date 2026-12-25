@@ -29,9 +29,9 @@
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/js/jsvectormap.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/jsvectormap/dist/js/jsvectormap.min.js';document.head.appendChild(s)"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/jsvectormap/dist/maps/world.js';document.head.appendChild(s)"></script>
 <link rel="stylesheet" href="assets/css/main.css?v=globus-v1">
-<link rel="stylesheet" href="assets/css/theme.css?v=22">
+<link rel="stylesheet" href="assets/css/theme.css?v=pochta-1">
 <link rel="stylesheet" href="assets/css/layout.css?v=motion-2">
-<link rel="stylesheet" href="assets/css/workspace.css?v=22">
+<link rel="stylesheet" href="assets/css/workspace.css?v=23">
 <link rel="stylesheet" href="assets/css/results.css?v=4">
 <link rel="stylesheet" href="assets/css/deck.css?v=2">
 <script src="assets/js/state.js?v=globus-v1"></script>
@@ -499,12 +499,10 @@ setTimeout(function(){
 
             <!-- Notifications -->
             <li class="nav-item dropdown" id="notifWrap">
-              <a href="#" class="nav-link" id="notification-drop" data-bs-toggle="dropdown" title="Investor javoblari">
-                <svg class="icon-24" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M22 6.98V16.56C22 17.8 21.5 18.92 20.69 19.74C19.88 20.55 18.76 21.05 17.52 21.05H6.48C5.24 21.05 4.12 20.55 3.31 19.74C2.5 18.92 2 17.8 2 16.56V6.98C2 5.31 3.31 4 4.98 4H19.02C20.69 4 22 5.31 22 6.98Z" fill="#EA4335"/>
-                  <path d="M22 6.98L14 12.54C12.78 13.36 11.22 13.36 10 12.54L2 6.98V6.98C2 5.31 3.31 4 4.98 4H19.02C20.69 4 22 5.31 22 6.98Z" fill="#FBBC04"/>
-                  <path d="M10 12.54L2 6.98V16.56C2 17.8 2.5 18.92 3.31 19.74L10 12.54Z" fill="#34A853"/>
-                  <path d="M22 6.98L14 12.54L20.69 19.74C21.5 18.92 22 17.8 22 16.56V6.98Z" fill="#4285F4"/>
+              <a href="#" class="nav-link" id="notification-drop" data-bs-toggle="dropdown" title="Investor javoblari" aria-label="Investor javoblari">
+                <svg class="icon-24" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path opacity="0.4" d="M2 9.2V16.5C2 18.43 3.57 20 5.5 20H18.5C20.43 20 22 18.43 22 16.5V9.2L13.6 14.3C12.62 14.9 11.38 14.9 10.4 14.3L2 9.2Z" fill="currentColor"/>
+                  <path d="M5.5 4C3.63 4 2.1 5.46 2 7.3L11.18 12.95C11.68 13.26 12.32 13.26 12.82 12.95L22 7.3C21.9 5.46 20.37 4 18.5 4H5.5Z" fill="currentColor"/>
                 </svg>
                 <span class="bg-danger dots" id="notifDot" style="display:none"></span>
                 <span class="badge bg-danger rounded-pill position-absolute top-0" id="notifCount" style="display:none;font-size:.55rem">0</span>

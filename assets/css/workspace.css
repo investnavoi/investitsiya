@@ -198,3 +198,7 @@ html body[data-page] .page[id] .kpi-grid .kpi-card.kpi-card,html body[data-page]
 .wk-answer{border:2px solid var(--accent-soft);}.wk-answer small{display:block;margin:4px 0 12px;color:var(--text3);overflow-wrap:anywhere;}.wk-box.wk-answer > p{max-width:70ch;max-height:320px;margin:6px 0 14px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);line-height:1.6;}.wk-answer a.wk-alt{text-decoration:none;}
 #notification-drop{position:relative;}#notifCount{top:0;left:calc(50% + 2px);right:auto;padding:3px 6px !important;}
 .wk-answer.is-mine{margin-left:clamp(0px,6%,60px);background:var(--accent-soft);}.wk-answer details summary{cursor:pointer;color:var(--accent-strong);font-weight:600;}.wk-answer .wk-mail textarea{margin-top:10px;}
+#notifWrap .dropdown-menu{max-width:calc(100vw - 24px);}@media(max-width:991px){#notifWrap .dropdown-menu.show{position:fixed !important;inset:76px 12px auto auto !important;transform:none !important;}}
+@media(max-width:600px){html nav.iq-navbar .top-brand{min-width:0;font-size:1rem;}#navbarContent #currentLangLabel{min-width:0 !important;padding:8px 10px !important;}#navbarContent .navbar-nav{gap:0;}#navbarContent .navbar-nav .nav-link{padding:5px !important;}html nav.iq-navbar .ta-hamburger{margin-right:-4px;}}
+@media(max-width:374px){html nav.iq-navbar .top-brand{font-size:.86rem;}#navbarContent .navbar-nav .nav-link{padding:3px !important;}#navbarContent #currentLangLabel{padding:7px 8px !important;}}
+@media(max-width:345px){html nav.iq-navbar .top-brand{font-size:.68rem;}}

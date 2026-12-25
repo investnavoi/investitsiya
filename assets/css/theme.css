@@ -290,7 +290,7 @@ div:has(> .crm-tab){overflow-y:hidden !important;scrollbar-width:none;}
   #navbarContent .dropdown-menu{position:absolute;right:0;left:auto;max-width:92vw;}
 }
 @media(max-width:600px){
-  #aiBellWrap,#notifWrap{display:none;}
+  #aiBellWrap{display:none;}
   #navAvatar{width:34px;height:34px;}
   .main-content{overflow-x:clip;}
   .page table{display:block;overflow-x:auto !important;}
