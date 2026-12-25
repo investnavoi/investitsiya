@@ -212,7 +212,9 @@ function syncImportSourceSelect(source){
   sel.value = getImportAnalysisSourceKey(source);
 }
 
+var _isComtradeDown = false; // oxirgi so'rovda server javob bermadi ("ma'lumot yo'q" bilan adashmasin)
 async function fetchComtrade(hsCode, year, targetCountries, source){
+  _isComtradeDown = false;
   try {
     var countryNames = ((targetCountries && targetCountries.length) ? targetCountries : TARGET_COUNTRIES).map(function(t){
       if(typeof t === 'string') return t;
@@ -242,13 +244,12 @@ async function fetchComtrade(hsCode, year, targetCountries, source){
         url += '&partner='+partnerEncoded;
       }
     } catch(selErr){ console.log('sourceSelection xato:', selErr.message); }
-    console.log('[fetchComtrade] FULL URL:', url);
     var resp = await fetch(url);
     if(!resp.ok) throw new Error('Comtrade proxy: '+resp.status);
     var data = await resp.json();
     console.log('[fetchComtrade] response:', data && data.countries ? data.countries.length+' countries' : 'no countries', 'sample:', data && data.countries && data.countries[0]);
     if(data.countries && data.countries.length>0) return data.countries;
-  } catch(e){ console.log('Comtrade API xato:', e.message, e.stack); }
+  } catch(e){ _isComtradeDown = true; console.log('Comtrade API xato:', e.message, e.stack); }
   return null;
 }
 
@@ -1659,7 +1660,7 @@ async function runImportAnalysis(forceRefresh, sourceOverride){
     if(resultsEl) resultsEl.style.display = 'none';
     if(emptyEl) emptyEl.style.display = 'block';
     if(detailEl) detailEl.style.display = 'none';
-    toastDone(_tahlilToast, '❌ '+sourceLabel+' dan ma\'lumot topilmadi.','error');
+    toastDone(_tahlilToast, _isComtradeDown && sourceKey !== 'tradeatlas' ? '❌ '+sourceLabel+' hozir javob bermadi. Internetni tekshirib, birozdan keyin qayta urinib ko\'ring.' : '❌ '+sourceLabel+' dan ma\'lumot topilmadi.','error');
     return;
   }
 

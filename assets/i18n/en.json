@@ -879,7 +879,6 @@
 "❌ Bazaga saqlanmadi: yozuv juda katta yoki noto'g'ri (rasm/fayl hajmini kichraytiring).":"❌ Not saved to the database: the record is too large or invalid (reduce the image/file size).",
 "❌ Bazaga saqlanmadi. Internetni tekshirib, qayta urinib ko'ring.":"❌ Couldn't save to the database. Check your internet connection and try again.",
 "⏳ Internet sekin yoki uzilgan. Yozuv navbatda — ulanish tiklanguncha sahifani yopmang.":"⏳ The internet is slow or disconnected. The record is queued — don't close the page until the connection is restored.",
-"⏳ Baza hozir javob bermadi, oxirgi saqlangan ma'lumot ko'rsatilyapti.":"⏳ The database didn't respond. Showing the latest saved data.",
 "Yozuvda id yo'q":"Record has no ID",
 "📁 Hujjat qo'shilmagan":"📁 No document added",
 "Hujjat":"Document",
@@ -3917,4 +3916,6 @@
 "jsVectorMap kutubxonasi yuklanmadi":"The map library did not load",
 "Excel «Главная панель» bilan bir xil":"Same as the Excel “Главная панель” sheet",
 "Excel «Главная панель» bilan bir xil darajalash — bozor hajmi + mahsulot darajasi":"Same ranking as the Excel “Главная панель” sheet: market size + product level",
-"Navoiydan eksport qilish qulay davlatlar":"Countries that are convenient to export to from Navoi"}
+"Navoiydan eksport qilish qulay davlatlar":"Countries that are convenient to export to from Navoi",
+"⏳ Baza bilan aloqa yo'q, oxirgi saqlangan ma'lumot ko'rsatilyapti. Internetni tekshirib, sahifani yangilang.":"⏳ No connection to the database, showing the last saved data. Check your internet and refresh the page.",
+"❌ {0} hozir javob bermadi. Internetni tekshirib, birozdan keyin qayta urinib ko'ring.":"❌ {0} is not responding right now. Check your internet and try again a little later."}

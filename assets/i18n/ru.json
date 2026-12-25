@@ -896,7 +896,6 @@
 "❌ Bazaga saqlanmadi: yozuv juda katta yoki noto'g'ri (rasm/fayl hajmini kichraytiring).":"❌ Не сохранено в базе: запись слишком большая или некорректная (уменьшите размер изображения/файла).",
 "❌ Bazaga saqlanmadi. Internetni tekshirib, qayta urinib ko'ring.":"❌ Не удалось сохранить в базе. Проверьте подключение к интернету и попробуйте ещё раз.",
 "⏳ Internet sekin yoki uzilgan. Yozuv navbatda — ulanish tiklanguncha sahifani yopmang.":"⏳ Интернет работает медленно или отключён. Запись в очереди — не закрывайте страницу, пока соединение не восстановится.",
-"⏳ Baza hozir javob bermadi, oxirgi saqlangan ma'lumot ko'rsatilyapti.":"⏳ База сейчас не ответила. Показаны последние сохранённые данные.",
 "Yozuvda id yo'q":"В записи нет ID",
 "📁 Hujjat qo'shilmagan":"📁 Документ не добавлен",
 "Hujjat":"Документ",
@@ -3969,4 +3968,6 @@
 "jsVectorMap kutubxonasi yuklanmadi":"Библиотека карты не загрузилась",
 "Excel «Главная панель» bilan bir xil":"Как в Excel «Главная панель»",
 "Excel «Главная панель» bilan bir xil darajalash — bozor hajmi + mahsulot darajasi":"Ранжирование как в Excel «Главная панель»: объём рынка + уровень продукта",
-"Navoiydan eksport qilish qulay davlatlar":"Страны, куда удобно экспортировать из Навои"}
+"Navoiydan eksport qilish qulay davlatlar":"Страны, куда удобно экспортировать из Навои",
+"⏳ Baza bilan aloqa yo'q, oxirgi saqlangan ma'lumot ko'rsatilyapti. Internetni tekshirib, sahifani yangilang.":"⏳ Нет связи с базой, показаны последние сохранённые данные. Проверьте интернет и обновите страницу.",
+"❌ {0} hozir javob bermadi. Internetni tekshirib, birozdan keyin qayta urinib ko'ring.":"❌ {0} сейчас не отвечает. Проверьте интернет и повторите попытку чуть позже."}

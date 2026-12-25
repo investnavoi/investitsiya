@@ -12,6 +12,7 @@ export const SYNC_FIELD = '_syncedAt';
 const FULL_SYNC_MS = 3 * 24 * 60 * 60 * 1000; // vaqt qo'yilmagan o'zgarish (konsol, eski sahifa) ham ko'rinsin
 const OVERLAP_SEC = 60;   // bir paytda saqlangan yozuvlarning biri kechroq ko'rinishi mumkin
 const MAX_ATTEMPTS = 2;   // o'qish orasida yangi yozuv qo'shilsa, son bir marta mos kelmaydi
+const RETRY_MS = [1500, 4000]; // baza javob bermasa, xabar berishdan oldin yana urinib ko'riladi
 
 function isLater(a, b){ return !b || a.seconds > b.seconds || (a.seconds === b.seconds && a.nanoseconds > b.nanoseconds); }
 
@@ -34,7 +35,7 @@ function nextMeta(meta, docs, now){
 
 /* server: { fetchAll(col), fetchSince(col, start), fetchCount(col) }, hujjat: { id, row, stamp, isPending }
    store:  { read(col), write(col, docs, meta, isReplace) } */
-export function createSync({ server, store, now = Date.now }){
+export function createSync({ server, store, now = Date.now, wait = ms => new Promise(done => setTimeout(done, ms)) }){
   async function readSaved(col){
     try { return await store.read(col); }
     catch(e){ console.warn('[baza nusxasi] ' + col + ' o\'qilmadi:', e && e.message); return null; }
@@ -46,12 +47,29 @@ export function createSync({ server, store, now = Date.now }){
     catch(e){ console.warn('[baza nusxasi] ' + col + ' yozilmadi:', e && e.message); }
   }
 
+  /* Sanash alohida cheklovga ega: kunlik limit tugasa rad etiladi, oddiy o'qish esa ishlayveradi.
+     Son noma'lum bo'lsa, o'zgarishlar baribir olinadi; o'chirilganlar keyingi muvaffaqiyatli sanashda bilinadi. */
+  async function countOrNull(col){
+    try { return await server.fetchCount(col); }
+    catch(e){ console.info('[baza] ' + col + ' sanalmadi:', e && e.message); return null; }
+  }
+
+  async function withRetry(work){
+    for(let i = 0; ; i++){
+      try { return await work(); }
+      catch(e){
+        if(i >= RETRY_MS.length || (e && e.code === 'permission-denied')) throw e;
+        await wait(RETRY_MS[i]);
+      }
+    }
+  }
+
   async function loadChanges(col, saved){
     for(let i = 0; i < MAX_ATTEMPTS; i++){
-      const [docs, count] = await Promise.all([server.fetchSince(col, getStart(saved.meta)), server.fetchCount(col)]);
+      const [docs, count] = await Promise.all([server.fetchSince(col, getStart(saved.meta)), countOrNull(col)]);
       const confirmed = new Map(saved.docs.map(d => [d.id, d.row]));
       docs.filter(d => !d.isPending).forEach(d => confirmed.set(d.id, d.row));
-      if(confirmed.size !== count) continue;
+      if(count !== null && confirmed.size !== count) continue;
       await keep(col, docs, nextMeta(saved.meta, docs, now()), false);
       docs.filter(d => d.isPending).forEach(d => confirmed.set(d.id, d.row));
       return { rows: Array.from(confirmed.values()), read: docs.length };
@@ -70,8 +88,10 @@ export function createSync({ server, store, now = Date.now }){
   return async function load(col, isForced){
     const saved = await readSaved(col), hasSaved = !!saved && saved.docs.length > 0;
     try {
-      const changes = hasSaved && !isForced && now() - saved.meta.fullAt < FULL_SYNC_MS ? await loadChanges(col, saved) : null;
-      return changes || await loadAll(col);
+      return await withRetry(async () => {
+        const changes = hasSaved && !isForced && now() - saved.meta.fullAt < FULL_SYNC_MS ? await loadChanges(col, saved) : null;
+        return changes || await loadAll(col);
+      });
     } catch(e){
       if(!hasSaved) throw e;
       console.warn('[baza] ' + col + ' yangilanmadi:', e && e.message);

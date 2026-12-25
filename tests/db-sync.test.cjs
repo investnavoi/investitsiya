@@ -9,7 +9,7 @@ const START = 1.8e12;
 
 /* Bitta server va xohlagancha brauzer. reads — Firebase hisoblaydigan o'qishlar soni */
 function makeWorld() {
-  const docs = new Map(), world = { clock: START, reads: 0, full: 0, isDown: false, docs, hidden: new Set() };
+  const docs = new Map(), world = { clock: START, reads: 0, full: 0, isDown: false, isCountDown: false, waited: [], wakesAfter: 0, docs, hidden: new Set() };
   const stampOf = ms => ({ seconds: Math.floor(ms / 1000), nanoseconds: (ms % 1000) * 1e6 });
   const list = filter => { const found = [...docs].filter(([id, d]) => !world.hidden.has(id) && filter(d)).map(([id, d]) => ({ id, row: structuredClone(d.row), stamp: d.stamp, isPending: !!d.isPending })); world.reads += Math.max(1, found.length); return found; };
   const guard = () => { if (world.isDown) throw new Error('Quota exceeded'); };
@@ -17,7 +17,7 @@ function makeWorld() {
   world.server = {
     fetchAll: async () => { guard(); world.full++; return list(() => true); },
     fetchSince: async (col, s) => { guard(); return list(d => d.isPending || (d.stamp && (d.stamp.seconds > s.seconds || (d.stamp.seconds === s.seconds && d.stamp.nanoseconds > s.nanoseconds)))); },
-    fetchCount: async () => { guard(); world.reads += Math.max(1, Math.ceil(docs.size / 1000)); return [...docs].filter(([id, d]) => !world.hidden.has(id) && !d.isPending).length; }
+    fetchCount: async () => { guard(); if (world.isCountDown) throw new Error('Quota exceeded'); world.reads += Math.max(1, Math.ceil(docs.size / 1000)); return [...docs].filter(([id, d]) => !world.hidden.has(id) && !d.isPending).length; }
   };
   return world;
 }
@@ -31,7 +31,7 @@ function makeStore() {
 }
 async function makeBrowser(world, store = makeStore()) {
   const { createSync } = await MODULE;
-  const load = createSync({ server: world.server, store, now: () => world.clock });
+  const load = createSync({ server: world.server, store, now: () => world.clock, wait: async ms => { world.waited.push(ms); if (world.waited.length === world.wakesAfter) world.isDown = false; } });
   return { store, load, open: async isForced => { const before = world.reads, result = await load('c', isForced); return { ...result, cost: world.reads - before }; } };
 }
 const sorted = rows => rows.slice().sort((a, b) => a.id.localeCompare(b.id));
@@ -85,6 +85,25 @@ test('baza javob bermasa, oxirgi nusxa ko\'rsatiladi; nusxa bo\'lmasa xato beril
   const stale = await browser.open();
   assert.deepEqual([stale.isStale, stale.rows[0].v], [true, 1]);
   await assert.rejects((await makeBrowser(world)).open(), /Quota/);
+});
+
+test('sanash rad etilsa ham yangi ma\'lumot keladi, o\'chirilgani keyin bilinadi', async () => {
+  const world = makeWorld(), browser = await makeBrowser(world);
+  world.put('a', { v: 0 }); world.put('b', { v: 0 }); await browser.open();
+  world.isCountDown = true;
+  world.put('a', { v: 1 }); world.docs.delete('b');
+  const next = await browser.open();
+  assert.deepEqual([next.isStale, next.rows.find(r => r.id === 'a').v, world.waited.length], [undefined, 1, 0]);
+  world.isCountDown = false;
+  assert.deepEqual((await browser.open()).rows, truth(world));
+});
+
+test('qisqa uzilishda o\'zi qayta urinadi, xabar chiqmaydi', async () => {
+  const world = makeWorld(), browser = await makeBrowser(world);
+  world.put('a', { v: 0 }); await browser.open();
+  world.put('a', { v: 1 }); world.isDown = true; world.wakesAfter = 2;
+  const next = await browser.open();
+  assert.deepEqual([next.isStale, next.rows[0].v, world.waited.length], [undefined, 1, 2]);
 });
 
 test('hali serverga yetmagan yozuv ko\'rinadi, lekin nusxaga tushmaydi', async () => {

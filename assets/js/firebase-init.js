@@ -3,7 +3,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
   collection, doc, setDoc, getDoc, getDocs, getDocsFromServer, getCountFromServer, query, where, Timestamp, serverTimestamp, deleteDoc, writeBatch, FieldPath
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-import { createSync, createBrowserStore, SYNC_FIELD } from "./db-sync.js?v=1";
+import { createSync, createBrowserStore, SYNC_FIELD } from "./db-sync.js?v=2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBSsZMH6jJCw6dsX479PWusBU9lxTyoVuM",
@@ -358,7 +358,7 @@ let _readCount = 0, _isForcedLoad = false;
 async function _loadOneCollection(col){
   const { rows, read, isStale } = await _syncCollection(col, _isForcedLoad);
   _readCount += read;
-  if(isStale) _saveNotice('stale', '⏳ Baza hozir javob bermadi, oxirgi saqlangan ma\'lumot ko\'rsatilyapti.', 'info');
+  if(isStale) _saveNotice('stale', '⏳ Baza bilan aloqa yo\'q, oxirgi saqlangan ma\'lumot ko\'rsatilyapti. Internetni tekshirib, sahifani yangilang.', 'info');
   return _sortRows(rows);
 }
 
