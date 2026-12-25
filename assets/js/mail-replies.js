@@ -96,11 +96,12 @@ function getStoredReplies(company){
     isChecking = true;
     showState('Tekshirilmoqda...');
     try {
-      var result = await callMailServer(buildRequest()), added = 0;
-      for(var i = 0; i < result.replies.length; i++) if(await saveReply(result.replies[i])) added++;
+      var result = await callMailServer(buildRequest()), added = [];
+      for(var i = 0; i < result.replies.length; i++) if(await saveReply(result.replies[i])) added.push(result.replies[i].id);
       hasChecked = true;
       showState('Oxirgi tekshiruv: ' + new Date().toLocaleTimeString('uz', { hour: '2-digit', minute: '2-digit' }));
-      if(isManual && !added) toast('Yangi javob yo\'q');
+      if(isManual && !added.length) toast('Yangi javob yo\'q');
+      await translateNewReplies(added);
     } catch(e){
       console.error('[javoblar]', e);
       showState('Tekshirib bo\'lmadi: ' + e.message);

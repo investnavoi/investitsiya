@@ -14,7 +14,7 @@ function load(sendMail) {
     getMailFiles: () => [{ name: 'a.pdf', base64: 'QQ==' }], clearMailFiles: k => notes.push('clear ' + k), mailFilesHtml: () => '',
     saveWorkRecord: async (rec, change) => { change(rec); return true; }, logLeadActivity: (r, a, d) => notes.push(d), toast: t => notes.push(t)
   });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/mail-answer.js'), 'utf8'), ctx);
+  ['mail-answer', 'mail-assist'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/' + f + '.js'), 'utf8'), ctx));
   return ctx;
 }
 

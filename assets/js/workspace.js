@@ -160,16 +160,30 @@
     return messages.slice(0, 6).map(function(m){
       var title = m.isMine ? 'Sizning javobingiz' : m.isAuto ? 'Avtomatik javob' : 'Investor javobi';
       return '<div class="wk-box wk-answer' + (m.isMine ? ' is-mine' : '') + '"><h2>' + title + '</h2><small>' + (m.isMine ? 'Kimga: ' + esc(m.to) : esc(m.name || m.from) + ', ' + esc(m.from)) + ', ' + new Date(m.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (m.isSpam ? ', spam papkasidan' : '') + '</small>' +
-        '<b>' + esc(m.subject) + '</b><p>' + esc(m.text || 'Matni yo\'q') + '</p>' +
+        '<b>' + esc(m.subject) + '</b><p>' + esc(m.text || 'Matni yo\'q') + '</p>' + translationHtml(m, isBusy) +
         (m.files && m.files.length ? '<small>Ilova: ' + esc(m.files.join(', ')) + (m.isMine ? '' : '. <a href="' + WEBMAIL_URL + '" target="_blank" rel="noopener">Faylni Spacemail\'da ochish</a>') + '</small>' : '') +
         (target && m.id === target.id ? answerFormHtml(m, isAnswered, isBusy) : '') + '</div>';
     }).join('');
   }
 
+  function findReply(company, id){
+    var message = getStoredReplies(company).find(function(m){ return m.id === id; });
+    return { message: message, rec: company.contacts.find(function(r){ return r.id === message.recId; }) };
+  }
+
   function sendAnswer(company, id){
-    var message = getStoredReplies(company).find(function(m){ return m.id === id; }), rec = company.contacts.find(function(r){ return r.id === message.recId; });
-    var text = document.querySelector('[data-answertext]').value;
-    return runBusy(rec, function(){ return sendInvestorAnswer(rec, message, text); });
+    var now = findReply(company, id), text = document.querySelector('[data-answertext]').value;
+    return runBusy(now.rec, function(){ return sendInvestorAnswer(now.rec, now.message, text); });
+  }
+
+  function translateReply(company, id){
+    var now = findReply(company, id); return runBusy(now.rec, function(){ return translateInvestorReply(now.rec, now.message); }, 'translate');
+  }
+
+  function draftAnswer(company, id){
+    var now = findReply(company, id);
+    if(!canReplaceAnswer(now.message, document.querySelector('[data-answertext]').value)) return;
+    return runBusy(now.rec, function(){ return draftInvestorAnswer(now.rec, now.message); }, 'draft');
   }
 
   function hasReplyNotice(rec){ return _notifications.some(function(n){ return n.fromEmail && n.fromEmail.toLowerCase() === rec.email.toLowerCase(); }); }
@@ -325,12 +339,12 @@
     return false;
   }
 
-  async function runBusy(rec, work){
+  async function runBusy(rec, work, aiTask){
     if(view.busy || !canEdit()) return;
-    view.busy = String(rec.id); renderView();
+    view.busy = String(rec.id); _mailAiTask = aiTask || ''; renderView();
     try { await work(); }
     catch(e){ console.error(e); toast('Bajarilmadi: ' + (e.message || e.text || 'noma\'lum xato'), 'error'); }
-    finally { view.busy = ''; refresh(); renderView(); }
+    finally { view.busy = ''; _mailAiTask = ''; refresh(); renderView(); }
   }
 
   function nextKey(){
@@ -424,6 +438,8 @@
     if('follow' in d) return writeReminder(now.rec);
     if('fsend' in d) return sendReminder(now.rec);
     if(d.answer) return sendAnswer(now.company, d.answer);
+    if(d.answerai) return draftAnswer(now.company, d.answerai);
+    if(d.translate) return translateReply(now.company, d.translate);
     if('later' in d){
       if(getMailFiles(mailFilesKey(now.rec)).length) toast('Vaqti belgilangan xatga fayl qo\'shilmaydi. Fayl kerak bo\'lsa, xatni hozir yuboring', 'error');
       return openScheduleModal(now.rec.id);

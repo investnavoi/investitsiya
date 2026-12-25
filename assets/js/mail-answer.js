@@ -31,8 +31,9 @@ function answerFilesKey(message){ return 'answer:' + message.id; }
 
 function answerFormHtml(message, isAnswered, isBusy){
   var draft = localStorage.getItem(ANSWER_DRAFT_KEY + message.id);
-  var form = '<div class="wk-mail"><textarea rows="12" data-answertext="' + escAttr(message.id) + '" aria-label="Investorga javob">' + escHtml(draft || getAnswerTemplate(message)) + '</textarea>' + mailFilesHtml(answerFilesKey(message)) +
-    '<div class="wk-bar"><button type="button" class="wk-go" data-answer="' + escAttr(message.id) + '"' + (isBusy ? ' disabled' : '') + '>' + (isBusy ? 'Yuborilmoqda...' : 'Javobni yuborish') + '</button><span>' + escHtml(message.from) + '</span></div></div>';
+  var text = draft || getAnswerTemplate(message), isSending = isBusy && !_mailAiTask;
+  var form = '<div class="wk-mail">' + answerAiHtml(message, isBusy) + answerMeaningHtml(message, text) + '<textarea rows="12" data-answertext="' + escAttr(message.id) + '" aria-label="Investorga javob">' + escHtml(text) + '</textarea>' + mailFilesHtml(answerFilesKey(message)) +
+    '<div class="wk-bar"><button type="button" class="wk-go" data-answer="' + escAttr(message.id) + '"' + (isBusy ? ' disabled' : '') + '>' + (isSending ? 'Yuborilmoqda...' : 'Javobni yuborish') + '</button><span>' + escHtml(message.from) + '</span></div></div>';
   return isAnswered ? '<details' + (draft ? ' open' : '') + '><summary>Yana yozish</summary>' + form + '</details>' : form;
 }
 
@@ -41,6 +42,7 @@ async function sendInvestorAnswer(rec, message, text){
   var answer = buildAnswer(message, text), files = getMailFiles(answerFilesKey(message));
   var result = await sendMail(Object.assign({}, answer, { files: files }));
   localStorage.removeItem(ANSWER_DRAFT_KEY + message.id);
+  clearAnswerAi(message.id);
   clearMailFiles(answerFilesKey(message));
   var sentAt = new Date().toISOString(), names = files.map(function(f){ return f.name; });
   var isSaved = await saveWorkRecord(rec, function(r){
