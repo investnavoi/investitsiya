@@ -39,9 +39,9 @@ test('boshqa xodimning va u band qilgan kompaniya chiqmaydi', () => {
   assert.deepEqual(run(list, 'ali'), ['reply:mine', 'reply:free']);
 });
 test('kunlik xatlar soni bugun yuborilganiga qarab kamayadi', () => {
-  const ready = Array.from({ length: 15 }, (_, i) => company('r' + i, 1, {}, { isLetterReady: true }));
-  assert.equal(run(ready).length, 10);
-  assert.equal(run([...ready, company('s', 2, sent('2026-12-23'))]).length, 9);
+  const ready = Array.from({ length: 25 }, (_, i) => company('r' + i, 1, {}, { isLetterReady: true }));
+  assert.equal(run(ready).length, 20);
+  assert.equal(run([...ready, company('s', 2, sent('2026-12-23'))]).length, 19);
 });
 test('rejalashtirilgan xat va rad etgan kompaniya chiqmaydi', () => {
   assert.deepEqual(run([company('p', 1, { emailSchedule: { active: true } }, { isLetterReady: true }), company('n', 3, {}, { isRejected: true })]), []);

@@ -64,6 +64,14 @@ function getActiveInvestorRecords(){
   return records.filter(function(rec){ return active[getInvestorCompanyGroupKey(rec)]; });
 }
 
+/* Yashirilgan kompaniyalar soni (importyorlar hisobga kirmaydi) */
+function countHiddenCompanies(){
+  var shown = {}, hidden = {};
+  getActiveInvestorRecords().forEach(function(r){ shown[getInvestorCompanyGroupKey(r)] = true; });
+  (DB.investorCompanies || []).forEach(function(r){ var k = getInvestorCompanyGroupKey(r); if(!shown[k] && !isWorkImporter(r)) hidden[k] = true; });
+  return Object.keys(hidden).length;
+}
+
 function setNoEmailVisible(isVisible){ _isShowingNoEmail = !!isVisible; renderInvestorCompanies(); }
 
 function pickWorkContact(contacts, stage){

@@ -67,8 +67,9 @@
   function listHtml(list){
     if(view.stage === TODAY && !view.query.trim()) return todayListHtml();
     if(!list.length) return '<p class="wk-none">Bu bo\'yicha kompaniya topilmadi.</p>';
+    var queued = getQueuedIds();
     return '<ul>' + list.slice(0, view.limit).map(function(c){
-      var note = c.stage === 1 && isEmailUnverified(c.main) ? 'Emailni tekshiring' : c.isLetterReady && c.stage === 1 ? (hasLetterErrors(c.main) ? 'Tuzatish kerak' : 'Xat tayyor') : (c.score ? c.score + '% mos' : '');
+      var note = queued.indexOf(String(c.main.id)) !== -1 ? 'Navbatda' : c.stage === 1 && isEmailUnverified(c.main) ? 'Emailni tekshiring' : c.isLetterReady && c.stage === 1 ? (hasLetterErrors(c.main) ? 'Tuzatish kerak' : 'Xat tayyor') : (c.score ? c.score + '% mos' : '');
       return coHtml(c, note);
     }).join('') + '</ul>' + (list.length > view.limit ? '<button type="button" class="wk-more" data-more>Yana ko\'rsatish (' + num(list.length - view.limit) + ')</button>' : '');
   }
@@ -77,9 +78,9 @@
     var isToday = view.stage === TODAY, list = filteredCompanies();
     if(!list.some(function(c){ return c.key === view.key; })){ view.key = list.length ? list[0].key : ''; view.contactId = ''; }
     var company = list.filter(function(c){ return c.key === view.key; })[0];
-    if(!waiting(view.stage).length && !view.query){ host.innerHTML = tabsHtml() + (isToday && companies.length ? '<div class="wk-list">' + todayHeadHtml() + '</div>' : '') + emptyHtml(); return; }
+    if(!waiting(view.stage).length && !view.query){ host.innerHTML = tabsHtml() + queueHtml() + (isToday && companies.length ? '<div class="wk-list">' + todayHeadHtml() + '</div>' : '') + emptyHtml(); return; }
     var scroller = host.querySelector('.wk-items'), keepScroll = scroller ? scroller.scrollTop : 0;
-    host.innerHTML = tabsHtml() + '<div class="wk-stage"><section class="wk-list">' + (isToday ? todayHeadHtml() : '<p>' + WORK_STAGES[view.stage].wait + '</p>') +
+    host.innerHTML = tabsHtml() + queueHtml() + '<div class="wk-stage"><section class="wk-list">' + (isToday ? todayHeadHtml() : '<p>' + WORK_STAGES[view.stage].wait + '</p>') +
       '<input type="search" id="wkSearch" placeholder="Butun bazadan qidirish" aria-label="Kompaniya, odam, davlat yoki mahsulot" value="' + esc(view.query) + '">' +
       fixAllHtml() + '<div class="wk-items">' + listHtml(list) + '</div></section><section class="wk-detail">' + (company ? detailHtml(company) : '') + '</section></div>';
     host.querySelector('.wk-items').scrollTop = keepScroll;
@@ -207,10 +208,11 @@
     if(!hasWorkLetter(rec)){
       return '<div class="wk-box"><h2>Xat hali yozilmagan</h2><p>AI kompaniya va davlat bozorini o\'rganib xat yozadi. Bu 1-2 daqiqa oladi, xat siz tasdiqlamaguncha yuborilmaydi.</p><div class="wk-bar"><button type="button" class="wk-go" data-write' + wait + '>' + (isBusy ? 'Xat yozilmoqda...' : 'AI xat yozsin') + '</button></div></div>';
     }
+    if(getQueuedIds().indexOf(String(rec.id)) !== -1) return queuedLetterHtml(rec);
     var issues = checkLetter(rec.aiLetterData, rec.rahbar);
     return '<div class="wk-box wk-mail"><h2>Tayyor xat</h2>' + scheduleNoteHtml(rec) + issuesHtml(rec, issues, isBusy) + (typeof preSendLeadWarning === 'function' ? preSendLeadWarning(rec) : '') +
       '<input data-subject aria-label="Mavzu" value="' + esc(rec.aiLetterData.subject) + '"><textarea data-body rows="12" aria-label="Xat matni">' + esc(rec.aiLetterData.body) + '</textarea>' + mailFilesHtml(mailFilesKey(rec)) +
-      '<div class="wk-bar"><button type="button" class="wk-go" data-send' + wait + '>' + (isBusy ? 'Yuborilmoqda...' : 'Yuborish va keyingisi') + '</button><button type="button" class="wk-alt" data-later>Vaqtini belgilash</button><button type="button" class="wk-alt" data-write' + wait + '>Qayta yozdirish</button><span>' + esc(rec.email) + '</span></div></div>';
+      '<div class="wk-bar"><button type="button" class="wk-go" data-approve' + wait + '>Tasdiqlash va keyingisi</button><button type="button" class="wk-alt" data-send' + wait + '>' + (isBusy ? 'Yuborilmoqda...' : 'Hozir yuborish') + '</button><button type="button" class="wk-alt" data-later>Vaqtini belgilash</button><button type="button" class="wk-alt" data-write' + wait + '>Qayta yozdirish</button><span>' + esc(rec.email) + '</span></div></div>';
   }
 
   function unverifiedHtml(rec){
@@ -282,7 +284,7 @@
   function refresh(){
     refreshTimer = null;
     companies = buildWorkCompanies();
-    hiddenCount = countHidden();
+    hiddenCount = countHiddenCompanies();
     companies.forEach(function(c){ c.countryCode = getInvestorGeoStateCode(c.contacts.filter(function(r){ return r.davlat || r.country || r.manzil; })[0] || c.main, {}); });
     updateTasks();
     if(!isOpen()) return;
@@ -292,16 +294,8 @@
     renderView();
   }
 
-  /* Yashirilgan kompaniyalar soni (importyorlar hisobga kirmaydi) */
-  function countHidden(){
-    var shown = {}, hidden = {};
-    getActiveInvestorRecords().forEach(function(r){ shown[getInvestorCompanyGroupKey(r)] = true; });
-    (DB.investorCompanies || []).forEach(function(r){ var k = getInvestorCompanyGroupKey(r); if(!shown[k] && !isWorkImporter(r)) hidden[k] = true; });
-    return Object.keys(hidden).length;
-  }
-
   function updateTasks(){
-    tasks = buildTodayTasks(companies, new Date(), myId());
+    tasks = buildTodayTasks(companies, new Date(), myId(), getQueuedIds());
     var button = byId('heroToday');
     if(!button) return;
     button.hidden = !companies.length;
@@ -371,6 +365,14 @@
     });
   }
 
+  async function approveLetter(rec){
+    if(!canEdit() || !confirmLetterErrors(rec)) return;
+    var following = nextKey();
+    try { await addToQueue(rec, Date.now()); } catch(e){ console.error(e); toast('Navbatga qo\'shilmadi: ' + e.message, 'error'); return; }
+    view = Object.assign({}, view, { key: following, contactId: '' });
+    refresh(); renderView();
+  }
+
   function writeReminder(rec){
     return runBusy(rec, async function(){
       var draft = await writeFollowUp(rec);
@@ -434,6 +436,7 @@
     if(d.mark) return canEdit() && toggleMilestone(now.company, now.rec, d.mark);
     if('emailok' in d) return canEdit() && saveWorkRecord(now.rec, function(r){ r.unverifiedEmail = ''; logLeadActivity(r, 'email', 'Email tasdiqlandi'); }, 'Email tasdiqlandi');
     if('emailbad' in d) return canEdit() && saveWorkRecord(now.rec, function(r){ logLeadActivity(r, 'email', 'Noto\'g\'ri email o\'chirildi: ' + r.email); r.email = ''; r.unverifiedEmail = ''; }, 'Email o\'chirildi');
+    if('approve' in d) return approveLetter(now.rec);
     if('send' in d) return sendLetter(now.rec);
     if('follow' in d) return writeReminder(now.rec);
     if('fsend' in d) return sendReminder(now.rec);

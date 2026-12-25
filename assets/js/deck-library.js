@@ -8,26 +8,27 @@ var MAX_SAVED_DECKS = 10;
 
 function sortDecks(decks){ return decks.slice().sort(function(a, b){ return b.at.localeCompare(a.at); }); }
 
-function openDeckDb(){
+function openBrowserDb(dbName, storeName, keyPath){
   return new Promise(function(resolve, reject){
-    var request = indexedDB.open(DECK_DB_NAME, 1);
-    request.onupgradeneeded = function(){ request.result.createObjectStore(DECK_STORE, { keyPath: 'name' }); };
+    var request = indexedDB.open(dbName, 1);
+    request.onupgradeneeded = function(){ request.result.createObjectStore(storeName, { keyPath: keyPath }); };
     request.onsuccess = function(){ resolve(request.result); };
     request.onerror = function(){ reject(request.error); };
   });
 }
 
 /* work(store) so'rov qaytarsa, natijasi beriladi; hammasi diskka yozilgach tugaydi */
-async function useDeckStore(mode, work){
-  var db = await openDeckDb();
+async function useBrowserStore(dbName, storeName, keyPath, mode, work){
+  var db = await openBrowserDb(dbName, storeName, keyPath);
   try {
     return await new Promise(function(resolve, reject){
-      var action = db.transaction(DECK_STORE, mode), request = work(action.objectStore(DECK_STORE));
+      var action = db.transaction(storeName, mode), request = work(action.objectStore(storeName));
       action.oncomplete = function(){ resolve(request && request.result); };
       action.onerror = action.onabort = function(){ reject(action.error || new Error('brauzer xotirasi yozmadi')); };
     });
   } finally { db.close(); }
 }
+function useDeckStore(mode, work){ return useBrowserStore(DECK_DB_NAME, DECK_STORE, 'name', mode, work); }
 
 /* Qaytadi: [{ name, at, blob }], yangisi birinchi */
 async function listDecks(){ return sortDecks(await useDeckStore('readonly', function(store){ return store.getAll(); })); }

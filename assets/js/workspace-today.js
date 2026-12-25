@@ -5,7 +5,7 @@
 ═══════════════════════════════════════ */
 var FOLLOW_UP_AFTER_DAYS = 5;
 var MAX_FOLLOW_UPS = 2;
-var DAILY_LETTERS = 10;
+var DAILY_LETTERS = 20;
 var DAY_MS = 86400000;
 var TODAY_GROUPS = [
   { id: 'meeting', title: 'Uchrashuv' },
@@ -50,8 +50,9 @@ function countSentToday(companies, now, memberId){
   }, 0);
 }
 
-/* Qaytadi: [{ group, company, contact, note }] — bajarilish tartibida */
-function buildTodayTasks(companies, now, memberId){
+/* Qaytadi: [{ group, company, contact, note }] — bajarilish tartibida. queuedIds — navbatga qo'yilgan xatlar (mail-queue.js) */
+function buildTodayTasks(companies, now, memberId, queuedIds){
+  var queued = queuedIds || [];
   var mine = companies.filter(function(c){ return !c.isRejected && isTodayMine(c, memberId); });
   var meetings = getMeetingTasks(mine, now);
   mine = mine.filter(function(c){ return !meetings.some(function(t){ return t.company === c; }); });
@@ -67,9 +68,9 @@ function buildTodayTasks(companies, now, memberId){
     .sort(function(a, b){ return b.days - a.days; })
     .map(function(task){ return Object.assign({}, task, { note: task.days + ' kun' }); });
   var ready = mine.filter(function(c){
-    return c.stage === 1 && c.isLetterReady && !c.contacts.some(function(rec){ return rec.emailSchedule && rec.emailSchedule.active; });
+    return c.stage === 1 && c.isLetterReady && !c.contacts.some(function(rec){ return (rec.emailSchedule && rec.emailSchedule.active) || queued.indexOf(String(rec.id)) !== -1; });
   });
-  var room = Math.max(0, DAILY_LETTERS - countSentToday(companies, now, memberId));
+  var room = Math.max(0, DAILY_LETTERS - countSentToday(companies, now, memberId) - queued.length);
   return meetings.concat(replies, silent, sortWorkCompanies(ready).slice(0, room).map(function(c){
     return { group: 'send', company: c, contact: c.main, note: hasLetterErrors(c.main) ? 'Tuzatish kerak' : 'Xat tayyor' };
   }));
