@@ -34,11 +34,12 @@
 <link rel="stylesheet" href="assets/css/workspace.css?v=27">
 <link rel="stylesheet" href="assets/css/results.css?v=5">
 <link rel="stylesheet" href="assets/css/deck.css?v=2">
+<link rel="stylesheet" href="assets/css/forums.css?v=1">
 <script src="assets/js/state.js?v=globus-v1"></script>
 <script src="assets/js/utils.js?v=globus-v1"></script>
 <script src="assets/js/default-data.js?v=globus-v1"></script>
 <script src="assets/js/api-config.js?v=globus-v1"></script>
-<script src="assets/js/gemini.js?v=til-1"></script>
+<script src="assets/js/gemini.js?v=lens-1"></script>
 <script src="assets/js/openai.js?v=globus-v1"></script>
 <script src="assets/js/apollo-config.js?v=globus-v1"></script>
 <script src="assets/js/apollo.js?v=globus-v1" defer></script>
@@ -58,7 +59,7 @@
 </script>
 <script src="assets/js/error-handler.js?v=globus-v1"></script>
 <script src="assets/js/theme-lang.js?v=til-1" defer></script>
-<script src="assets/js/i18n.js?v=4" defer></script>
+<script src="assets/js/i18n.js?v=6" defer></script>
 <script src="assets/js/admin-login.js?v=globus-v5" defer></script>
 <script src="assets/js/admin-forms.js?v=globus-v1" defer></script>
 <script src="assets/js/pipeline-crm.js?v=natija-1" defer></script>
@@ -78,9 +79,12 @@
 <script src="assets/js/lead-search.js?v=2" defer></script>
 <script src="assets/js/lead-panel.js?v=aniq-1" defer></script>
 <script src="assets/js/lead-product.js?v=ts-1" defer></script>
-<script src="assets/js/import-analysis.js?v=aniq-2" defer></script>
+<script src="assets/js/import-analysis.js?v=lens-2" defer></script>
 <script src="assets/js/product-composition.js?v=globus-v1" defer></script>
-<script src="assets/js/products.js?v=ts-1" defer></script>
+<script src="assets/js/products.js?v=lens-1" defer></script>
+<script src="assets/js/invest-lens-data.js?v=1" defer></script>
+<script src="assets/js/invest-lens.js?v=1" defer></script>
+<script src="assets/js/invest-lens-run.js?v=1" defer></script>
 <script src="assets/js/product-cards.js?v=1" defer></script>
 <script src="assets/js/trade-picker.js?v=aniq-1" defer></script>
 <script src="assets/js/trade-region.js?v=5" defer></script>
@@ -97,7 +101,8 @@
 <script src="assets/js/excel-media.js?v=globus-v5" defer></script>
 <script src="assets/js/team.js?v=mail-1"></script>
 <script src="assets/js/forum-detail.js?v=mail-1"></script>
-<script src="assets/js/intl-forums.js?v=globus-v1"></script>
+<script src="assets/js/forum-labels.js?v=1"></script>
+<script src="assets/js/intl-forums.js?v=taqvim-1"></script>
 <script src="assets/js/csv-import.js?v=globus-v1" defer></script>
 <script src="assets/js/admin-lists.js?v=tez-1"></script>
 <script src="assets/js/navigation.js?v=aniq-1"></script>
@@ -869,7 +874,7 @@ setTimeout(function(){
     <div class="page-hero" style="background:linear-gradient(135deg,#d97706 0%,#b45309 50%,#92400e 100%);" data-aos="fade-up">
       <div class="pg-title" data-i18n="page_forums_title">Forumlar & Xalqaro Ko'rgazmalar</div>
       <div class="pg-sub" data-i18n="page_forums_sub">Rejalashtirilgan xalqaro tadbirlar va ishtirok rejasi</div>
-      <div class="pg-badge">2026</div>
+      <div class="pg-badge">2027</div>
     </div>
     <div class="kpi-grid">
       <div class="kpi-card c1" data-aos="fade-up" data-aos-delay="50">
@@ -889,18 +894,24 @@ setTimeout(function(){
         <div class="kpi-card-body"><div class="kpi-label" data-i18n="lbl_local">Mahalliy</div><div class="kpi-val" id="fr-k4">0</div><div class="kpi-trend" data-i18n="lbl_inuz">O'zbekistonda</div></div>
       </div>
     </div>
-    <!-- XALQARO FORUMLAR 2026 -->
-    <div class="intl-section">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+    <!-- XALQARO FORUMLAR TAQVIMI: assets/js/intl-forums.js -->
+    <section class="intl-section" aria-labelledby="forumsTitle">
+      <div style="display:flex;align-items:end;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
         <div>
-          <div style="font-size:1.05rem;font-weight:700;color:var(--text)">🌍 2026-yil Xalqaro Investitsiya Forumlari</div>
-          <div style="font-size:.72rem;color:var(--text3);margin-top:2px">Mintaqalar bo'yicha rejalashtirilgan yirik tadbirlar</div>
+          <h2 id="forumsTitle" style="margin:0;font-size:1.05rem;font-weight:700;color:var(--text)">🌍 Xalqaro forumlar va ko'rgazmalar</h2>
+          <div style="font-size:.78rem;color:var(--text3);margin-top:2px">Sanalar tadbirlarning rasmiy saytlaridan olinadi va har kuni qayta tekshiriladi</div>
         </div>
-        <div style="font-size:.68rem;color:var(--text3)" id="intl-total-count"></div>
+        <div style="font-size:.78rem;color:var(--text3)" id="intl-total-count"></div>
+      </div>
+      <div class="fc-tools">
+        <div class="fc-pick" id="forumYears" role="group" aria-label="Yil"></div>
+        <div class="fc-pick" id="forumMonths" role="group" aria-label="Oy"></div>
+        <select class="form-input" id="forumSector" aria-label="Soha"></select>
+        <input class="form-input" id="forumSearch" type="search" placeholder="Nomi, shahar yoki davlat" aria-label="Forum qidirish" autocomplete="off">
       </div>
       <div class="intl-region-tabs" id="intl-region-tabs"></div>
-      <div class="intl-forums-grid" id="intl-forums-grid"></div>
-    </div>
+      <div class="fc-list"><div class="intl-forums-grid" id="intl-forums-grid"><div class="fc-none">Yuklanmoqda...</div></div><details id="forumUndated" hidden></details></div>
+    </section>
 
     <!-- MAHALLIY TADBIRKORLAR — tepada, yig'iladigan -->
     <div class="tcard" id="productsSectionsCard" style="margin-bottom:1rem">
@@ -1511,8 +1522,8 @@ setTimeout(function(){
 
         <div class="tcard" id="materialAiExcelNotice" style="display:none">
           <div class="anx-cta-card">
-            <div class="anx-cta-title" id="materialAiExcelTitle">📘 To'liq Excel workbook mavjud</div>
-            <div class="anx-cta-body" id="materialAiExcelBody">9 ta analitik sheetdan iborat to'liq Excel workbook tayyor bo'ladi. To'liq hisobotni olish uchun Investitsiya boshqarmasi bilan bog'laning.</div>
+            <div class="anx-cta-title" id="materialAiExcelTitle">📘 Tahlilning Excel fayli</div>
+            <div class="anx-cta-body" id="materialAiExcelBody">Rus tilida: mahsulotlar, 13 davlat importi yillar bo'yicha, ustuvorlik va O'zbekiston importi.</div>
             <div style="margin-top:.85rem">
               <button class="btn btn-green" id="materialAiExportBtn" onclick="exportInvestAiWorkbook()">📥 Excel yuklab olish</button>
             </div>
@@ -1522,7 +1533,7 @@ setTimeout(function(){
 
       <div class="anx-side">
         <div class="tcard">
-          <div class="tc-head"><div class="tc-title" id="materialAiHistoryTitle">🕘 So'nggi 5 tahlil</div></div>
+          <div class="tc-head"><div class="tc-title" id="materialAiHistoryTitle">🕘 Saqlangan tahlillar</div></div>
           <div class="anx-history-list" id="materialAiHistoryList"></div>
         </div>
       </div>

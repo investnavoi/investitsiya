@@ -1085,7 +1085,7 @@ function clearWorldBankData(){
 }
 
 /* ═══ TRANSPORT TAB SWITCHING ═══ */
-TARGET_COUNTRIES = [
+var TARGET_COUNTRIES = [
   {code:'UZ',name:"O'zbekiston",name_en:'Uzbekistan',flag:'',comtrade:'860'},
   {code:'TM',name:'Turkmaniston',name_en:'Turkmenistan',flag:'',comtrade:'795'},
   {code:'TJ',name:'Tojikiston',name_en:'Tajikistan',flag:'',comtrade:'762'},
@@ -2269,6 +2269,7 @@ var _investAiDirectRawId = '';
 // shu xomashyo panelida ko'rsatish uchun (fuzzy material matching'ga tayanmaymiz).
 var _investAiActiveRawId = '';
 var _investAiTradeContext = null;
+var _investAiStepText = '';
 var INVEST_AI_FALLBACK_MATERIALS = [
   'Basalt','Quartz','Limestone','Gypsum','Granite','Marble','Kaolin','Bentonite','Dolomite','Phosphorite',
   'Silica Sand','Feldspar','Barite','Calcite','Fluorite','Clay','Copper Ore','Lead Ore','Zinc Ore','Iron Ore',
@@ -2292,10 +2293,10 @@ var INVEST_AI_I18N = {
     progressTitle:'⏳ Tahlil bosqichlari',
     running:'AI tahlil ishlayapti...',
     reportTitle:'📄 AI hisoboti',
-    historyTitle:'🕘 So\'nggi 5 tahlil',
+    historyTitle:'🕘 Saqlangan tahlillar',
     historyEmpty:'Hali tahlillar saqlanmagan',
-    excelTitle:'📘 To\'liq Excel workbook mavjud',
-    excelBody:'9 ta analitik sheetdan iborat to\'liq Excel workbook tayyor bo\'ladi. To\'liq hisobotni olish uchun Investitsiya boshqarmasi bilan bog\'laning.',
+    excelTitle:'📘 Tahlilning Excel fayli',
+    excelBody:'Rus tilida: mahsulotlar, 13 davlat importi yillar bo\'yicha, ustuvorlik va O\'zbekiston importi.',
     exportBtn:'📥 Excel yuklab olish',
     statusPending:'Kutilmoqda',
     statusActive:'Jarayonda',
@@ -2306,12 +2307,13 @@ var INVEST_AI_I18N = {
     toastStream:'🤖 AI tahlil boshlanmoqda...',
     toastReady:'✅ Tahlil tayyor!',
     toastHistory:'📂 Saqlangan tahlil yuklandi',
-    outputEmpty:'✅ Tahlil qilindi',
+    outputEmpty:'Hisobot tayyorlanmoqda. Odatda 1–2 daqiqa ketadi.',
+    step:'{n}-bosqich',
     noSystemPrompt:'Anthropic system prompt env sozlanmagan',
-    phase0:'Mahsulot va HS mapping',
-    phase1:'UN Comtrade yig\'ish',
-    phase2:'Qayta ishlash va tahlil',
-    phase3:'Hisobot yaratish'
+    phase0:'Mahsulotlar va kodlar',
+    phase1:'UN Comtrade raqamlari',
+    phase2:'AI raqamlarni o\'rganmoqda',
+    phase3:'Hisobot yozish'
   },
   ru: {
     nav:'AI Инвест Анализ',
@@ -2324,10 +2326,10 @@ var INVEST_AI_I18N = {
     progressTitle:'⏳ Этапы анализа',
     running:'AI выполняет анализ...',
     reportTitle:'📄 AI отчёт',
-    historyTitle:'🕘 Последние 5 анализов',
+    historyTitle:'🕘 Сохранённые анализы',
     historyEmpty:'История анализов пока пуста',
-    excelTitle:'📘 Полная Excel-книга доступна',
-    excelBody:'Полная Excel-книга с 9 аналитическими листами доступна. Свяжитесь с Департаментом инвестиций, чтобы получить полный отчёт.',
+    excelTitle:'📘 Excel-файл анализа',
+    excelBody:'На русском: продукты, импорт 13 стран по годам, приоритеты и импорт Узбекистана.',
     exportBtn:'📥 Скачать Excel',
     statusPending:'Ожидание',
     statusActive:'В процессе',
@@ -2338,12 +2340,13 @@ var INVEST_AI_I18N = {
     toastStream:'🤖 Запуск AI-анализа...',
     toastReady:'✅ Анализ готов!',
     toastHistory:'📂 Сохранённый анализ загружен',
-    outputEmpty:'✅ Анализ выполнен',
+    outputEmpty:'Отчёт готовится. Обычно это занимает 1–2 минуты.',
+    step:'Этап {n}',
     noSystemPrompt:'Anthropic system prompt не настроен в env',
-    phase0:'Исследование продукта и HS-код',
-    phase1:'Сбор UN Comtrade',
-    phase2:'Обработка и анализ',
-    phase3:'Генерация отчёта'
+    phase0:'Продукты и коды',
+    phase1:'Цифры UN Comtrade',
+    phase2:'AI изучает цифры',
+    phase3:'Написание отчёта'
   },
   en: {
     nav:'AI Invest Analysis',
@@ -2356,10 +2359,10 @@ var INVEST_AI_I18N = {
     progressTitle:'⏳ Analysis phases',
     running:'AI analysis is running...',
     reportTitle:'📄 AI report',
-    historyTitle:'🕘 Last 5 analyses',
+    historyTitle:'🕘 Saved analyses',
     historyEmpty:'No analyses saved yet',
-    excelTitle:'📘 Full Excel workbook is available',
-    excelBody:'A full Excel workbook with 9 analytical sheets is available. Contact the Investment Department to receive the complete report.',
+    excelTitle:'📘 Excel file of the analysis',
+    excelBody:'In Russian: products, imports of 13 countries by year, priorities and Uzbekistan imports.',
     exportBtn:'📥 Download Excel',
     statusPending:'Pending',
     statusActive:'Running',
@@ -2370,12 +2373,13 @@ var INVEST_AI_I18N = {
     toastStream:'🤖 Starting AI analysis...',
     toastReady:'✅ Analysis complete!',
     toastHistory:'📂 Saved analysis loaded',
-    outputEmpty:'✅ Analysis complete',
+    outputEmpty:'The report is being prepared. It usually takes 1–2 minutes.',
+    step:'Step {n}',
     noSystemPrompt:'Anthropic system prompt env is not configured',
-    phase0:'Product research & HS mapping',
-    phase1:'UN Comtrade collection',
-    phase2:'Processing & analysis',
-    phase3:'Report generation'
+    phase0:'Products and codes',
+    phase1:'UN Comtrade figures',
+    phase2:'AI is studying the figures',
+    phase3:'Writing the report'
   }
 };
 
@@ -2671,7 +2675,7 @@ function saveInvestAiHistory(material, markdown, tradeContext){
     rawId: (tradeContext && tradeContext.raw && tradeContext.raw.id) || _investAiActiveRawId || '',
     // Mahsulot prioritetlari (A/B/C/D) — Kompaniya qidiruvi dropdownida ko'rsatiladi
     productPriorities: productPriorities,
-    tradeContext: tradeContext || null
+    tradeContext: tradeContext ? { material: material, officialDataAvailable: true, analyzedProductsCount: tradeContext.analyzedProducts.length, rawId: tradeContext.raw.id } : null
   };
 
   // Update in-memory DB (so re-renders show instantly)
@@ -2682,32 +2686,19 @@ function saveInvestAiHistory(material, markdown, tradeContext){
       return item && item.material !== material;
     });
     window.DB.investAiHistory.unshift(record);
-    window.DB.investAiHistory = window.DB.investAiHistory.slice(0, 50);
   }
 
   // Persist to localStorage cache (offline fallback + instant load on next visit)
   var cachedList = (typeof window.DB !== 'undefined' && Array.isArray(window.DB.investAiHistory))
-    ? window.DB.investAiHistory
+    ? window.DB.investAiHistory.slice(0, 50)
     : [record].concat(getInvestAiHistory()).filter(function(item, idx, arr){
         return idx === arr.findIndex(function(other){ return other.material === item.material; });
       }).slice(0, 50);
   try { localStorage.setItem(INVEST_AI_HISTORY_KEY, JSON.stringify(cachedList)); } catch(e){}
 
   // Save to Firebase for cross-device sync (fire-and-forget)
-  // tradeContext ~2MB bo'lishi mumkin, Firebase doc 1MB limit. Faqat slim ma'lumotni saqlaymiz.
   if(typeof window.fbSave === 'function'){
     try {
-      var slimTradeContext = null;
-      if(record.tradeContext){
-        slimTradeContext = {
-          material: record.tradeContext.material || material,
-          officialDataAvailable: !!record.tradeContext.officialDataAvailable,
-          analyzedProductsCount: Array.isArray(record.tradeContext.analyzedProducts) ? record.tradeContext.analyzedProducts.length : 0,
-          rawId: (record.tradeContext.raw && record.tradeContext.raw.id) || null,
-          rawNameUz: (record.tradeContext.raw && record.tradeContext.raw.name_uz) || null,
-          rawNameEn: (record.tradeContext.raw && record.tradeContext.raw.name_en) || null
-        };
-      }
       // Markdown ham 800KB'dan oshib ketmasligi uchun cheklash
       var slimMarkdown = String(record.markdown || '');
       if(slimMarkdown.length > 800000) slimMarkdown = slimMarkdown.slice(0, 800000) + '\n\n[truncated]';
@@ -2719,7 +2710,7 @@ function saveInvestAiHistory(material, markdown, tradeContext){
         savedAt: record.savedAt,
         rawId: record.rawId || '',
         productPriorities: Array.isArray(record.productPriorities) ? record.productPriorities : [],
-        tradeContext: slimTradeContext
+        tradeContext: record.tradeContext
       };
       window.fbSave('investAiHistory', slimRecord);
     } catch(e){ console.warn('fbSave investAiHistory failed', e); }
@@ -2783,10 +2774,11 @@ function loadInvestAiHistory(idx){
   var items = getInvestAiHistory();
   var item = items[idx];
   if(!item) return;
+  if(_investAiBusy){ toast('⏳ Tahlil tugashini kuting','info'); return; }
   _investAiMarkdown = item.markdown || '';
   _investAiCurrentMaterial = item.material || '';
   // Saqlangan xomashyo ID — inline panel mirror'i aniq ishlashi uchun
-  if(item.rawId) _investAiActiveRawId = String(item.rawId);
+  _investAiActiveRawId = String(item.rawId || '');
   fillInvestAiMaterial(_investAiCurrentMaterial);
   _investAiTradeContext = item.tradeContext || null;
   renderInvestAiMarkdown(_investAiMarkdown);
@@ -2794,20 +2786,8 @@ function loadInvestAiHistory(idx){
   var notice = document.getElementById('materialAiExcelNotice');
   if(outputCard) outputCard.style.display = 'block';
   if(notice) notice.style.display = 'block';
-  // Also reveal inline product panel cards + render markdown directly (when loading
-  // from products page — mirror tekshiruviga tayanmasdan to'g'ridan-to'g'ri).
-  var inlineOutput = document.getElementById('productRawAiOutput');
-  if(inlineOutput){
-    renderInvestAiMarkdownInto('productRawAiOutput', _investAiMarkdown);
-    updateInvestAiOutputMetaInto('productRawAiOutputMeta', item.material, item.savedAt);
-    renderInvestAiProgressInto('productRawAiProgress', 'productRawAiProgressCard', 3, true);
-  }
-  var inlineOutputCard = document.getElementById('productRawAiOutputCard');
-  var inlineNotice = document.getElementById('productRawAiExcelNotice');
-  if(inlineOutputCard) inlineOutputCard.style.display = 'block';
-  if(inlineNotice) inlineNotice.style.display = 'block';
+  document.getElementById('materialAiProgressCard').style.display = 'none';
   updateInvestAiOutputMeta(item.material, item.savedAt);
-  renderInvestAiProgress(3, true);
   toast(investAiT('toastHistory'));
 }
 
@@ -2816,14 +2796,16 @@ function renderInvestAiProgressInto(wrapId, cardId, activeIdx, forceDone){
   var card = document.getElementById(cardId);
   if(!wrap || !card) return;
   card.style.display = 'block';
+  var running = card.querySelector('.anx-running');
+  if(running) running.style.display = forceDone ? 'none' : '';
   wrap.innerHTML = INVEST_AI_PHASES.map(function(step, idx){
     var state = forceDone || idx < activeIdx ? 'done' : (idx === activeIdx ? 'active' : 'pending');
     var status = state === 'done' ? investAiT('statusDone') : (state === 'active' ? investAiT('statusActive') : investAiT('statusPending'));
     var title = investAiT(step.key) || step.title;
     return '<div class="anx-step '+state+'">'+
-      '<div class="anx-step-num">Phase '+idx+'</div>'+
+      '<div class="anx-step-num">'+escapeHtmlText(investAiT('step').replace('{n}', idx + 1))+'</div>'+
       '<div class="anx-step-name">'+escapeHtmlText(title)+'</div>'+
-      '<div class="anx-step-status">'+escapeHtmlText(status)+'</div>'+
+      '<div class="anx-step-status">'+escapeHtmlText(status + (state === 'active' && _investAiStepText ? ': ' + _investAiStepText : ''))+'</div>'+
     '</div>';
   }).join('');
 }
@@ -2833,24 +2815,6 @@ function renderInvestAiProgress(activeIdx, forceDone){
   if(shouldMirrorInvestAiToProductPanel()){
     renderInvestAiProgressInto('productRawAiProgress', 'productRawAiProgressCard', activeIdx, forceDone);
   }
-}
-
-function inferInvestAiPhase(markdown){
-  var text = String(markdown || '').toLowerCase();
-  // Inglizcha VA o'zbekcha kalit so'zlar — tahlil o'zbekcha yozilgani uchun
-  // o'zbekcha bo'limlarni ham tanib olishimiz kerak (aks holda Phase indikatori
-  // "Jarayonda"da qotib qoladi).
-  if(/phase\s*3|report generation|final summary|investment recommendation|recommendations|tavsiya|xulosa|investitsiya imkoniyat|keyingi qadam|risk/i.test(text)) return 3;
-  if(/phase\s*2|data processing|analysis|processed data|comparative analysis|tahlil|qayta ishlash|savdo tendensiya|import dinamika/i.test(text)) return 2;
-  if(/phase\s*1|un comtrade|trade data collection|data collection|savdo ma|import qiluvchi|top davlat|import hajmi/i.test(text)) return 1;
-  if(/phase\s*0|hs code|product research|code mapping|hs kod|mahsulot tadqiqot|xomashyo identifik/i.test(text)) return 0;
-  // Kalit so'z topilmasa — yig'ilgan matn uzunligiga qarab taxminiy progress
-  // (model uzun yozsa ham indikator oldinga siljiydi).
-  var len = text.length;
-  if(len > 3500) return 3;
-  if(len > 2000) return 2;
-  if(len > 600) return 1;
-  return _investAiPhase < 0 ? 0 : _investAiPhase;
 }
 
 function decorateInvestAiHtml(html){
@@ -3265,10 +3229,7 @@ function investAiBuildWorkbookContext(material, markdown){
   var sourceEntries = [];
   if(activeTradeContext && activeTradeContext.officialDataAvailable && Array.isArray(activeTradeContext.analyzedProducts) && activeTradeContext.analyzedProducts.length){
     sourceEntries = activeTradeContext.analyzedProducts.map(function(item){
-      var product = (DB.products || []).find(function(prod){
-        return String(prod.id || '') === String(item.productId || '') ||
-               investAiParseHsCode(prod.hs_code).slice(0,6) === investAiParseHsCode(item.hsCode).slice(0,6);
-      }) || {
+      var product = (DB.products || []).find(function(prod){ return String(prod.id || '') === String(item.productId || ''); }) || {
         id: item.productId || item.hsCode,
         name_en: item.productName || item.hsCode,
         name_uz: '',
@@ -3317,9 +3278,6 @@ function investAiBuildWorkbookContext(material, markdown){
         '2023': Number((found.year_imports || {})['2023'] || 0) || 0,
         '2024': Number((found.year_imports || {})['2024'] || 0) || 0
       };
-      if(!years['2021'] && !years['2022'] && !years['2023'] && !years['2024'] && Number(found.import_usd || 0)){
-        years['2023'] = Number(found.import_usd || 0) || 0;
-      }
       countryMap[target.code] = {
         code: target.code,
         name: target.name,
@@ -3359,21 +3317,18 @@ function investAiBuildWorkbookContext(material, markdown){
   });
 
   products = entries.map(function(entry){ return entry.product; });
-  var analysisYear = investAiPickAnalysisYear(entries);
+  // Bitta yil: hisobot bermagan davlat o'rniga eski yil raqami qo'yilmaydi, aks holda ustundagi yil yolg'on bo'ladi
+  var analysisYear = activeTradeContext && activeTradeContext.trade ? pickLensYear(activeTradeContext.trade) : investAiPickAnalysisYear(entries);
   entries.forEach(function(entry){
-    // Mahsulot regional jami — analysisYear bo'sh bo'lsa eng so'nggi mavjud yilga qaytamiz
-    entry.analysisValue = _investAiLatestYearVal((entry.totalsByYear || {}), analysisYear);
-    // O'zbekiston importi — analysisYear bo'sh bo'lsa, mavjud eng so'nggi yilga
-    // qaytamiz (UZ ko'pincha so'ralgan yil uchun Comtrade'ga ma'lumot bermaydi).
+    entry.analysisValue = Number((entry.totalsByYear || {})[analysisYear]) || 0;
     var _uzYears = (((entry.countryMap || {}).UZ || {}).years) || {};
-    entry.uzbValue = Number(_uzYears[analysisYear] || _uzYears['2024'] || _uzYears['2023'] || _uzYears['2022'] || _uzYears['2021'] || 0) || 0;
+    entry.uzbValue = Number(_uzYears[analysisYear]) || 0;
     entry.cagr = investAiCalcCagr(entry.totalsByYear);
     var countries = Object.keys(entry.countryMap || {}).map(function(code){
       return {
         code: code,
         name: entry.countryMap[code].name,
-        // Eng so'nggi mavjud yil (analysisYear bo'sh bo'lsa fallback)
-        value: _investAiLatestYearVal((entry.countryMap[code].years || {}), analysisYear)
+        value: Number((entry.countryMap[code].years || {})[analysisYear]) || 0
       };
     }).sort(function(a,b){ return (b.value || 0) - (a.value || 0); });
     entry.topImporter = countries[0] || { code:'', name:'—', value:0 };
@@ -3382,11 +3337,6 @@ function investAiBuildWorkbookContext(material, markdown){
     entry.competitiveness = investAiInferCompetitiveness(entry);
     entry.verdict = investAiInferVerdict(entry.priority, entry);
   });
-  // Diagnostika — UZ ma'lumoti snapshot'da bormi tekshirish uchun
-  if(entries[0]){
-    var _dbgUz = ((entries[0].countryMap || {}).UZ || {});
-    console.log('[invest-ai uzbValue debug]', { analysisYear: analysisYear, countryCodes: Object.keys(entries[0].countryMap || {}), uzYears: _dbgUz.years, uzbValue: entries[0].uzbValue });
-  }
 
   entries.sort(function(a,b){ return (b.analysisValue || 0) - (a.analysisValue || 0); });
 
@@ -4271,48 +4221,6 @@ function _investAiClearRange(ws, fromRow, toRow, fromCol, toCol){
   }
 }
 
-/* O'zbekiston importini har bir mahsulot HS kodi uchun Comtrade'dan olib, ctx.entries
-   dagi uzbValue (va countryMap.UZ.years) ni to'ldiradi. Snapshotda UZ bo'lmasa ham
-   Матрица "Узбекистан ($)" ustuni to'g'ri raqamni ko'rsatadi. */
-async function _ensureUzbForWorkbookCtx(ctx){
-  if(!ctx || !Array.isArray(ctx.entries) || !ctx.entries.length) return;
-  var year = ctx.analysisYear || '2024';
-  // UZ qiymati 0 bo'lgan mahsulotlar — unique HS kodlar
-  var hsSet = Object.create(null);
-  ctx.entries.forEach(function(e){
-    if(!(Number(e.uzbValue) > 0) && e.hsCode){ hsSet[String(e.hsCode)] = true; }
-  });
-  var hsList = Object.keys(hsSet);
-  if(!hsList.length) return;
-  console.log('[invest-ai] UZ to\'ldirilmoqda:', hsList.length, 'ta HS kod');
-  var _uzToast = (typeof toastLoading === 'function') ? toastLoading('🇺🇿 O\'zbekiston import ma\'lumotlari olinmoqda (' + hsList.length + ' ta mahsulot)...') : null;
-
-  async function _fetchOneUz(hs){
-    try {
-      var rows = await fetchComtrade(hs, 'multi', ['Uzbekistan'], 'comtrade');
-      var uz = (rows||[]).find(function(c){ return String(c.code||c.c||'').toUpperCase()==='UZ'; });
-      if(!uz) return;
-      var yi = uz.year_imports || uz.y || {};
-      var uzVal = Number(yi[year]||0) || Number(yi['2024']||0) || Number(yi['2023']||0) ||
-                  Number(yi['2022']||0) || Number(yi['2021']||0) || Number(uz.import_usd||uz.u||0) || 0;
-      if(!(uzVal > 0)) return;
-      ctx.entries.forEach(function(e){
-        if(String(e.hsCode) !== hs) return;
-        e.uzbValue = uzVal;
-        if(e.countryMap && e.countryMap.UZ){ e.countryMap.UZ.years = yi; }
-      });
-    } catch(_e){ /* bitta HS uchun xato — qolganlari davom etadi */ }
-  }
-
-  // Bounded concurrency (5 ta parallel) — tez bo'lishi uchun
-  var idx = 0;
-  async function _worker(){
-    while(idx < hsList.length){ var my = hsList[idx++]; await _fetchOneUz(my); }
-  }
-  await Promise.all(Array.from({length: Math.min(5, hsList.length)}, _worker));
-  if(_uzToast && typeof _uzToast.close === 'function') _uzToast.close();
-}
-
 async function exportInvestAiWorkbook(){
   if(typeof ExcelJS === 'undefined' || !ExcelJS){
     toast('⚠️ ExcelJS kutubxonasi topilmadi','error');
@@ -4324,25 +4232,24 @@ async function exportInvestAiWorkbook(){
     toast('⚠️ Avval AI tahlilni yakunlang','error');
     return;
   }
-  if(!_investAiTradeContext || investAiNormalizeText(_investAiTradeContext.material) !== investAiNormalizeText(material) || !_investAiTradeContext.officialDataAvailable){
-    toast('⚠️ Excel faqat UN Comtrade asosidagi tahlildan keyin yaratiladi','error');
+  var loadingToast = toastLoading('📥 Excel tayyorlanmoqda...');
+  if(!_investAiTradeContext || !_investAiTradeContext.trade){
+    // Saqlangan tahlilda raqamlar yo'q, faqat matn bor: raqamlar qayta olinadi
+    _investAiDirectRawId = _investAiActiveRawId;
+    _investAiTradeContext = await collectInvestAiTradeContext(material, function(done, total){ setLensNotice(loadingToast, '📥 UN Comtrade raqamlari olinmoqda: ' + done + '/' + total); });
+  }
+  if(!_investAiTradeContext.officialDataAvailable){
+    toastDone(loadingToast, '⚠️ UN Comtrade javob bermadi. Birozdan keyin qayta urinib ko\'ring.', 'error');
     return;
   }
+  setLensNotice(loadingToast, '📥 Excel tayyorlanmoqda...');
 
   var ctx = investAiBuildWorkbookContext(material, markdown);
 
-  // ═══ O'ZBEKISTON ustunini to'ldirish (Матрица E columni) ═══
-  // Snapshotlar finder tomonidan O'ZBEKISTONSIZ saqlangan (UZ target bozor emas) →
-  // uzbValue 0 chiqardi. Bu yerda har bir mahsulot HS kodi uchun O'zbekiston importini
-  // to'g'ridan-to'g'ri Comtrade'dan olib, uzbValue va countryMap.UZ ni to'ldiramiz.
-  try { await _ensureUzbForWorkbookCtx(ctx); } catch(_uze){ console.warn('[invest-ai] UZ to\'ldirish xato:', _uze && _uze.message); }
-
   // Mahsulot nomlarini ruschaga tarjima qilish (static map + Gemini fallback)
-  var translatingToast = (typeof toastLoading === 'function') ? toastLoading('🔤 Mahsulot nomlari ruschaga tarjima qilinmoqda...') : null;
   try {
     await investAiBatchTranslateProductsRu(ctx.entries);
   } catch(_e){ console.warn('[invest-ai] product RU translate failed', _e); }
-  finally { if(translatingToast && typeof translatingToast.close === 'function') translatingToast.close(); }
 
   // Apply static + cached RU names to entries (safety pass)
   ctx.entries.forEach(function(e){
@@ -4350,11 +4257,10 @@ async function exportInvestAiWorkbook(){
     if(ru) e.displayName = ru;
   });
 
-  var loadingToast = (typeof toastLoading === 'function') ? toastLoading('📥 Шаблон загружается...') : null;
   try {
     // Shablonni ExcelJS bilan yuklash — barcha style/border/format saqlanadi
     var resp = await fetch('assets/templates/navoi_analysis_template_ru.xlsx?t=' + Date.now(), { cache:'no-store' });
-    if(!resp.ok) throw new Error('Шаблон не загружен (HTTP ' + resp.status + ')');
+    if(!resp.ok) throw new Error('shablon yuklanmadi (HTTP ' + resp.status + ')');
     var buf = await resp.arrayBuffer();
     var wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buf);
@@ -4511,13 +4417,12 @@ async function exportInvestAiWorkbook(){
           // bo'sh hujayralar jadvalda chiziq qoldirmasligi uchun)
         }
       }
-      // Davlat → jami import. Har davlat uchun ENG SO'NGGI mavjud yil ishlatiladi
-      // (Rossiya 2022, Turkmaniston turli yillar — haqiqiy raqamni to'ldirish uchun).
+      // Davlat → jami import, faqat asosiy yil
       var moy4 = TARGET_COUNTRIES.map(function(t){ return { code: t.code, name: investAiTranslateCountry(t.name), total: 0 }; });
       ctx.entries.forEach(function(entry){
         moy4.forEach(function(co){
           var yrs = (((entry.countryMap || {})[co.code] || {}).years) || {};
-          co.total += _investAiLatestYearVal(yrs, ctx.analysisYear);
+          co.total += Number((yrs || {})[ctx.analysisYear]) || 0;
         });
       });
       moy4.sort(function(a,b){ return b.total - a.total; });
@@ -4644,6 +4549,7 @@ async function exportInvestAiWorkbook(){
         ['ПРИМЕЧАНИЯ ПО КАЧЕСТВУ ДАННЫХ', ''],
         ['Кэшированные снимки', String(ctx.entries.filter(function(e){ return e.hasSnapshot; }).length) + ' из ' + String(ctx.entries.length)],
         ['Крупнейший рынок (' + ctx.analysisYear + ')', investAiTranslateCountry(ctx.topCountry.name) + ' — ' + investAiFmtUsd(ctx.topCountryValue)],
+        ['Если страна не отчиталась за год', 'Значение остаётся пустым, данные другого года не подставляются'],
         ['Оговорка по России', 'Видимость торговли с Россией может быть неполной из-за санкций, переадресации, пробелов в зеркальных данных и классификационного шума.'],
         ['', ''],
         ['СИСТЕМА ОЦЕНКИ ИНВЕСТИЦИОННЫХ ПРИОРИТЕТОВ', ''],
@@ -4675,36 +4581,14 @@ async function exportInvestAiWorkbook(){
     a.click();
     document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-    toast('📥 Excel-отчёт скачан (по шаблону НавоиАзот)');
+    toastDone(loadingToast, '✅ Excel yuklandi');
   } catch(e){
     console.error('[invest-ai] template export failed', e);
-    toast('⚠️ Excel eksport xatosi: ' + (e && e.message ? e.message : 'noma\'lum'),'error');
-  } finally {
-    if(loadingToast && typeof loadingToast.close === 'function') loadingToast.close();
+    toastDone(loadingToast, '⚠️ Excel tayyorlanmadi: ' + (e && e.message ? e.message : 'noma\'lum xato'), 'error');
   }
 }
 
-function investAiSummarizeCountries(countries){
-  var expanded = investAiExpandImportSnapshotCountries({ countries: countries || [] });
-  var summarized = expanded.map(function(country){
-    var latest = Number((((country.year_imports || {})['2024']) || ((country.year_imports || {})['2023']) || country.import_usd || 0)) || 0;
-    return {
-      code: country.code,
-      name: country.name,
-      status: country.status || 'ok',
-      latestImportUsd: latest,
-      import2021: Number((country.year_imports || {})['2021'] || 0) || 0,
-      import2022: Number((country.year_imports || {})['2022'] || 0) || 0,
-      import2023: Number((country.year_imports || {})['2023'] || 0) || 0,
-      import2024: Number((country.year_imports || {})['2024'] || 0) || 0,
-      volumeTons: Number(country.volume_tons || 0) || 0
-    };
-  });
-  summarized.sort(function(a,b){ return (b.latestImportUsd || 0) - (a.latestImportUsd || 0); });
-  return summarized;
-}
-
-async function collectInvestAiTradeContext(material){
+async function collectInvestAiTradeContext(material, onProgress){
   // If called from product panel, use direct raw ID for exact match
   var found;
   if(_investAiDirectRawId){
@@ -4730,199 +4614,13 @@ async function collectInvestAiTradeContext(material){
       reason: 'raw_not_found'
     };
   }
-  var liveByHs = {};
-  var summaries = [];
-
-  // ── Phase A: resolve each product's HS code + any existing cached snapshot.
-  //    Collect the unique HS codes that still need an API fetch. ──
-  var YEARS_TO_FETCH = ['2021', '2022', '2023', '2024'];
-  var perProduct = [];          // {product, hsCode, snapshot}
-  var hsNeedsFetch = {};        // hsCode -> representative product (for save)
-  for(var i=0;i<products.length;i++){
-    var product = products[i];
-    var hsCode = getExactImportHsCode(product);
-    if(!hsCode || hsCode.length < 2) continue;
-    // Exact cached snapshot (productId + hsCode)
-    var snapshot = (DB.importSnapshots||[]).find(function(sn){
-      return String(sn.productId)===String(product.id) &&
-             String(sn.hsCode||'')===String(hsCode) &&
-             /UN Comtrade/i.test(String(sn.source||'')) &&
-             (sn.countries||[]).length > 0;
-    }) || null;
-    // Any cached snapshot with the same HS code (same trade data) — avoids a refetch
-    if(!snapshot){
-      var anySnap = (DB.importSnapshots||[]).find(function(sn){
-        return String(sn.hsCode||'')===String(hsCode) &&
-               /UN Comtrade/i.test(String(sn.source||'')) &&
-               (sn.countries||[]).length > 0;
-      });
-      if(anySnap) snapshot = anySnap;
-    }
-    // ═══ MUHIM: keshlangan snapshot O'ZBEKISTON ma'lumotisiz bo'lsa — qayta yuklaymiz ═══
-    // O'zbekiston importi tahlilning eng muhim ma'lumoti (mahalliy bozor hajmi). Eski
-    // snapshotlar UZ'siz saqlangan bo'lishi mumkin → "н/д" chiqardi. UZ yo'q yoki nol bo'lsa,
-    // snapshot'ni rad etib, jonli qayta yuklaymiz (yangi fetch UZ'ni ham oladi).
-    if(snapshot){
-      var _uzOk = (snapshot.countries||[]).some(function(c){
-        var code = String(c.c||c.code||'').toUpperCase();
-        if(code !== 'UZ') return false;
-        var y = c.y || c.year_imports || {};
-        return (Number(y['2021']||0)+Number(y['2022']||0)+Number(y['2023']||0)+Number(y['2024']||0)) > 0;
-      });
-      if(!_uzOk){ snapshot = null; } // UZ yo'q — qayta fetch kerak
-    }
-    if(!snapshot && !hsNeedsFetch[hsCode]) hsNeedsFetch[hsCode] = product;
-    perProduct.push({ product: product, hsCode: hsCode, snapshot: snapshot });
-  }
-
-  // ── Phase B: fetch all unique HS codes IN PARALLEL (bounded concurrency).
-  //    Previously HS codes were fetched one-by-one (sequential), which was slow
-  //    for materials with many products. Now up to CONCURRENCY HS codes run at
-  //    once, each fetching its 4 years in parallel. ──
-  function mergeYearRows(perYearResults){
-    // perYearResults[yi] — yr=YEARS_TO_FETCH[yi] uchun kelgan array.
-    // MUHIM: proxy yil parametrini e'tiborsiz qoldiradi va BARCHA yillarni qaytaradi.
-    // Shuning uchun c.import_usd = 4 yillik JAMI, har yil uchun yozib bo'lmaydi.
-    // Buning o'rniga c.year_imports[yr] dan foydalanamiz (u to'g'ri yillik qiymat).
-    var byCode = Object.create(null);
-    perYearResults.forEach(function(rows, yi){
-      if(!rows || !rows.length) return;
-      var yr = YEARS_TO_FETCH[yi];
-      rows.forEach(function(c){
-        var code = String(c.code || c.c || '').toUpperCase();
-        if(!code) return;
-        if(!byCode[code]){
-          byCode[code] = {
-            code: code,
-            name: c.name || c.n || code,
-            flag: c.flag || c.f || '',
-            import_usd: 0,
-            trend_pct: typeof c.trend_pct === 'number' ? c.trend_pct : null,
-            volume_tons: 0,
-            year_imports: {},
-            year_statuses: {},
-            status: 'ok'
-          };
-        }
-        // Avvalgi kod: c.import_usd ishlatardi (jami) → barcha yil bir xil chiqardi
-        // Tuzatma: year_imports[yr] dan olamiz (to'g'ri yillik qiymat)
-        var yi_data = c.year_imports || c.y || {};
-        var v = Number(yi_data[yr] || 0) || 0;
-        // Agar proxy year_imports bermagan bo'lsa (eski format) — jami ishlatamiz (1 yil uchun)
-        if(!v) v = Number(c.import_usd || c.u || 0) || 0;
-        if(v) byCode[code].year_imports[yr] = v;
-        byCode[code].year_statuses[yr] = c.status || 'ok';
-        if(c.volume_tons || c.v) byCode[code].volume_tons = Math.max(byCode[code].volume_tons, Number(c.volume_tons || c.v || 0) || 0);
-      });
-    });
-    return Object.keys(byCode).map(function(k){
-      var co = byCode[k];
-      co.import_usd = Number(co.year_imports['2024'] || co.year_imports['2023'] || co.year_imports['2022'] || co.year_imports['2021'] || 0) || 0;
-      return co;
-    });
-  }
-  async function fetchOneHs(hsCode){
-    try{
-      // Proxy bir so'rovda BARCHA yillarni qaytaradi (year_imports = {2021: X, 2022: Y, ...}).
-      // Avval 4 marta alohida chaqirilardi: har call c.import_usd (4 yillik jami!) ni
-      // yil uyasiga yozardi → barcha yillarda bir xil raqam chiqardi.
-      // Endi: BITTA chaqiruv, year_imports dan to'g'ridan-to'g'ri foydalanamiz.
-      var rawCountries = await fetchComtrade(hsCode, 'multi').catch(function(){ return null; });
-      if(!rawCountries || !rawCountries.length) return;
-
-      var liveCountries = rawCountries.map(function(c){
-        // year_imports proxy dan keladi: { '2021': N, '2022': N, '2023': N, '2024': N }
-        // import_usd — barcha yillar jami (eski bug: shu raqam har yil uchun ishlatilgan)
-        var yi = c.year_imports || c.y || {};
-        // agar yillik ma'lumot bo'lmasa — jami to'rtga bo'lib bo'g'laymiz (taxminiy)
-        var yearsWithData = YEARS_TO_FETCH.filter(function(yr){ return Number(yi[yr]||0) > 0; });
-        if(!yearsWithData.length && Number(c.import_usd||0) > 0){
-          var approxPerYear = Math.round(Number(c.import_usd) / YEARS_TO_FETCH.length);
-          YEARS_TO_FETCH.forEach(function(yr){ yi[yr] = approxPerYear; });
-        }
-        // import_usd: so'nggi mavjud yil qiymati (total emas)
-        var latestImport = Number(yi['2024']||0) || Number(yi['2023']||0) || Number(yi['2022']||0) || Number(yi['2021']||0) || 0;
-        return {
-          code:         c.code || c.c || '',
-          name:         c.name || c.n || '',
-          flag:         c.flag || c.f || '',
-          import_usd:   latestImport,
-          trend_pct:    typeof (c.trend_pct||c.t) === 'number' ? (c.trend_pct||c.t) : null,
-          volume_tons:  Number(c.volume_tons||c.v||0)||0,
-          year_imports: yi,
-          year_statuses:c.year_statuses||c.s||{},
-          status:       c.status||c.st||'ok'
-        };
-      }).filter(function(c){ return c.code; });
-
-      // Diagnostika
-      var ru = liveCountries.find(function(c){ return c.code.toUpperCase()==='RU'; });
-      if(ru) console.log('[fetchOneHs '+hsCode+'] RU year_imports:', JSON.stringify(ru.year_imports));
-
-      if(liveCountries.length){
-        liveByHs[hsCode] = liveCountries;
-        saveImportSnapshot(hsNeedsFetch[hsCode], hsCode, liveCountries, 'UN Comtrade (real, multi-year)');
-      }
-    }catch(e){
-      console.log('AI analyzer Comtrade context xato:', e.message);
-    }
-  }
-  var hsList = Object.keys(hsNeedsFetch);
-  var CONCURRENCY = 5;
-  var _hsIdx = 0;
-  async function _hsWorker(){
-    while(_hsIdx < hsList.length){
-      var my = hsList[_hsIdx++];
-      await fetchOneHs(my);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, hsList.length) }, _hsWorker));
-
-  // ── Phase C: build per-product summaries from cached/fetched snapshots ──
-  for(var p=0;p<perProduct.length;p++){
-    var product = perProduct[p].product;
-    var hsCode = perProduct[p].hsCode;
-    var snapshot = perProduct[p].snapshot;
-    // If still no snapshot, use the freshly fetched live data for this HS
-    if(!snapshot && liveByHs[hsCode]){
-      snapshot = {
-        id: buildImportSnapshotId(product, hsCode, FINDER_ALWAYS_TARGET_COUNTRIES, 'comtrade'),
-        productId: String(product.id || ''),
-        productName: formatBilingualProductName(product),
-        hsCode: hsCode,
-        source: 'UN Comtrade (real, multi-year)',
-        countries: liveByHs[hsCode]
-      };
-    }
-    if(!snapshot || !(snapshot.countries||[]).length) continue;
-    // Expand countries from compressed format for correct year_imports access
-    var expandedForSummary = investAiExpandImportSnapshotCountries(snapshot);
-    var summarizedCountries = expandedForSummary.map(function(country){
-      var latest = Number((country.year_imports||{})['2024'] || (country.year_imports||{})['2023'] || country.import_usd || 0) || 0;
-      return {
-        code: country.code,
-        name: country.name,
-        status: country.status || 'ok',
-        latestImportUsd: latest,
-        import2021: Number((country.year_imports||{})['2021']||0)||0,
-        import2022: Number((country.year_imports||{})['2022']||0)||0,
-        import2023: Number((country.year_imports||{})['2023']||0)||0,
-        import2024: Number((country.year_imports||{})['2024']||0)||0,
-        volumeTons: Number(country.volume_tons||0)||0
-      };
-    }).sort(function(a,b){ return (b.latestImportUsd||0)-(a.latestImportUsd||0); });
-    var totalLatest = summarizedCountries.reduce(function(sum, item){ return sum + (Number(item.latestImportUsd || 0) || 0); }, 0);
-    summaries.push({
-      productId: String(product.id || ''),
-      productName: formatBilingualProductName(product),
-      hsCode: hsCode,
-      source: snapshot.source || 'UN Comtrade',
-      snapshotId: snapshot.id || '',
-      countries: snapshot.countries || [],
-      totalLatestUsd: totalLatest,
-      topCountries: summarizedCountries.slice(0,5)
-    });
-  }
+  var trade = await collectLensTrade(products, onProgress);
+  var summaries = products.filter(function(product){
+    return (trade.byHs[lensHsCode(product)] || []).some(function(country){ return !isLensFailed(country); });
+  }).map(function(product){
+    var hsCode = lensHsCode(product);
+    return { productId: String(product.id || ''), productName: formatBilingualProductName(product), hsCode: hsCode, source: 'UN Comtrade', countries: trade.byHs[hsCode] };
+  });
 
   return {
     material: material,
@@ -4937,7 +4635,8 @@ async function collectInvestAiTradeContext(material){
     }),
     officialDataAvailable: summaries.length > 0,
     officialSource: summaries.length > 0 ? 'UN Comtrade' : '',
-    analyzedProducts: summaries
+    analyzedProducts: summaries,
+    trade: trade
   };
 }
 
@@ -4954,7 +4653,8 @@ function setInvestAiBusy(flag){
   }
   if(inlineBtn){
     inlineBtn.disabled = _investAiBusy;
-    inlineBtn.textContent = _investAiBusy ? '⏳ AI tahlil qilinmoqda...' : '🧠 Shu xomashyoni tahlil qilish';
+    var inlineRaw = getSelectedProductAiRaw();
+    inlineBtn.textContent = _investAiBusy ? '⏳ AI tahlil qilinmoqda...' : (findInvestAiHistoryIndexForRaw(inlineRaw) >= 0 ? '🧠 Qayta tahlil qilish' : '🧠 Tahlil qilish');
     inlineBtn.style.opacity = _investAiBusy ? '.75' : '1';
     inlineBtn.style.cursor = _investAiBusy ? 'not-allowed' : 'pointer';
   }
@@ -4974,269 +4674,6 @@ function extractGeminiStreamText(payload){
     });
   });
   return texts.join('');
-}
-
-function parseAnthropicSseChunk(chunk, onText){
-  var lines = String(chunk || '').split(/\r?\n/);
-  var dataLines = [];
-  for(var i=0;i<lines.length;i++){
-    var line = lines[i];
-    if(line.indexOf('data:') === 0) dataLines.push(line.slice(5).trim());
-  }
-  var dataStr = dataLines.join('\n');
-  if(!dataStr || dataStr === '[DONE]') return;
-  var payload = null;
-  try { payload = JSON.parse(dataStr); } catch(e){ return; }
-  if(payload.type === 'content_block_delta' && payload.delta && payload.delta.text){
-    onText(payload.delta.text);
-  } else if(payload.error && payload.error.message){
-    throw new Error(payload.error.message);
-  } else if(payload.type === 'error'){
-    throw new Error((payload.error && payload.error.message) || payload.message || 'Anthropic stream error');
-  } else {
-    var geminiTextDelta = extractGeminiStreamText(payload);
-    if(geminiTextDelta) onText(geminiTextDelta);
-  }
-}
-
-function extractInvestAiErrorMessage(resp, errText){
-  var fallback = 'API error ' + (resp && resp.status ? resp.status : '');
-  if(!errText) return fallback;
-  try{
-    var errJson = JSON.parse(errText);
-    var detail = errJson.detail || '';
-    if(detail){
-      try{
-        var nested = JSON.parse(detail);
-        detail = (nested.error && nested.error.message) || nested.message || detail;
-      }catch(e){}
-    }
-    var top = (errJson.error && errJson.error.message) || errJson.error || '';
-    return detail || top || fallback;
-  }catch(e){
-    return errText || fallback;
-  }
-}
-
-async function analyzeInvestmentMaterial(){
-  if(_investAiBusy) return;
-  var input = document.getElementById('materialAiInput');
-  var material = String((input && input.value) || '').trim();
-  if(!material){ toast(investAiT('toastPick'),'error'); return; }
-
-  _investAiCurrentMaterial = material;
-  _investAiMarkdown = '';
-  _investAiTradeContext = null;
-  _investAiPhase = 0;
-  setInvestAiBusy(true);
-  renderInvestAiProgress(0, false);
-  updateInvestAiOutputMeta(material, new Date().toISOString());
-  var outputCard = document.getElementById('materialAiOutputCard');
-  var notice = document.getElementById('materialAiExcelNotice');
-  var inlineOutputCard = document.getElementById('productRawAiOutputCard');
-  var inlineNotice = document.getElementById('productRawAiExcelNotice');
-  if(outputCard) outputCard.style.display = 'block';
-  if(notice) notice.style.display = 'none';
-  if(shouldMirrorInvestAiToProductPanel(material)){
-    if(inlineOutputCard) inlineOutputCard.style.display = 'block';
-    if(inlineNotice) inlineNotice.style.display = 'none';
-  }
-  renderInvestAiMarkdown('');
-  toast(investAiT('toastStream'));
-
-  try {
-    toast('📊 UN Comtrade konteksti tekshirilmoqda...');
-    var tradeContext = await collectInvestAiTradeContext(material);
-    if(tradeContext && tradeContext.officialDataAvailable){
-      _investAiTradeContext = tradeContext;
-      toast('✅ UN Comtrade konteksti topildi: ' + tradeContext.analyzedProducts.length + ' ta mahsulot');
-    } else {
-      if(tradeContext && tradeContext.reason === 'raw_not_found'){
-        throw new Error('Bu xomashyo bazada topilmadi. Faqat bazadagi xomashyolarni tanlang.');
-      }
-      // Comtrade ma'lumoti yo'q bo'lsa ham raw/products bilan davom etamiz
-      if(tradeContext && tradeContext.raw){
-        _investAiTradeContext = tradeContext;
-        toast('⚠️ Comtrade ma\'lumoti topilmadi, mahsulot ma\'lumotlari bilan davom etilmoqda...');
-      } else {
-        throw new Error('Bu xomashyo uchun ma\'lumot topilmadi.');
-      }
-    }
-    // ═══ QISQA, JADVALSIZ, TUSHUNARLI hisobot ═══
-    // Foydalanuvchi so'rovi: o'rtacha uzunlikdagi, jadvalsiz, oddiy tilda umumiy tahlil.
-    // Proxy'dagi uzun-jadvalli prompt ishlatilmaydi — lokal qisqa prompt majburan ishlatiladi.
-    var systemPrompt =
-      'Siz O\'zbekiston Navoiy viloyati uchun tajribali investitsiya tahlilchisisiz. ' +
-      'Berilgan xomashyo bo\'yicha QISQA va TUSHUNARLI investitsiya tahlilini O\'ZBEK TILIDA yozing. ' +
-      'Faqat kontekstda berilgan UN Comtrade ma\'lumotlaridan foydalaning.\n\n' +
-      'QAT\'IY QOIDALAR:\n' +
-      '1. JADVAL ISHLATMANG. Hech qanday markdown jadval (| ... |) bo\'lmasin. Faqat oddiy matn va kerak bo\'lsa qisqa bullet ro\'yxat.\n' +
-      '2. UZUNLIK: o\'rtacha — 350-550 so\'z. Ortiqcha cho\'zmang. Suvli gaplar yo\'q.\n' +
-      '3. STRUKTURA (qisqa sarlavhalar bilan):\n' +
-      '   • **Qisqacha xulosa** — 2-3 jumla: bu xomashyodan nima ishlab chiqarib bo\'ladi va nega Navoiyga foydali.\n' +
-      '   • **Bozor talabi** — qaysi davlatlar ko\'p import qiladi, aniq raqamlar bilan (eng katta 3-4 ta).\n' +
-      '   • **Investitsiya imkoniyati** — Navoiyda qanday mahsulot ishlab chiqarish mantiqiy, qisqa.\n' +
-      '   • **Xavflar va tavsiya** — 2-3 jumla amaliy maslahat.\n' +
-      '4. Aniq raqamlardan foydalaning (kontekstdagi $ qiymatlar). Raqam yo\'q bo\'lsa "ma\'lumot yo\'q" deng, taxmin qilmang.\n' +
-      '5. Ravon, professional o\'zbek tilida yozing. Inglizcha so\'z aralashtirmang.';
-
-    // Eski proxy prompt keshini tozalaymiz (u uzun-jadvalli formatni majbur qilardi)
-    window._cachedSystemPrompt = systemPrompt;
-
-    // Step 2: TRIM tradeContext to fit free-tier 15K token/min limit
-    // Strip large fields: full snapshot.countries arrays, full raw object, etc.
-    var slimContext = {
-      material: tradeContext.material,
-      rawMaterial: tradeContext.rawMaterial,
-      raw: tradeContext.raw ? {
-        id: tradeContext.raw.id,
-        name_uz: tradeContext.raw.name_uz,
-        name_en: tradeContext.raw.name_en,
-        section: tradeContext.raw.section,
-        hs_code: tradeContext.raw.hs_code
-      } : null,
-      matchedProducts: (tradeContext.matchedProducts || []).slice(0, 20),
-      officialDataAvailable: tradeContext.officialDataAvailable,
-      officialSource: tradeContext.officialSource,
-      analyzedProducts: (tradeContext.analyzedProducts || []).slice(0, 15).map(function(p){
-        return {
-          productId: p.productId,
-          productName: p.productName,
-          hsCode: p.hsCode,
-          source: p.source,
-          totalLatestUsd: p.totalLatestUsd,
-          // Keep only top 5 countries summary, drop full snapshot.countries (too large)
-          topCountries: (p.topCountries || []).slice(0, 5)
-        };
-      })
-    };
-    var ctxJson = JSON.stringify(slimContext);
-    console.log('[analyze-material] context size: ' + ctxJson.length + ' chars (~' + Math.round(ctxJson.length/4) + ' tokens)');
-
-    var contextText = 'Selected raw material: ' + material + '\n\n' +
-      'Strict instruction:\n' +
-      '- Analyze ONLY the selected raw material.\n' +
-      '- Use ONLY the products listed in the official UN Comtrade context below.\n' +
-      '- Do NOT use any sample Excel/template data.\n' +
-      '- Do NOT add other downstream products unless they are present in the context JSON.\n' +
-      '- If data is missing, say it is missing.\n\n' +
-      'Official UN Comtrade context:\n' + ctxJson;
-
-    // Gemini orqali tahlil — GEMINI_MODELS_QUALITY navbat bilan sinaladi.
-    // callGeminiStream() assets/js/gemini.js da aniqlangan; kalit Firebase apiKeys
-    // collection'idan window._apiKeys.gemini / gemini2 sifatida yuklanadi.
-    if(typeof callGeminiStream !== 'function'){
-      throw new Error('Gemini moduli yuklanmadi (gemini.js). Sahifani yangilang.');
-    }
-    if(typeof getAllGeminiKeys === 'function' && !getAllGeminiKeys().length){
-      throw new Error('Gemini API kalit yo\'q. ⚙️ Sozlamalar sahifasidan kiriting.');
-    }
-
-    var geminiMessages = [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: contextText }
-    ];
-
-    // ═══ CONTINUATION LOOP — tahlil chala qolsa avtomatik davom ettiramiz ═══
-    // Gemini ba'zan stream'ni o'rtada to'xtatadi (rate-limit yoki MAX_TOKENS) → hisobot
-    // o'rtada uzilib qoladi. Chala bo'lsa "qoldingjoydan davom et" so'rovi yuboriladi.
-    var _confirmedMd = '';   // tasdiqlangan to'liq matn (segmentlar yig'indisi)
-    var _contAttempt = 0, _MAX_CONT = 3, _streamErr = null;
-
-    while(_contAttempt <= _MAX_CONT){
-      var _isCont = _contAttempt > 0;
-      var _msgs = _isCont
-        ? [
-            { role:'system', content: systemPrompt },
-            { role:'user',   content: contextText },
-            { role:'user',   content: 'You already wrote this part of the report (Uzbek):\n\n"""' +
-              _confirmedMd.slice(-1500) + '"""\n\nCONTINUE from EXACTLY where it stopped. Do NOT repeat any sentence ' +
-              'you already wrote, do NOT restart. Just continue and finish ALL remaining sections ' +
-              '(including risks/risklar and next steps/keyingi qadamlar). Write in Uzbek.' }
-          ]
-        : [
-            { role:'system', content: systemPrompt },
-            { role:'user',   content: contextText }
-          ];
-
-      var _segRes = null;
-      try {
-        _segRes = await callGeminiStream(_msgs, { temperature: 0.2, maxTokens: 8192 }, function(textDelta, fullSoFar){
-          // fullSoFar = shu stream'ning to'liq matni (cross-model kontaminatsiya yo'q)
-          _investAiMarkdown = _confirmedMd + (fullSoFar || '');
-          renderInvestAiMarkdown(_investAiMarkdown);
-          // Eski xulq saqlanadi: birinchi matn kelishi bilan barcha fazalar "Tayyor"
-          if(_investAiPhase !== 3){ _investAiPhase = 3; renderInvestAiProgress(3, true); }
-        });
-      } catch(eSeg){
-        _streamErr = eSeg;
-        console.warn('[analyze-material gemini] segment xato:', eSeg && eSeg.message);
-        break;
-      }
-
-      var _segText = (_segRes && _segRes.content) || '';
-      var _finish = (_segRes && _segRes.finishReason) || '';
-      if(!_segText.trim()) break;
-
-      if(_isCont && _confirmedMd){ _segText = _stripInvestAiOverlap(_confirmedMd, _segText); }
-      if(!_segText.trim()) break; // hammasi takror edi
-
-      var _sep = (_isCont && _confirmedMd && !/\s$/.test(_confirmedMd) && !/^\s/.test(_segText)) ? ' ' : '';
-      _confirmedMd += _sep + _segText;
-      _investAiMarkdown = _confirmedMd;
-      renderInvestAiMarkdown(_investAiMarkdown);
-
-      var _truncated = (_finish === 'MAX_TOKENS') || !_isInvestAiReportComplete(_confirmedMd);
-      if(!_truncated){ console.log('[analyze-material] hisobot to\'liq ('+_confirmedMd.length+' belgi, finish='+_finish+')'); break; }
-      console.log('[analyze-material] hisobot chala (finish='+_finish+') — davom #'+(_contAttempt+1));
-      _contAttempt++;
-    }
-
-    _investAiMarkdown = _confirmedMd || _investAiMarkdown;
-
-    if(!_investAiMarkdown.trim()){
-      if(_streamErr) throw new Error('Gemini tahlil xatosi: ' + (_streamErr.message || 'noma\'lum xato'));
-      throw new Error('Gemini bo\'sh javob qaytardi. Qayta urinib ko\'ring.');
-    }
-
-    renderInvestAiProgress(3, true);
-    // Excel notice (yuklab olish tugmasi bilan) faqat UN Comtrade ma'lumoti mavjud bo'lsa ko'rinadi
-    var _hasOfficialData = !!(_investAiTradeContext && _investAiTradeContext.officialDataAvailable);
-    if(notice) notice.style.display = _hasOfficialData ? 'block' : 'none';
-    if(shouldMirrorInvestAiToProductPanel(material) && inlineNotice) inlineNotice.style.display = _hasOfficialData ? 'block' : 'none';
-    updateInvestAiOutputMeta(material, new Date().toISOString());
-    saveInvestAiHistory(material, _investAiMarkdown, _investAiTradeContext);
-    renderInvestAiHistory();
-    // saveInvestAiHistory ichida chip'lar qayta chizilib, inline panel DOM'i
-    // qayta yaratiladi. Shu sababli natijani inline panelga MAJBURAN qayta
-    // render qilamiz (aks holda "Tahlil tayyor" deyilsa-da, natija ko'rinmaydi).
-    if(typeof syncProductRawAiPanelState === 'function' && typeof PRODUCT_ACTIVE_SECTION !== 'undefined'){
-      try { syncProductRawAiPanelState(PRODUCT_ACTIVE_SECTION); } catch(_se){}
-    }
-    toast(investAiT('toastReady'));
-  } catch(e){
-    console.error(e);
-    // Agar stream timeout/uzilishida qisman tahlil yig'ilgan bo'lsa — uni saqlab
-    // qoldiramiz (foydalanuvchi mavjud qismni ko'radi), faqat xato toast chiqaramiz.
-    if(_investAiMarkdown && _investAiMarkdown.trim().length > 80){
-      renderInvestAiProgress(3, true);
-      var _partialOfficial = !!(_investAiTradeContext && _investAiTradeContext.officialDataAvailable);
-      if(notice) notice.style.display = _partialOfficial ? 'block' : 'none';
-      if(shouldMirrorInvestAiToProductPanel(material) && inlineNotice) inlineNotice.style.display = _partialOfficial ? 'block' : 'none';
-      updateInvestAiOutputMeta(material, new Date().toISOString());
-      saveInvestAiHistory(material, _investAiMarkdown, _investAiTradeContext);
-      renderInvestAiHistory();
-      if(typeof syncProductRawAiPanelState === 'function' && typeof PRODUCT_ACTIVE_SECTION !== 'undefined'){
-        try { syncProductRawAiPanelState(PRODUCT_ACTIVE_SECTION); } catch(_se){}
-      }
-      toast('⚠️ Tahlil to\'liq yakunlanmadi, mavjud qismi saqlandi: ' + (e.message || 'xato'),'error');
-    } else {
-      renderInvestAiMarkdown('## Error\n\n' + (e && e.message ? e.message : 'Unknown error'));
-      toast('⚠️ ' + (e.message || 'Error'),'error');
-    }
-  } finally {
-    setInvestAiBusy(false);
-  }
 }
 
 function renderInvestAiPage(){

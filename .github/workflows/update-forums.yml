@@ -1,0 +1,53 @@
+name: Forumlar taqvimini yangilash
+
+# Har kuni forumlarning rasmiy saytlari o'qiladi va natija "forums-data" shoxiga yoziladi, sayt uni o'sha yerdan oladi.
+# Alohida shox: asosiy kodga har kuni yangi commit qo'shilmaydi.
+on:
+  schedule:
+    - cron: '23 2 * * *' # Toshkent vaqti bilan 07:23 atrofida
+  workflow_dispatch: # Qo'lda ham ishga tushirish mumkin
+  push:
+    branches: [main]
+    paths:
+      - scripts/update-forums.cjs
+      - scripts/forum-page.cjs
+      - scripts/forum-sources.txt
+      - scripts/forum-checked.txt
+      - .github/workflows/update-forums.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-forums
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Kodni yuklab olish
+        uses: actions/checkout@v4
+
+      - name: Node.js o'rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Avvalgi natijani olish
+        run: |
+          if git fetch -q --depth=1 origin forums-data; then git show FETCH_HEAD:forums.json > "$RUNNER_TEMP/previous.json"
+          else cp assets/data/forums.json "$RUNNER_TEMP/previous.json"; fi
+
+      - name: Rasmiy saytlarni o'qish
+        run: mkdir "$RUNNER_TEMP/data" && node scripts/update-forums.cjs "$RUNNER_TEMP/data/forums.json" "$RUNNER_TEMP/previous.json"
+
+      - name: Natijani saqlash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/data"
+          git init -q -b forums-data
+          git add forums.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "chore: forumlar taqvimi yangilandi"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" forums-data

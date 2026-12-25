@@ -1,0 +1,253 @@
+# id | nomi | davlat (ISO) | shahar | soha | rasmiy sayt | qisqa izoh | ro'yxatdan o'tish havolasi (ixtiyoriy; yoq — sahifadagi havola olinmasin)
+tiif | Toshkent xalqaro investitsiya forumi (TIIF) | UZ | Toshkent | invest | https://tiif.online | O'zbekistonning bosh investitsiya forumi: davlat rahbarlari, fondlar va kompaniyalar
+innoprom-ca | INNOPROM. Central Asia | UZ | Toshkent | industry | https://innoprom.com/en/ | Sanoat uskunalari, robotlar va raqamli ishlab chiqarish
+uzbuild | UzBuild | UZ | Toshkent | build | https://uzbuild.uz/en | Qurilish materiallari va texnologiyalari
+miningmetals-uz | MiningMetals Uzbekistan | UZ | Toshkent | mining | https://mining.uz/en | Konchilik, burg'ulash, boyitish va metallurgiya uskunalari
+ogu | OGU: Oil & Gas Uzbekistan | UZ | Toshkent | energy | https://oilgas.uz/en | Neft-gaz sanoati ko'rgazmasi va konferensiyasi
+power-uz | Power Uzbekistan | UZ | Toshkent | energy | https://power-uzbekistan.uz/en | Energetika, energiya tejash va muqobil manbalar
+textileexpo-uz | TextileExpo Uzbekistan | UZ | Toshkent | textile | https://textileexpo.uz/en | To'qimachilik xomashyosi va tayyor mahsulot
+caitme | CAITME | UZ | Toshkent | textile | https://caitme.uz/en | To'qimachilik uskunalari va texnologiyalari
+agroworld-uz | AgroWorld Uzbekistan | UZ | Toshkent | agro | https://agroworld.uz/en | Qishloq xo'jaligi texnikasi, sug'orish, issiqxona
+worldfood-uz | UzFood | UZ | Toshkent | food | https://uzfoodexpo.uz/en | Oziq-ovqat va ichimliklar savdosi
+tihe | TIHE: tibbiyot | UZ | Toshkent | health | https://tihe.uz/en | Tibbiyot uskunalari va farmatsevtika
+translogistica-uz | TransLogistica Uzbekistan | UZ | Toshkent | transport | https://trans.uz/en | Transport, ombor va logistika
+ictweek | ICT Week Uzbekistan | UZ | Toshkent | tech | https://ictweek.uz | IT, startaplar va raqamlashtirish haftaligi
+plastex-uz | Plastex Uzbekistan | UZ | Toshkent | chem | https://plastex.uz/en | Plastmassa, kauchuk va kimyo sanoati
+ventureforum | Central Eurasian Venture Forum | UZ | Toshkent | invest | https://ventureforum.asia | Vencher fondlar va startaplar
+aif | Astana International Forum | KZ | Ostona | economy | https://astanainternationalforum.org | Iqtisodiyot, xavfsizlik va investitsiya bo'yicha xalqaro forum
+amm | Astana Mining & Metallurgy (AMM) | KZ | Ostona | mining | https://amm.kz | Konchilik va metallurgiya kongressi
+mining-kz | Mining and Metals Central Asia | KZ | Olmaota | mining | https://miningworld.kz | Konchilik va metall qayta ishlash ko'rgazmasi
+kazbuild | KazBuild | KZ | Olmaota | build | https://kazbuild.kz | Qurilish va pardozlash materiallari
+kioge | KIOGE | KZ | Olmaota | energy | https://kioge.kz | Neft va gaz ko'rgazmasi
+powerexpo-kz | Powerexpo Almaty | KZ | Olmaota | energy | https://powerexpo.kz | Energetika va elektrotexnika
+foodexpo-kz | FoodExpo Qazaqstan | KZ | Olmaota | food | https://foodexpo.kz | Oziq-ovqat mahsulotlari
+cdaexpo | Caspian Agro | AZ | Boku | agro | https://caspianagro.az | Qishloq xo'jaligi ko'rgazmasi
+caspianoil | Caspian Oil & Gas / Baku Energy Week | AZ | Boku | energy | https://caspianoilgas.az | Neft-gaz va qayta tiklanuvchi energiya
+bakubuild | BakuBuild | AZ | Boku | build | https://bakubuild.az | Qurilish materiallari
+silkroad | Tbilisi Silk Road Forum | GE | Tbilisi | economy | https://www.tbilisisilkroad.ge | Transport yo'laklari, savdo va investitsiya
+spief | Sankt-Peterburg xalqaro iqtisodiy forumi | RU | Sankt-Peterburg | economy | https://forumspb.com/en/ | Rossiyaning eng yirik iqtisodiy forumi
+eef | Sharqiy iqtisodiy forum | RU | Vladivostok | economy | https://forumvostok.ru/en/ | Osiyo-Tinch okeani investitsiya loyihalari
+kazanforum | KazanForum: Rossiya va islom dunyosi | RU | Qozon | economy | https://kazanforum.ru/en/ | Islom moliyasi, halol sanoat va investitsiya
+innoprom | INNOPROM | RU | Yekaterinburg | industry | https://expo.innoprom.com/en/ | Rossiyaning asosiy sanoat ko'rgazmasi
+miningworld-ru | MiningWorld Russia | RU | Moskva | mining | https://miningworld.ru | Foydali qazilma qazish va boyitish uskunalari
+mosbuild | MosBuild | RU | Moskva | build | https://mosbuild.com | Qurilish va pardozlash materiallari
+transrussia | TransRussia | RU | Moskva | transport | https://transrussia.ru | Transport va logistika
+rosupack | RosUpack | RU | Moskva | industry | https://rosupack.com | Qadoqlash sanoati
+win-eurasia | WIN EURASIA | TR | Istanbul | industry | https://www.win-eurasia.com/en | Sanoat avtomatikasi va uskunalari
+marble-izmir | MARBLE Izmir | TR | Izmir | mining | https://marble.izfas.com.tr/en | Marmar, tabiiy tosh va qayta ishlash uskunalari
+turkeybuild | Yapı Fuarı: Turkeybuild | TR | Istanbul | build | https://www.yapifuari.com.tr/en | Qurilish materiallari
+plasteurasia | Plast Eurasia | TR | Istanbul | chem | https://plasteurasia.com/en/ | Plastmassa sanoati
+itm-tr | ITM Istanbul | TR | Istanbul | textile | https://www.itmexhibition.com/en/ | To'qimachilik uskunalari
+unicera | UNICERA | TR | Istanbul | build | https://unicera.com.tr/en | Keramika, santexnika va plitka
+aim | AIM Congress | AE | Dubay | invest | https://www.aimcongress.com | Yiriklardan biri: to'g'ridan-to'g'ri xorijiy investitsiya kongressi
+wgs | World Governments Summit | AE | Dubay | economy | https://www.worldgovernmentssummit.org | Hukumatlar va xalqaro tashkilotlar sammiti
+adipec | ADIPEC | AE | Abu-Dabi | energy | https://www.adipec.com | Neft, gaz va energetika
+gitex | GITEX Global | AE | Dubay | tech | https://www.gitex.com | Texnologiya va startaplar
+big5 | Big 5 Global | AE | Dubay | build | https://www.big5global.com | Qurilish sanoati ko'rgazmasi
+gulfood | Gulfood | AE | Dubay | food | https://www.gulfood.com | Oziq-ovqat savdosi
+wfes | World Future Energy Summit | AE | Abu-Dabi | energy | https://www.worldfutureenergysummit.com | Qayta tiklanuvchi energiya va barqarorlik
+wetex | WETEX | AE | Dubay | energy | https://www.wetex.ae | Suv, energiya va ekologiya
+arabplast | ArabPlast | AE | Dubay | chem | https://www.arabplast.com | Plastmassa, neft-kimyo
+dubaiwoodshow | Dubai WoodShow | AE | Dubay | build | https://www.dubaiwoodshow.com | Yog'och va yog'ochni qayta ishlash
+fmf | Future Minerals Forum | SA | Ar-Riyod | mining | https://www.futuremineralsforum.com | Minerallar va konchilik investitsiyalari
+fii | Future Investment Initiative (FII) | SA | Ar-Riyod | invest | https://fii-institute.org/conference/fii-10th-edition/ | Jahon investorlari va davlat fondlari
+leap | LEAP | SA | Ar-Riyod | tech | https://www.onegiantleap.com | Texnologiya va startaplar
+big5-saudi-may | Big 5 Construct Saudi: bahor | SA | Ar-Riyod | build | https://www.big5constructsaudi.com | Qurilish sanoati
+big5-saudi | Big 5 Construct Saudi: kuz | SA | Ar-Riyod | build | https://www.big5constructsaudi.com | Qurilish sanoati
+qef | Qatar Economic Forum | QA | Doha | economy | https://www.qatareconomicforum.com | Bloomberg bilan hamkorlikdagi iqtisodiy forum
+websummit-qatar | Web Summit Qatar | QA | Doha | tech | https://qatar.websummit.com | Texnologiya va investorlar
+egypes | EGYPES: Egypt Energy Show | EG | Qohira | energy | https://www.egypes.com | Energetika ko'rgazmasi va konferensiyasi
+big5-egypt | Big 5 Construct Egypt | EG | Qohira | build | https://www.thebig5constructegypt.com | Qurilish sanoati
+siam | SIAM: Marokash qishloq xo'jaligi saloni | MA | Meknes | agro | https://www.salon-agriculture.ma | Qishloq xo'jaligi
+gitex-africa | GITEX Africa | MA | Marrakesh | tech | https://www.gitexafrica.com | Afrika texnologiya ko'rgazmasi
+indaba | Investing in African Mining Indaba | ZA | Keyptaun | mining | https://miningindaba.com | Konchilik investorlari uchun dunyodagi yirik uchrashuv
+aew | African Energy Week | ZA | Keyptaun | energy | https://aecweek.com | Afrika energetika loyihalari
+enlit-africa | Enlit Africa | ZA | Keyptaun | energy | https://www.enlit-africa.com | Elektr energetikasi
+nog | NOG Energy Week | NG | Abuja | energy | https://www.nogenergyweek.com | Nigeriya neft va gaz sanoati
+big5-kenya | Big 5 Construct Kenya | KE | Nayrobi | build | https://www.big5constructkenya.com | Qurilish sanoati
+africaceo | Africa CEO Forum | CI | Abijon | invest | https://www.theafricaceoforum.com/en/ | Afrika kompaniya rahbarlari forumi
+vibrant | Vibrant Gujarat Global Summit | IN | Gandinagar | invest | https://www.vibrantgujarat.com | Hindistonning yirik investitsiya sammiti
+stonemart | India Stonemart | IN | Jaypur | mining | https://cdos-india.com | Tabiiy tosh va qayta ishlash
+plastindia | PLASTINDIA | IN | Nyu-Dehli | chem | https://www.plastindia.org | Plastmassa sanoati
+chemexpo-in | ChemExpo India | IN | Mumbay | chem | https://chemexpoindia.com | Kimyo sanoati | yoq
+bharattex | Bharat Tex | IN | Nyu-Dehli | textile | https://www.bharat-tex.com | To'qimachilik
+textileasia-pk | Textile Asia Pakistan | PK | Lahor | textile | https://textileasia.com.pk | To'qimachilik uskunalari
+canton | Kanton yarmarkasi | CN | Guanchjou | trade | https://www.cantonfair.org.cn/en-US | Xitoyning eng yirik savdo yarmarkasi, 3 bosqichda o'tadi
+ciie | CIIE: Xitoy import ko'rgazmasi | CN | Shanxay | trade | https://www.ciie.org/zbh/en/ | Xitoyga import uchun davlat ko'rgazmasi
+cifit | CIFIT: investitsiya va savdo yarmarkasi | CN | Syamen | invest | https://www.chinafair.org.cn/en | Xitoyning asosiy investitsiya yarmarkasi
+boao | Boao Osiyo forumi | CN | Boao | economy | https://english.boaoforum.org | Osiyo iqtisodiy forumi
+xiamen-stone | Xiamen Stone Fair | CN | Syamen | mining | https://www.stonefair.org.cn/exhibition/agenda.html?lang=en | Marmar va granit bo'yicha dunyodagi yirik ko'rgazma
+chinaplas | CHINAPLAS | CN | Shenchjen | chem | https://www.chinaplasonline.com | Plastmassa va kauchuk
+snec | SNEC PV+ | CN | Shanxay | energy | https://www.snec.org.cn | Quyosh energetikasi
+ceramics-cn | Ceramics China | CN | Guanchjou | build | https://www.ceramicschina.com.cn/en | Keramika uskunalari va xomashyosi
+aff | Asian Financial Forum | HK | Gonkong | invest | https://www.asianfinancialforum.com | Osiyo moliya va investitsiya forumi
+manufacturing-jp | Manufacturing World Tokyo | JP | Tokio | industry | https://www.manufacturing-world.jp/tokyo/en-gb.html | Sanoat uskunalari
+foodex-jp | FOODEX Japan | JP | Tokio | food | https://www.jma.or.jp/foodex/en/ | Oziq-ovqat va ichimliklar
+koreabuild | KOREA BUILD WEEK | KR | Seul | build | https://www.koreabuild.co.kr/en | Qurilish materiallari
+siew | Singapore International Energy Week | SG | Singapur | energy | https://www.siew.gov.sg | Energetika haftaligi
+switch | SWITCH Singapore | SG | Singapur | tech | https://www.switchsg.org | Startaplar va innovatsiya
+fundforum-asia | FundForum Asia | SG | Singapur | invest | https://informaconnect.com/fundforumasia/ | Fond boshqaruvchilari va investorlar
+archidex | ARCHIDEX | MY | Kuala-Lumpur | build | https://archidex.com.my | Me'morchilik va qurilish | yoq
+thaifex | THAIFEX – Anuga Asia | TH | Bangkok | food | https://thaifex-anuga.com/en | Oziq-ovqat savdosi
+architect-th | Architect Expo | TH | Bangkok | build | https://www.architectexpo.com | Qurilish va me'morchilik
+vietbuild | Vietnam Manufacturing Expo | VN | Xanoy | industry | https://www.vietnammanufacturingexpo.com | Sanoat uskunalari
+mining-id | Mining Indonesia | ID | Jakarta | mining | https://www.mining-indonesia.com | Konchilik uskunalari | yoq
+imarc | IMARC | AU | Sidney | mining | https://imarcglobal.com | Konchilik va resurslar konferensiyasi
+diggers | Diggers & Dealers | AU | Kalgurli | mining | https://www.diggersndealers.com.au | Konchilik investorlari forumi | https://www.diggersndealers.com.au
+fieldays | Fieldays | NZ | Gamilton | agro | https://www.fieldays.co.nz | Qishloq xo'jaligi
+davos | Jahon iqtisodiy forumi (Davos) | CH | Davos | economy | https://www.weforum.org/events/world-economic-forum-annual-meeting-2027/ | Davlat rahbarlari va yirik kompaniyalar yig'ilishi
+investeurope | Invest Europe: Investors' Forum | CH | Jeneva | invest | https://if.investeurope.eu | Xususiy kapital fondlari va investorlar
+wif | World Investment Forum (UNCTAD) | CH | Jeneva | invest | https://worldinvestmentforum.unctad.org | BMTning investitsiya forumi
+hannover | Hannover Messe | DE | Gannover | industry | https://www.hannovermesse.de/en/ | Dunyoning yetakchi sanoat ko'rgazmasi
+bau | BAU | DE | Myunxen | build | https://bau-muenchen.com/en/ | Me'morchilik, materiallar va qurilish tizimlari
+achema | ACHEMA | DE | Frankfurt | chem | https://www.achema.de/en/ | Kimyo sanoati va jarayon texnologiyalari
+ambiente | Ambiente | DE | Frankfurt | trade | https://ambiente.messefrankfurt.com/frankfurt/en.html | Uy-ro'zg'or va iste'mol mollari
+grunewoche | Grüne Woche | DE | Berlin | agro | https://www.gruenewoche.de/en/ | Oziq-ovqat va qishloq xo'jaligi
+fruitlogistica | Fruit Logistica | DE | Berlin | agro | https://www.fruitlogistica.com/en/ | Meva-sabzavot savdosi
+itb | ITB Berlin | DE | Berlin | tourism | https://www.itb.com/en/ | Turizm bo'yicha yirik yarmarka
+itma | ITMA | DE | Gannover | textile | https://itma.com | To'qimachilik uskunalari, 4 yilda bir marta
+emo | EMO Milano | IT | Milan | industry | https://emo-hannover.de/en/ | Metall ishlash uskunalari
+gifa | GIFA, METEC, THERMPROCESS | DE | Dyusseldorf | industry | https://www.gifa.com | Quyma, metallurgiya va issiqlik texnologiyalari
+ligna | LIGNA | DE | Gannover | industry | https://www.ligna.de/en/ | Yog'ochni qayta ishlash
+smarter-e | The smarter E / Intersolar Europe | DE | Myunxen | energy | https://www.intersolar.de/home | Quyosh energiyasi va batareyalar
+transportlogistic | transport logistic | DE | Myunxen | transport | https://transportlogistic.de/en/ | Logistika va transport
+anuga | Anuga | DE | Kyoln | food | https://www.anuga.com | Dunyodagi eng yirik oziq-ovqat yarmarkasi
+agritechnica | Agritechnica | DE | Gannover | agro | https://www.agritechnica.com/en/ | Qishloq xo'jaligi texnikasi
+automatica | automatica | DE | Myunxen | industry | https://automatica-munich.com/en/ | Robotlar va avtomatlashtirish
+stonetec | Stone+tec | DE | Nyurnberg | mining | https://www.stone-tec.com/en | Tabiiy tosh va qayta ishlash
+exporeal | EXPO REAL | DE | Myunxen | invest | https://exporeal.net/en/ | Ko'chmas mulk va investitsiya
+labcompounding | European Coatings Show | DE | Nyurnberg | chem | https://www.european-coatings-show.com/en | Bo'yoq, qoplama va kimyoviy xomashyo
+mipim | MIPIM | FR | Kann | invest | https://www.mipim.com | Ko'chmas mulk investorlari yarmarkasi
+vivatech | VivaTech | FR | Parij | tech | https://vivatech.com | Texnologiya va startaplar
+globalindustrie | Global Industrie | FR | Lion | industry | https://global-industrie.com/en | Sanoat ko'rgazmasi | yoq
+siae | Paris Air Show | FR | Parij | industry | https://www.siae.fr/en/ | Aviatsiya va kosmos
+jec | JEC World | FR | Parij | chem | https://www.jec-world.events | Kompozit materiallar
+marmomac | Marmomac | IT | Verona | mining | https://www.marmomac.com/en/ | Marmar, granit va tosh uskunalari
+cersaie | Cersaie | IT | Bolonya | build | https://www.cersaie.it/en/ | Keramika plitka va santexnika
+tecna | TECNA | IT | Rimini | build | https://en.tecnaexpo.com | Keramika va g'isht ishlab chiqarish uskunalari
+keyenergy | KEY: The Energy Transition Expo | IT | Rimini | energy | https://en.key-expo.com | Qayta tiklanuvchi energiya
+cibus | TUTTOFOOD | IT | Milan | food | https://tuttofood.it/en/ | Oziq-ovqat savdosi | yoq
+mwc | MWC Barcelona | ES | Barselona | tech | https://www.mwcbarcelona.com | Mobil aloqa va texnologiya
+cevisama | Cevisama | ES | Valensiya | build | https://cevisama.feriavalencia.com/en/ | Keramika va tabiiy tosh
+fitur | FITUR | ES | Madrid | tourism | https://www.ifema.es/en/fitur | Turizm yarmarkasi
+websummit | Web Summit | PT | Lissabon | tech | https://websummit.com | Yirik texnologiya konferensiyasi
+minesmoney-london | Mines and Money London | GB | London | mining | https://minesandmoney.com/london/ | Konchilik investorlari va kompaniyalar
+uk-institutional | UK Institutional Forum | GB | London | invest | https://www.marketsgroup.org/forums/uk-institutional-forum | Institutsional investorlar, taklif bilan
+idef | Innovate Finance Global Summit | GB | London | invest | https://ifgs.innovatefinance.com | Fintex va investorlar
+futurebuild | Futurebuild | GB | London | build | https://www.futurebuild.co.uk | Barqaror qurilish
+fundforum | IMpower FundForum | MC | Monako | invest | https://informaconnect.com/impower-fundforum/ | Fond boshqaruvi rahbarlari | yoq
+morningstar-nl | Sustainable Investing Summit | NL | Amsterdam | invest | https://www.morningstar.com/en-gb/business/events/morningstar-sustainable-investing-summit | Barqaror investitsiyalar
+provada | PROVADA | NL | Amsterdam | invest | https://www.provada.nl/en | Ko'chmas mulk investorlari
+greentech | GreenTech Amsterdam | NL | Amsterdam | agro | https://www.greentech.nl | Issiqxona texnologiyalari
+eibforum | EIB Group Forum | LU | Lyuksemburg | invest | https://www.eib.org/en/events/eib-group-forum | Yevropa investitsiya banki forumi | yoq
+batibouw | BATIBOUW | BE | Bryussel | build | https://www.batibouw.com/en | Qurilish va ta'mirlash
+eec-pl | European Economic Congress | PL | Katovitse | economy | https://www.eecpoland.eu/en/ | Markaziy Yevropadagi yirik biznes tadbiri
+budma | BUDMA | PL | Poznan | build | https://budma.pl/en/ | Qurilish va me'morchilik
+msv | MSV Brno | CZ | Brno | industry | https://www.bvv.cz/en/msv | Mashinasozlik yarmarkasi
+construma | CONSTRUMA | HU | Budapesht | build | https://construma.hu/en | Qurilish ko'rgazmasi
+delphi | Delphi Economic Forum | GR | Delfi | economy | https://delphiforum.gr | Iqtisodiy forum
+tif | Saloniki xalqaro yarmarkasi | GR | Saloniki | trade | https://www.thessalonikifair.gr/en | Umumiy savdo yarmarkasi
+bled | Bled Strategic Forum | SI | Bled | economy | https://bledstrategicforum.org | Siyosat va biznes forumi
+romexpo | Construct Expo | RO | Buxarest | build | https://constructexpo.ro/en/ | Qurilish ko'rgazmasi
+urc | Ukraine Recovery Conference | EE | Tallinn | invest | https://www.urc-international.com | Ukrainani tiklash loyihalari va investitsiya
+slush | Slush | FI | Xelsinki | tech | https://slush.org | Startaplar va vencher investorlar
+nordbygg | Nordbygg | SE | Stokgolm | build | https://www.nordbygg.se/en | Qurilish
+norshipping | Nor-Shipping | NO | Oslo | transport | https://nor-shipping.com | Dengiz transporti
+techbbq | TechBBQ | DK | Kopengagen | tech | https://techbbq.dk | Startaplar va investorlar
+latitude59 | Latitude59 | EE | Tallinn | tech | https://latitude59.ee | Startaplar
+techchill | TechChill | LV | Riga | tech | https://techchill.co | Startaplar va investorlar
+login | LOGIN | LT | Vilnyus | tech | https://login.lt | Texnologiya va innovatsiya
+austria-power | Energy Storage & Wels Expo | AT | Vels | energy | https://www.wsed.at | Barqaror energiya kunlari
+selectusa | SelectUSA Investment Summit | US | Meriland | invest | https://www.selectusasummit.us | AQShning asosiy xorijiy investitsiya sammiti
+ces | CES | US | Las-Vegas | tech | https://www.ces.tech | Texnologiya ko'rgazmasi
+milken | Milken Institute Global Conference | US | Los-Anjeles | invest | https://milkeninstitute.org/events/global-conference-2027 | Moliya va siyosat rahbarlari
+coverings | Coverings | US | Orlando | build | https://www.coverings.com | Plitka va tabiiy tosh
+tise | TISE: The International Surface Event | US | Las-Vegas | build | https://www.intlsurfaceevent.com | Tosh, plitka va pol qoplamalari
+woc | World of Concrete | US | Las-Vegas | build | https://www.worldofconcrete.com | Beton va g'isht-tosh sanoati
+minexchange | MINEXCHANGE (SME) | US | Denver | mining | https://www.smeannualconference.org | Konchilik muhandislari konferensiyasi
+ceraweek | CERAWeek | US | Xyuston | energy | https://ceraweek.com | Energetika rahbarlari konferensiyasi
+otc | Offshore Technology Conference | US | Xyuston | energy | https://www.otcnet.org | Neft-gaz texnologiyalari
+disrupt | TechCrunch Disrupt | US | San-Fransisko | tech | https://techcrunch.com/events/ | Startaplar va investorlar
+npe | NPE: The Plastics Show | US | Orlando | chem | https://www.npe.org | Plastmassa sanoati
+ibs | NAHB International Builders' Show | US | Las-Vegas | build | https://www.buildersshow.com | Uy-joy qurilishi
+pdac | PDAC | CA | Toronto | mining | https://www.pdac.ca/convention | Geologiya qidiruvi va konchilik investitsiyalari | https://www.pdac.ca/convention/attend/registration
+websummit-van | Web Summit Vancouver | CA | Vankuver | tech | https://vancouver.websummit.com | Texnologiya
+expocihac | Expo CIHAC | MX | Mexiko | build | https://expocihac.com/en/ | Qurilish ko'rgazmasi
+expoplast-mx | Expo Plásticos | MX | Gvadalaxara | chem | https://expoplasticos.com.mx/en/ | Plastmassa
+vitoriastone | Marmomac Brazil | BR | San-Paulu | mining | https://marmomacbrazil.com.br/en/ | Tabiiy tosh ko'rgazmasi
+exposibram | EXPOSIBRAM | BR | - | mining | https://exposibram2027.ibram.org.br | Braziliya konchilik kongressi
+feicon | FEICON | BR | San-Paulu | build | https://www.feicon.com.br/en-gb.html | Qurilish ko'rgazmasi
+exponor | EXPONOR | CL | Antofagasta | mining | https://www.exponor.cl/en/ | Konchilik ko'rgazmasi
+perumin | PERUMIN | PE | Arekipa | mining | https://perumin.com/perumin38/ | Konchilik konvensiyasi
+colombiamoda | Colombiamoda | CO | Medelin | textile | https://www.inexmoda.org.co/colombiamoda/ | To'qimachilik va moda
+arminera | Arminera | AR | Buenos-Ayres | mining | https://www.arminera.com.ar/en | Konchilik ko'rgazmasi
+expocomer | EXPOCOMER | PA | Panama | trade | https://expocomer.com/en/ | Savdo ko'rgazmasi
+adb | Osiyo taraqqiyot banki yillik yig'ilishi | JP | Nagoya | invest | https://www.adb.org/annual-meeting/2027 | ADB rahbariyati, hukumatlar va investorlar
+ebrd | YTTB (EBRD) yillik yig'ilishi va biznes forumi | EG | Sharm-ash-Shayx | invest | https://www.ebrd.com/home/news-and-events/news/events/ebrd-annual-meeting-and-business-forum.html | EBRD a'zo davlatlari va investorlar
+isdb | Islom taraqqiyot banki yillik yig'ilishi | SA | - | invest | https://www.isdb-am.org | IsDB guruhi yig'ilishi va xususiy sektor forumi
+aquatherm-uz | Aquatherm Tashkent | UZ | Toshkent | build | https://aquatherm-tashkent.uz/en | Isitish, suv ta'minoti va havo sovitish
+buildtech-uz | BuildTech Uzbekistan | UZ | Toshkent | build | https://buildtech.uz/en | Qurilish texnikasi va materiallari
+mebelexpo-uz | WoodTech va MebelExpo Uzbekistan | UZ | Toshkent | build | https://mebelexpo.uz/en | Mebel, furnitura va yog'och
+energyforum-uz | Uzbekistan Energy Week | UZ | Toshkent | energy | https://energyforum.uz/en | Energetika loyihalari va investorlar
+waterweek-uz | Tashkent Water Week | UZ | Toshkent | energy | https://tashkentwaterweek.uz/en | Suv resurslari va tozalash texnologiyalari
+uzprint | O'ZuPACK va UzPrint | UZ | Toshkent | industry | https://uzprint.uz/en | Poligrafiya va qadoqlash
+aquatherm-kz | Aquatherm Almaty | KZ | Olmaota | build | https://aquatherm-almaty.kz/en | Isitish va suv ta'minoti
+agroworld-kz | AgroWorld Qazaqstan | KZ | Olmaota | agro | https://agroworld.kz/en | Qishloq xo'jaligi
+translogistica-kz | TransLogistica Kazakhstan | KZ | Olmaota | transport | https://translogistica.kz/en | Transport va logistika
+kihe | KIHE | KZ | Olmaota | health | https://kihe.kz/en | Tibbiyot
+adex-road | Road & Traffic Azerbaijan | AZ | Boku | transport | https://roadtraffic.az/en | Yo'l va transport
+interlakokraska | Interlakokraska | RU | Moskva | chem | https://www.interlak-expo.ru/en/ | Bo'yoq va qoplama xomashyosi
+maden-tr | IMIN: Maden Türkiye | TR | Istanbul | mining | https://www.madenturkiyefuari.com/en | Konchilik uskunalari
+petroleum-tr | ICCI Istanbul | TR | Istanbul | energy | https://www.icci.com.tr/en | Energetika va ekologiya
+gmc-jo | JIMEX | JO | Ammon | industry | https://www.jimex.jo | Sanoat uskunalari | yoq
+projectlebanon | Project Lebanon | LB | Bayrut | build | https://www.projectlebanon.com | Qurilish
+omanminerals | Oman Petroleum & Energy Show | OM | Masqat | energy | https://www.omanpetroleumandenergyshow.com | Neft, gaz va energetika
+kuwaitoil | Kuwait Oil & Gas Show | KW | Kuvayt | energy | https://www.kogs.com | Neft va gaz
+ipaf | International Property Show | AE | Dubay | invest | https://www.internationalpropertyshow.ae | Ko'chmas mulk investorlari
+cityscape | Cityscape Global | SA | Ar-Riyod | invest | https://cityscapeglobal.com | Ko'chmas mulk investorlari
+projectqatar | Project Qatar | QA | Doha | build | https://www.projectqatar.com | Qurilish
+algeria-napec | NAPEC | DZ | Oran | energy | https://www.napec-dz.com | Shimoliy Afrika neft va gaz
+tunisia-fita | FITA: Financing Investment & Trade in Africa | TN | Tunis | invest | https://www.fita2027.com | Afrikaga investitsiya va savdo
+ghana-mining | WAMPEX | GH | Akkra | mining | https://www.wampexwestafrica.com | G'arbiy Afrika konchilik ko'rgazmasi
+senegal-msgbc | MSGBC Oil, Gas & Power | SN | Dakar | energy | https://msgbcoilgasandpower.com | Neft, gaz va elektr
+drc-mining | DRC Mining Week | CD | Lubumbashi | mining | https://www.drcminingweek.com | Konchilik haftaligi
+zambia-copper | Zambia International Mining & Energy Conference | ZM | Kitve | mining | https://zimeczambia.com | Konchilik va energetika
+cambodia | CAMBUILD | KH | Pnompen | build | https://www.cambuildexpo.com | Qurilish | yoq
+nepal | Nepal Investment Summit | NP | Katmandu | invest | https://ibn.gov.np | Investitsiya sammiti
+semicon-tw | Computex Taipei | TW | Taypey | tech | https://www.computextaipei.com.tw/en/index.html | Texnologiya | yoq
+kintex | Korea Metal Week | KR | Koyan | industry | https://www.korea-metal.com/en/ | Metall sanoati
+ireland | Dublin Tech Summit | IE | Dublin | tech | https://dublintechsummit.tech | Texnologiya
+globsec | GLOBSEC Forum | CZ | Praga | economy | https://www.globsec.org | Xavfsizlik va iqtisodiyot
+bulgaria | Machtech & Innotech Expo | BG | Sofiya | industry | https://machtech.bg/en/ | Mashinasozlik
+swiss-start | Swiss Economic Forum | CH | Interlaken | economy | https://www.swisseconomic.ch/en | Iqtisodiy forum
+stgallen | St. Gallen Symposium | CH | Sankt-Gallen | economy | https://symposium.org | Rahbarlar va yoshlar iqtisodiy simpoziumi
+commodities | FT Commodities Global Summit | CH | Lozanna | invest | https://commoditiesglobal.live.ft.com | Xomashyo savdosi rahbarlari
+paperworld | Techtextil & Texprocess | DE | Frankfurt | textile | https://techtextil.messefrankfurt.com/frankfurt/en.html | Texnik to'qimachilik
+heimtextil | Heimtextil | DE | Frankfurt | textile | https://heimtextil.messefrankfurt.com/frankfurt/en.html | Uy to'qimachiligi
+kshow | FAKUMA | DE | Fridrixsxafen | chem | https://www.fakuma-messe.de/en/ | Plastmassa qayta ishlash
+interzum | interzum | DE | Kyoln | build | https://www.interzum.com | Mebel ishlab chiqarish va materiallar
+ish | ISH | DE | Frankfurt | build | https://ish.messefrankfurt.com/frankfurt/en.html | Suv, isitish va havo
+ids | Hannover: Fastener Fair Global | DE | Shtutgart | industry | https://www.fastenerfairglobal.com/en-gb.html | Mahkamlash buyumlari
+mcexpo | Made Expo | IT | Milan | build | https://www.madeexpo.it/en/ | Qurilish
+ecomondo | Ecomondo | IT | Rimini | energy | https://en.ecomondo.com | Yashil iqtisodiyot
+vinitaly | Vinitaly | IT | Verona | food | https://www.vinitaly.com/en/ | Vino va oziq-ovqat
+itmexit | MECSPE | IT | Bolonya | industry | https://www.mecspe.com/en/ | Sanoat ishlab chiqarishi
+smopyc | SMOPYC | ES | Saragosa | build | https://www.feriazaragoza.com/smopyc | Qurilish va konchilik texnikasi
+southsummit | South Summit | ES | Madrid | invest | https://www.southsummit.io | Startaplar va investorlar
+hillhead | Hillhead | GB | Bakston | mining | https://www.hillhead.com | Karyer va konchilik
+londontech | London Tech Week | GB | London | tech | https://londontechweek.com | Texnologiya va investorlar
+gef | The Global Energy Show | CA | Kalgari | energy | https://www.globalenergyshow.com | Energetika
+buildex | The Buildings Show | CA | Toronto | build | https://www.thebuildingsshow.com | Qurilish | yoq
+zurich-metals | Zurich Precious Metals Summit | CH | Syurix | mining | https://www.precioussummit.com | Qimmatbaho metall kompaniyalari va investorlar | yoq
+bio-us | BIO International Convention | US | Filadelfiya | health | https://convention.bio.org | Biotexnologiya
+imts | FABTECH | US | Chikago | industry | https://www.fabtechexpo.com | Metall ishlash
+latamenergy | Expo Eficiencia / Intersolar Mexico | MX | Mexiko | energy | https://www.intersolar.mx/en/home | Quyosh energiyasi
+intersolar-br | Intersolar South America | BR | San-Paulu | energy | https://www.intersolar.net.br/en/home | Quyosh energiyasi
+hannover-br | Rio Oil & Gas / ROG.e | BR | Rio-de-Janeyro | energy | https://roge.energy/en | Energetika
+expoalimentaria | Expoalimentaria | PE | Lima | food | https://expoalimentariaperu.com/en | Oziq-ovqat
+bolivia | EXPOCRUZ | BO | Santa-Krus | trade | https://www.fexpocruz.com.bo | Savdo yarmarkasi
+dominican | Caribbean Investment Summit | KN | Sent-Kits | invest | https://caribbeaninvestmentsummit.com | Karib havzasi investitsiyalari
+paraguay | Expo Paraguay | PY | Asunsion | trade | https://www.expo.org.py | Savdo va qishloq xo'jaligi
+waipa | WAIPA: World Investment Conference | CH | - | invest | https://wic.waipa.org | Investitsiya agentliklari jahon konferensiyasi
+aiib | OIIB (AIIB) yillik yig'ilishi | CN | - | invest | https://www.aiib.org/en/news-events/annual-meeting/ | Infratuzilma investitsiya banki yig'ilishi
+worldbank | Jahon banki va XVJ bahorgi yig'ilishi | US | Vashington | economy | https://www.worldbank.org/en/meetings | Moliya vazirlari va investorlar

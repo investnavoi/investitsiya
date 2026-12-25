@@ -9,21 +9,6 @@ if(!DB.aiLetters) DB.aiLetters = [];
 if(!DB.tradeSnapshots) DB.tradeSnapshots = [];
 if(!DB.importSnapshots) DB.importSnapshots = [];
 
-var TARGET_COUNTRIES = [
-  {code:'RU',name:'Rossiya',name_en:'Russia',flag:'🇷🇺',comtrade:'643'},
-  {code:'KZ',name:'Qozog\'iston',name_en:'Kazakhstan',flag:'🇰🇿',comtrade:'398'},
-  {code:'KG',name:'Qirg\'iziston',name_en:'Kyrgyzstan',flag:'🇰🇬',comtrade:'417'},
-  {code:'TJ',name:'Tojikiston',name_en:'Tajikistan',flag:'🇹🇯',comtrade:'762'},
-  {code:'TM',name:'Turkmaniston',name_en:'Turkmenistan',flag:'🇹🇲',comtrade:'795'},
-  {code:'AZ',name:'Ozarbayjon',name_en:'Azerbaijan',flag:'🇦🇿',comtrade:'031'},
-  {code:'GE',name:'Gruziya',name_en:'Georgia',flag:'🇬🇪',comtrade:'268'},
-  {code:'AM',name:'Armaniston',name_en:'Armenia',flag:'🇦🇲',comtrade:'051'},
-  {code:'AF',name:'Afg\'oniston',name_en:'Afghanistan',flag:'🇦🇫',comtrade:'004'},
-  {code:'IR',name:'Eron',name_en:'Iran',flag:'🇮🇷',comtrade:'364'},
-  {code:'PK',name:'Pokiston',name_en:'Pakistan',flag:'🇵🇰',comtrade:'586'},
-  {code:'MN',name:'Mo\'g\'uliston',name_en:'Mongolia',flag:'🇲🇳',comtrade:'496'}
-];
-
 var PRODUCT_SECTION_STATE = {
   build: false,
   azot: false,
@@ -83,7 +68,7 @@ function doesInvestAiMaterialMatchRaw(material, raw){
   var needle = investAiNormalizeText(material);
   var uz = investAiNormalizeText(raw.name_uz);
   var en = investAiNormalizeText(raw.name_en);
-  return needle === uz || needle === en || (!!uz && needle.indexOf(uz) !== -1) || (!!en && needle.indexOf(en) !== -1);
+  return !!needle && (needle === uz || needle === en);
 }
 
 function getRawDisplayName(raw){
@@ -105,7 +90,7 @@ function findInvestAiHistoryIndexForRaw(raw){
   }
   // 2) Fallback: material nomi bo'yicha
   for(var j=0;j<items.length;j++){
-    if(doesInvestAiMaterialMatchRaw(items[j].material, raw)) return j;
+    if(!items[j].rawId && doesInvestAiMaterialMatchRaw(items[j].material, raw)) return j;
   }
   return -1;
 }
@@ -115,7 +100,9 @@ function _syncExpandBody(){
   var srcBody = document.getElementById('productSection'+PRODUCT_ACTIVE_SECTION.charAt(0).toUpperCase()+PRODUCT_ACTIVE_SECTION.slice(1)+'Body');
   var expandBody = document.getElementById('resursExpandBody');
   if(srcBody && expandBody){
-    expandBody.innerHTML = srcBody.innerHTML;
+    // Nusxa emas, o'zi ko'chadi: bir xil id ikki joyda qolsa, yangilanish ko'rinmaydigan nusxaga tushardi
+    expandBody.replaceChildren.apply(expandBody, Array.from(srcBody.childNodes));
+    syncProductRawAiPanelState(PRODUCT_ACTIVE_SECTION);
     // innerHTML-klon JS listener'larni yo'qotadi — tepa scrollbar'ni qayta ulaymiz
     if(typeof refreshProductTopScrollbars === 'function') setTimeout(refreshProductTopScrollbars, 0);
   }
@@ -240,188 +227,7 @@ function closeProductRawAi(section){
   _syncExpandBody();
 }
 
-function openProductRawAiPage(){
-  var raw = getSelectedProductAiRaw();
-  if(!raw){ toast('⚠️ Avval xomashyoni tanlang','error'); return; }
-  fillInvestAiMaterial(getRawAnalysisMaterialName(raw));
-  showPage('materialai');
-  var idx = findInvestAiHistoryIndexForRaw(raw);
-  if(idx >= 0) loadInvestAiHistory(idx);
-}
-
-function loadProductRawAiHistory(){
-  var raw = getSelectedProductAiRaw();
-  var idx = findInvestAiHistoryIndexForRaw(raw);
-  if(idx < 0){
-    toast('⚠️ Bu xomashyo uchun saqlangan AI tahlil topilmadi','error');
-    return;
-  }
-  fillInvestAiMaterial(getRawAnalysisMaterialName(raw));
-  loadInvestAiHistory(idx);
-}
-
-function analyzeSelectedProductRaw(){
-  var raw = getSelectedProductAiRaw();
-  if(!raw){
-    toast('⚠️ Avval xomashyoni tanlang','error');
-    return;
-  }
-  var name = getRawAnalysisMaterialName(raw);
-  fillInvestAiMaterial(name);
-  // Pass rawId directly so collectInvestAiTradeContext can find it by ID
-  _investAiDirectRawId = String(raw.id || '');
-  // Natija aynan shu xomashyo panelida ko'rinishi uchun aktiv ID ni saqlaymiz
-  _investAiActiveRawId = String(raw.id || '');
-  analyzeInvestmentMaterial();
-}
 window.closeProductRawAi = closeProductRawAi;
-window.openProductRawAiPage = openProductRawAiPage;
-window.loadProductRawAiHistory = loadProductRawAiHistory;
-window.analyzeSelectedProductRaw = analyzeSelectedProductRaw;
-
-// ═══ AI'siz Excel hisobot — xomashyo + mahsulotlar × 12 davlat ═══
-async function exportRawMaterialReport(section, rawId){
-  if(typeof XLSX === 'undefined'){ toast('⚠️ Excel kutubxonasi yuklanmagan','error'); return; }
-  var raws = (DB.rawMaterials||[]).filter(function(r){ return String(r.id) === String(rawId); });
-  var raw = raws[0];
-  if(!raw){ toast('⚠️ Xomashyo topilmadi','error'); return; }
-  var products = (DB.products||[]).filter(function(p){ return String(p.raw_id) === String(rawId); });
-  if(!products.length){ toast('⚠️ Bu xomashyoda mahsulot yo\'q','error'); return; }
-
-  var rawName = raw.name_uz || raw.name_en || 'Xomashyo';
-  var loading = toastLoading('📊 '+products.length+' ta mahsulot uchun '+TARGET_COUNTRIES.length+' davlat ma\'lumotlari yuklanmoqda...');
-
-  var year = (DB.settings && DB.settings.tradeYear) || (new Date().getFullYear() - 1);
-  var wb = XLSX.utils.book_new();
-
-  // ===== Sheet 1: Xulosa =====
-  var summaryRows = [
-    ['Xomashyo bo\'yicha hisobot'],
-    [],
-    ['Xomashyo nomi (UZ):', rawName],
-    ['Xomashyo nomi (EN):', raw.name_en || '—'],
-    ['Bo\'lim:', getProductSectionLabel(section)],
-    ['Mahsulotlar soni:', products.length],
-    ['Davlatlar soni:', TARGET_COUNTRIES.length],
-    ['Yil:', year],
-    ['Hisobot sanasi:', new Date().toISOString().slice(0,10)],
-    [],
-    ['Mahsulotlar ro\'yxati:'],
-    ['#', 'Mahsulot (UZ)', 'Mahsulot (EN)', 'HS kod', 'Soha', 'Import ma\'lumoti']
-  ];
-  products.forEach(function(p, i){
-    summaryRows.push([
-      i+1,
-      p.name_uz || '—',
-      p.name_en || '—',
-      p.hs_code || '—',
-      p.main_sector || p.usage || '—',
-      p.import_info || '—'
-    ]);
-  });
-  var ws1 = XLSX.utils.aoa_to_sheet(summaryRows);
-  ws1['!cols'] = [{wch:5},{wch:35},{wch:35},{wch:12},{wch:25},{wch:30}];
-  XLSX.utils.book_append_sheet(wb, ws1, 'Xulosa');
-
-  // ===== Sheet 2: Davlatlar bo'yicha import (mahsulot × davlat matritsa) =====
-  var matrixHeader = ['#', 'Mahsulot', 'HS kod'].concat(TARGET_COUNTRIES.map(function(c){ return c.flag+' '+c.name; })).concat(['JAMI ($)']);
-  var matrixRows = [matrixHeader];
-
-  var totalProcessed = 0;
-  for(var pi = 0; pi < products.length; pi++){
-    var p = products[pi];
-    var hs = String(p.hs_code || '').trim();
-    if(!hs){
-      var emptyRow = [pi+1, p.name_uz || p.name_en || '—', '—'];
-      for(var ci = 0; ci < TARGET_COUNTRIES.length; ci++) emptyRow.push('');
-      emptyRow.push(0);
-      matrixRows.push(emptyRow);
-      continue;
-    }
-
-    var row = [pi+1, p.name_uz || p.name_en || '—', hs];
-    var rowTotal = 0;
-    var data = null;
-    try {
-      data = await fetchComtrade(hs, year, TARGET_COUNTRIES, 'comtrade');
-    } catch(e){
-      console.warn('fetchComtrade xato:', hs, e.message);
-    }
-
-    TARGET_COUNTRIES.forEach(function(country){
-      var match = data && data.find(function(d){
-        return String(d.country_code || d.code || '').toLowerCase() === country.code.toLowerCase()
-          || String(d.country_name || d.name || '').toLowerCase().indexOf(country.name.toLowerCase()) !== -1;
-      });
-      var val = match ? (match.import_usd || match.value || 0) : 0;
-      rowTotal += val;
-      row.push(val ? Math.round(val) : '');
-    });
-    row.push(Math.round(rowTotal));
-    matrixRows.push(row);
-    totalProcessed++;
-    // Update progress
-    if(totalProcessed % 3 === 0){
-      toastDone(loading, '📊 '+totalProcessed+'/'+products.length+' mahsulot tayyor...', 'loading');
-      loading = document.querySelector('#navNotifWrap > div:last-child');
-    }
-  }
-
-  // Total row
-  var totalRow = ['', 'JAMI', ''];
-  for(var ci = 0; ci < TARGET_COUNTRIES.length; ci++){
-    var sum = 0;
-    for(var ri = 1; ri < matrixRows.length; ri++){
-      var v = matrixRows[ri][3 + ci];
-      if(typeof v === 'number') sum += v;
-    }
-    totalRow.push(sum || '');
-  }
-  var grand = 0;
-  for(var ri = 1; ri < matrixRows.length; ri++){
-    var v = matrixRows[ri][matrixRows[ri].length - 1];
-    if(typeof v === 'number') grand += v;
-  }
-  totalRow.push(grand);
-  matrixRows.push(totalRow);
-
-  var ws2 = XLSX.utils.aoa_to_sheet(matrixRows);
-  var cols2 = [{wch:5},{wch:30},{wch:12}];
-  for(var i = 0; i < TARGET_COUNTRIES.length; i++) cols2.push({wch:14});
-  cols2.push({wch:16});
-  ws2['!cols'] = cols2;
-  XLSX.utils.book_append_sheet(wb, ws2, 'Davlat × Mahsulot');
-
-  // ===== Sheet 3: Davlat bo'yicha jami (top countries) =====
-  var perCountry = TARGET_COUNTRIES.map(function(c, idx){
-    var sum = 0;
-    for(var ri = 1; ri < matrixRows.length - 1; ri++){
-      var v = matrixRows[ri][3 + idx];
-      if(typeof v === 'number') sum += v;
-    }
-    return { name: c.flag + ' ' + c.name, code: c.code, sum: sum };
-  }).sort(function(a,b){ return b.sum - a.sum; });
-
-  var ws3Rows = [
-    ['Davlatlar reytingi (jami import, USD)'],
-    [],
-    ['#', 'Davlat', 'Kod', 'Jami import ($)', 'Ulush (%)']
-  ];
-  var grandSum = perCountry.reduce(function(s,c){ return s + c.sum; }, 0);
-  perCountry.forEach(function(c, i){
-    ws3Rows.push([i+1, c.name, c.code, c.sum ? Math.round(c.sum) : '', grandSum ? ((c.sum/grandSum*100).toFixed(2)+'%') : '']);
-  });
-  var ws3 = XLSX.utils.aoa_to_sheet(ws3Rows);
-  ws3['!cols'] = [{wch:5},{wch:25},{wch:8},{wch:18},{wch:12}];
-  XLSX.utils.book_append_sheet(wb, ws3, 'Davlatlar reytingi');
-
-  var fname = 'Xomashyo-'+rawName.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,40)+'-'+year+'.xlsx';
-  XLSX.writeFile(wb, fname);
-  if(grand > 0) toastDone(loading, '✅ Excel yuklandi: '+fname, 'success');
-  else toastDone(loading, '⚠️ Excel yuklandi, lekin import raqamlari bo\'sh: UN Comtrade ma\'lumot bermadi. Keyinroq qayta urinib ko\'ring.', 'error');
-}
-window.exportRawMaterialReport = exportRawMaterialReport;
-
 function renderProductRawAiBlock(section, sectionRaws, sectionProds){
   section = normalizeProductSection(section);
   if(!PRODUCT_AI_STATE.open || PRODUCT_AI_STATE.section !== section || !PRODUCT_AI_STATE.rawId) return '';
@@ -457,16 +263,16 @@ function renderProductRawAiBlock(section, sectionRaws, sectionProds){
           '</div>' +
         '</div>' +
         '<div class="prod-ai-actions">' +
-          '<button class="btn btn-green btn-sm" onclick="exportRawMaterialReport(\''+section+'\',\''+raw.id+'\')">📊 Excel hisobot (12 davlat)</button>' +
-          '<button class="btn btn-blue btn-sm" id="productRawAiAnalyzeBtn" onclick="analyzeSelectedProductRaw()">🧠 AI tahlil qilish</button>' +
-          '<button class="btn btn-ghost btn-sm" onclick="loadProductRawAiHistory()">🕘 Oxirgi tahlilni ochish</button>' +
+          '<button class="btn btn-green btn-sm" id="productRawAiReportBtn" onclick="exportRawMaterialReport(\''+section+'\',\''+raw.id+'\')">📊 Import raqamlari (Excel)</button>' +
+          '<button class="btn btn-blue btn-sm" id="productRawAiAnalyzeBtn" onclick="analyzeSelectedProductRaw()">🧠 Tahlil qilish</button>' +
+          '<button class="btn btn-ghost btn-sm" id="productRawAiHistoryBtn" onclick="loadProductRawAiHistory()">🕘 Oxirgi tahlilni ochish</button>' +
           '<button class="btn btn-ghost btn-sm" onclick="openProductRawAiPage()">↗ To\'liq AI sahifada ochish</button>' +
           '<button class="btn btn-ghost btn-sm" onclick="closeProductRawAi(\''+section+'\')">✕ Yopish</button>' +
         '</div>' +
       '</div>' +
       '<div class="prod-ai-preview">'+(preview || '<span class="prod-ai-preview-more">Mahsulotlar hali kiritilmagan</span>')+'</div>' +
-      '<div style="margin:.6rem 0;border:1px solid var(--ta-gray-100,#eef0f5);border-radius:10px;background:#fff">'+buildProductCompositionHtml(raw)+'</div>' +
-      '<div class="prod-ai-note">Kreativ yondashuv sifatida bu panel xomashyodan boshlab investitsiya tahlilini shu joyning o\'zida ochadi. AI natija tayyor bo\'lgach, shu yerning o\'zida ko\'rasiz va kerak bo\'lsa to\'liq AI Invest Tahlili sahifasiga o\'tasiz.</div>' +
+      (getProductCompositionInfo(raw).comp.length ? '<div style="margin:.6rem 0;border:1px solid var(--ta-gray-100,#eef0f5);border-radius:10px;background:#fff">'+buildProductCompositionHtml(raw)+'</div>' : '') +
+      '<div class="prod-ai-note">«Tahlil qilish» bosilganda sayt UN Comtrade\'dan 13 davlatning import raqamlarini oladi, keyin AI shu raqamlar asosida hisobot yozadi. Odatda 1–2 daqiqa ketadi.</div>' +
       '<div class="prod-ai-divider"></div>' +
       '<div class="tcard prod-ai-inline-card" id="productRawAiProgressCard" style="display:none">' +
         '<div class="tc-head"><div class="tc-title">⏳ Tahlil bosqichlari</div><div class="anx-running">AI tahlil ishlayapti...</div></div>' +
@@ -478,59 +284,12 @@ function renderProductRawAiBlock(section, sectionRaws, sectionProds){
       '</div>' +
       '<div class="tcard prod-ai-inline-card" id="productRawAiExcelNotice" style="display:none">' +
         '<div class="anx-cta-card">' +
-          '<div class="anx-cta-title">📘 To\'liq Excel workbook mavjud</div>' +
-          '<div class="anx-cta-body">UN Comtrade asosidagi AI tahlil yakunlangach, shu xomashyo uchun workbook yuklab olishingiz mumkin.</div>' +
-          '<div style="margin-top:.85rem"><button class="btn btn-green btn-sm" id="productRawAiExportBtn" onclick="exportInvestAiWorkbook()">📥 Excel yuklab olish</button></div>' +
+          '<div class="anx-cta-title">📘 Tahlilning Excel fayli</div>' +
+          '<div class="anx-cta-body">Rus tilida: mahsulotlar, 13 davlat importi yillar bo\'yicha, ustuvorlik va O\'zbekiston importi.</div>' +
+          '<div style="margin-top:.85rem"><button class="btn btn-green btn-sm" id="productRawAiExportBtn" onclick="exportProductRawAiWorkbook()">📥 Excel yuklab olish</button></div>' +
         '</div>' +
       '</div>' +
     '</div>';
-}
-
-function syncProductRawAiPanelState(section){
-  section = normalizeProductSection(section);
-  if(!PRODUCT_AI_STATE.open || PRODUCT_AI_STATE.section !== section) return;
-  var raw = getSelectedProductAiRaw();
-  if(!raw) return;
-  var analyzeBtn = document.getElementById('productRawAiAnalyzeBtn');
-  if(analyzeBtn){
-    analyzeBtn.disabled = _investAiBusy;
-    analyzeBtn.textContent = _investAiBusy ? '⏳ AI tahlil qilinmoqda...' : '🧠 Shu xomashyoni tahlil qilish';
-  }
-  var _isActiveRawAnalysis = (typeof _investAiActiveRawId !== 'undefined' && _investAiActiveRawId && String(_investAiActiveRawId) === String(raw.id));
-  if((_isActiveRawAnalysis || doesInvestAiMaterialMatchRaw(_investAiCurrentMaterial, raw)) && _investAiMarkdown){
-    // Hisobot matni allaqachon kelyapti — barcha fazalarni "Tayyor" deb ko'rsatamiz
-    // (busy bo'lsa ham), aks holda Phase 3 "Jarayonda"da qotib qoladi.
-    renderInvestAiProgressInto('productRawAiProgress', 'productRawAiProgressCard', 3, true);
-    renderInvestAiMarkdownInto('productRawAiOutput', _investAiMarkdown);
-    updateInvestAiOutputMetaInto('productRawAiOutputMeta', _investAiCurrentMaterial, new Date().toISOString());
-    var outputCard = document.getElementById('productRawAiOutputCard');
-    var notice = document.getElementById('productRawAiExcelNotice');
-    if(outputCard) outputCard.style.display = 'block';
-    // Excel "yuklab olish" notice — UN Comtrade ma'lumoti mavjud bo'lsa ko'rsatamiz.
-    // (Avval _investAiBusy ga bog'liq edi, lekin bu funksiya saqlashdan oldin —
-    // busy hali true bo'lganda — chaqirilgani uchun notice yashirin qolardi.)
-    var _hasOfficial = !!(_investAiTradeContext && _investAiTradeContext.officialDataAvailable);
-    if(notice) notice.style.display = _hasOfficial ? 'block' : 'none';
-    return;
-  }
-  var historyIdx = findInvestAiHistoryIndexForRaw(raw);
-  var items = getInvestAiHistory();
-  var cached = historyIdx >= 0 ? items[historyIdx] : null;
-  var outputCard = document.getElementById('productRawAiOutputCard');
-  var notice = document.getElementById('productRawAiExcelNotice');
-  var progressCard = document.getElementById('productRawAiProgressCard');
-  if(progressCard) progressCard.style.display = 'none';
-  if(cached && cached.markdown){
-    renderInvestAiMarkdownInto('productRawAiOutput', cached.markdown);
-    updateInvestAiOutputMetaInto('productRawAiOutputMeta', cached.material || getRawAnalysisMaterialName(raw), cached.savedAt || new Date().toISOString());
-    if(outputCard) outputCard.style.display = 'block';
-    if(notice) notice.style.display = 'block';
-  } else {
-    if(outputCard) outputCard.style.display = 'block';
-    renderInvestAiMarkdownInto('productRawAiOutput', '');
-    updateInvestAiOutputMetaInto('productRawAiOutputMeta', getRawAnalysisMaterialName(raw), new Date().toISOString());
-    if(notice) notice.style.display = 'none';
-  }
 }
 
 function shouldMirrorInvestAiToProductPanel(material){
@@ -645,9 +404,7 @@ function resursSlideClick(section){
   // Copy rendered content to expand body
   var srcBody = document.getElementById('productSection'+section.charAt(0).toUpperCase()+section.slice(1)+'Body');
   if(srcBody){
-    expandBody.innerHTML = srcBody.innerHTML;
-    // innerHTML-klon JS listener'larni yo'qotadi \u2014 tepa scrollbar'ni qayta ulaymiz
-    if(typeof refreshProductTopScrollbars === 'function') setTimeout(refreshProductTopScrollbars, 0);
+    _syncExpandBody();
     // Update meta badge
     var sectionRaws = getSectionRawMaterials(section);
     var sectionProds = getSectionProducts(section);

@@ -1,0 +1,35 @@
+/* Forumlar taqvimi */
+#intl-region-tabs .intl-region-btn{text-align:left;}
+.fc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;}
+.fc-tools .form-input{width:auto;min-height:40px;border-radius:99px;background:var(--card);}#forumSearch{flex:1 1 220px;}
+.fc-pick{display:flex;flex-wrap:wrap;gap:6px;}
+.fc-pick button{min-height:40px;padding:0 13px;border:0;border-radius:99px;background:var(--card);color:var(--text2);font:600 .82rem/1 var(--font);cursor:pointer;}.fc-pick button::first-letter{text-transform:uppercase;}
+.fc-pick button b{margin-left:3px;color:var(--text3);font-weight:600;font-size:.74rem;}.fc-pick button:hover:not(:disabled){color:var(--accent);}
+.fc-pick button[aria-pressed="true"],.fc-pick button[aria-pressed="true"] b{background:var(--accent-strong);color:#fff;}.fc-pick button:disabled{opacity:.45;cursor:default;}
+[data-bs-theme="dark"] .fc-pick button[aria-pressed="true"],[data-bs-theme="dark"] .fc-pick button[aria-pressed="true"] b{color:#1B2559;}
+#intl-forums-grid .fc-row{--tone:#3B4DFF;--soft:#E8ECFF;display:grid;grid-template-columns:104px minmax(0,1fr) 168px;gap:22px;padding:20px 22px;}
+#intl-forums-grid .fc-row + .fc-row{border-top:1px solid var(--border);}
+.fc-row:is([data-sector="mining"],[data-sector="build"]){--tone:#8A5600;--soft:#FFEFCB;}
+.fc-row:is([data-sector="energy"],[data-sector="agro"],[data-sector="food"],[data-sector="health"]){--tone:#087A58;--soft:#D8F6E9;}
+.fc-row:is([data-sector="tech"],[data-sector="economy"]){--tone:#5B34C9;--soft:#ECE5FF;}
+.fc-row:is([data-sector="chem"],[data-sector="textile"],[data-sector="tourism"]){--tone:#B3265C;--soft:#FFE3EE;}
+[data-bs-theme="dark"] .fc-row{--soft:rgba(255,255,255,.1) !important;--tone:var(--text) !important;}
+.fc-date{display:grid;align-content:center;justify-items:center;gap:2px;height:104px;border-radius:18px;background:var(--soft);color:var(--tone);}
+.fc-date b{font:600 2.1rem/1 var(--font-display);letter-spacing:-.05em;}.fc-date span{font-weight:600;font-size:.86rem;}.fc-date small{font-size:.74rem;}
+.fc-main h3{margin:0 0 6px;font:600 1.12rem/1.3 var(--font);color:var(--text);}
+.fc-facts{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 6px;font-weight:500;font-size:.86rem;color:var(--text2);}.fc-place i{font-style:normal;}
+.fc-about{max-width:70ch;margin:0 0 12px;font-size:.86rem;line-height:1.5;color:var(--text3);}
+.fc-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}.fc-note{font-size:.76rem;color:var(--text3);}
+.fc-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right;font-size:.8rem;color:var(--text3);}
+.fc-sector{padding:5px 11px;border-radius:99px;background:var(--soft);color:var(--tone);font-weight:600;}.fc-left{font-weight:600;color:var(--text2);}.fc-side a{color:var(--text3);text-decoration:underline;text-underline-offset:3px;}
+.fc-more{margin:16px auto 20px;}.fc-none{padding:44px 22px;text-align:center;color:var(--text2);}
+#forumUndated{margin-top:14px;padding:16px 20px;border-radius:var(--radius);background:var(--card);}#forumUndated summary{font-weight:600;color:var(--text);cursor:pointer;}
+#forumUndated p{margin:8px 0 12px;font-size:.84rem;color:var(--text3);}#forumUndated div{display:flex;flex-wrap:wrap;gap:8px;}
+#forumUndated a{padding:7px 12px;border-radius:99px;background:var(--bg2);color:var(--text2);font-size:.82rem;text-decoration:none;}#forumUndated a:hover{color:var(--accent);}
+@media(min-width:1000px){.intl-section > .fc-tools{grid-column:1 / -1;}.fc-list{min-width:0;}#intl-region-tabs{max-height:calc(100vh - 130px);overflow-y:auto;flex-wrap:nowrap;scrollbar-width:thin;}#intl-region-tabs .intl-region-btn{flex:0 0 auto;padding:9px 12px;}}
+@media(max-width:999px){#intl-region-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;}#intl-region-tabs .intl-region-btn{flex:0 0 auto;}}
+@media(max-width:760px){
+  #intl-forums-grid .fc-row{grid-template-columns:72px minmax(0,1fr);gap:14px;padding:16px;}.fc-date{height:82px;border-radius:14px;}.fc-date b{font-size:1.5rem;}
+  .fc-side{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;}.fc-links .btn{flex:1 1 auto;justify-content:center;}
+  #forumMonths{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px;}#forumMonths button{flex:0 0 auto;}
+}

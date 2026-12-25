@@ -111,6 +111,13 @@ async function callGemini(body, _retryCount, _keyIdx){
 // Streaming variant — barcha GEMINI_MODELS ni navbat bilan sinaydi, ishlaganida
 // real-time matn oqimini onChunk(textDelta, full) orqali qaytaradi.
 // messages = [{role:'system'|'user', content:'...'}] (OpenAI uslubida — moslashuvchanlik uchun)
+// Model shu vaqtda javobni boshlamasa, keyingisiga o'tamiz va uni bir muddat chetlab turamiz.
+// Aks holda javob bermayotgan modelni daqiqalab kutib, tahlil qotib qolardi.
+const GEMINI_FIRST_REPLY_MS = 15000;
+const GEMINI_STREAM_IDLE_MS = 30000;
+const GEMINI_SLOW_PAUSE_MS = 10 * 60 * 1000;
+const _geminiSlowUntil = {};
+
 async function callGeminiStream(messages, opts, onChunk){
   opts = opts || {};
   var keys = getAllGeminiKeys();
@@ -139,6 +146,7 @@ async function callGeminiStream(messages, opts, onChunk){
     var key = keys[ki];
     for(var m = 0; m < GEMINI_MODELS_QUALITY.length; m++){
       var modelName = GEMINI_MODELS_QUALITY[m];
+      if(Date.now() < (_geminiSlowUntil[modelName] || 0)){ lastErr = lastErr || new Error(modelName + ' javob bermadi'); continue; }
       // Gemma modellar systemInstruction'ni qo'llamaydi — clone qilib system'ni user'ga qo'shamiz
       var bodyToSend = body;
       if(modelName.indexOf('gemma') !== -1){
@@ -155,7 +163,8 @@ async function callGeminiStream(messages, opts, onChunk){
       var ctrl = new AbortController();
       var overallTimer = setTimeout(function(){ try{ctrl.abort();}catch(_e){} }, Number(opts.timeoutMs) || 180000);
       var idleTimer = null;
-      var resetIdle = function(){ if(idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function(){ try{ctrl.abort();}catch(_e){} }, Number(opts.idleTimeoutMs) || 45000); };
+      var resetIdle = function(waitMs){ if(idleTimer) clearTimeout(idleTimer); idleTimer = setTimeout(function(){ try{ctrl.abort();}catch(_e){} }, waitMs || GEMINI_STREAM_IDLE_MS); };
+      resetIdle(GEMINI_FIRST_REPLY_MS);;
       try {
         var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(key);
         var resp = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(bodyToSend), signal: ctrl.signal });
@@ -205,7 +214,8 @@ async function callGeminiStream(messages, opts, onChunk){
         clearTimeout(overallTimer); if(idleTimer) clearTimeout(idleTimer);
         // Abort bo'lib qisman matn yig'ilgan bo'lsa — uni qaytaramiz
         if(e && e.name === 'AbortError'){
-          lastErr = new Error(modelName + ' timeout');
+          _geminiSlowUntil[modelName] = Date.now() + GEMINI_SLOW_PAUSE_MS;
+          lastErr = new Error(modelName + ' javob bermadi');
           console.log('[callGeminiStream] '+modelName+' timeout');
         } else {
           lastErr = e;

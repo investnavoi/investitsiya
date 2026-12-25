@@ -41,6 +41,7 @@ const JS_FILES = [
   'investor-companies.js',
   'excel-media.js',
   'forum-detail.js',
+  'forum-labels.js',
   'intl-forums.js',
   'csv-import.js',
   'admin-lists.js',
