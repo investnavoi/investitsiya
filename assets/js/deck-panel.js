@@ -210,6 +210,12 @@
 
   function isChecked(key){ var box = host.querySelector('[data-fact="' + key + '"]'); return !!box && box.checked; }
 
+  /* Xat oynasidagi "Prezentatsiya qo'shish" shu yerdan oladi. Saqlanmasa ham fayl yuklab olinadi */
+  async function keepForLetters(name, blob){
+    try { await saveDeck(name, blob); return ' Xat oynasidagi "Prezentatsiya qo\'shish" tugmasida ham turadi. PowerPoint\'da o\'zgartirsangiz, xatga o\'zgartirilgan faylni "Fayl qo\'shish" bilan biriktiring.'; }
+    catch(e){ console.error('[teaser] saqlash', e); return ' Xat uchun saqlab bo\'lmadi, faylni xatga "Fayl qo\'shish" bilan biriktiring.'; }
+  }
+
   async function download(){
     var finance = readFinance(), contact = {}, button = part('download');
     if(finance.state === 'partial'){ toast('Moliyaviy hisobni to\'ldiring yoki hammasini bo\'shating. ' + finance.problems[0], 'error'); return; }
@@ -225,7 +231,7 @@
       a.download = view.product.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() + ' - Investment Teaser.pptx';
       a.click();
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
-      part('message').textContent = 'Fayl yuklandi. Yuborishdan oldin PowerPoint\'da ochib, bir ko\'rib chiqing.';
+      part('message').textContent = 'Fayl yuklandi. Yuborishdan oldin PowerPoint\'da ochib, bir ko\'rib chiqing.' + await keepForLetters(a.download, blob);
     } catch(e){ console.error('[teaser] fayl', e); toast('Fayl tayyorlanmadi: ' + e.message, 'error'); }
     finally { button.disabled = false; }
   }

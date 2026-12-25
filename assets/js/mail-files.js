@@ -4,6 +4,7 @@
    Kalitlar: "rec:<id>" (kompaniya xati), "bulk" (ommaviy), "embassy" (elchixona).
    "Keyingi xatlarga ham" belgilansa, kompaniya xatlarining hammasiga bitta ro'yxat ishlaydi.
    Fayllar faqat xotirada turadi: sahifa yangilansa, qaytadan tanlanadi.
+   Tayyor prezentatsiyalar ro'yxati deck-library.js dan olinadi.
 ═══════════════════════════════════════ */
 var MAIL_MAX_MB = 3;      // server chegarasi bilan bir xil (navoiy-api-proxy: lib/mail-message.js)
 var MAIL_MAX_FILES = 10;
@@ -11,6 +12,7 @@ var MAIL_BLOCKED_FILES = /\.(exe|js|bat|cmd|com|scr|msi|vbs|ps1|jar|lnk)$/i; // 
 
 (function(){
   var own = {}, shared = null;
+  var menuKey = '', decks = [];   // prezentatsiya ro'yxati qaysi xatda ochiq
 
   function esc(value){ return escHtml(String(value)).replace(/"/g, '&quot;'); }
   function canShare(key){ return key.indexOf('rec:') === 0; }
@@ -24,14 +26,23 @@ var MAIL_BLOCKED_FILES = /\.(exe|js|bat|cmd|com|scr|msi|vbs|ps1|jar|lnk)$/i; // 
     render();
   }
 
+  function decksHtml(key){
+    if(menuKey !== key) return '';
+    if(!decks.length) return '<div class="mf-decks">Hali tayyor prezentatsiya yo\'q. <a href="?page=products#teaserPanel" target="_blank" rel="noopener">Mahsulotlar sahifasida tayyorlang</a>, keyin shu tugmani yana bosing.</div>';
+    return '<div class="mf-decks" role="group" aria-label="Tayyor prezentatsiyalar">' + decks.map(function(d, i){
+      return '<button type="button" data-mfpick="' + i + '">' + esc(d.name.replace(/\.pptx$/i, '')) + ' <small>' + new Date(d.at).toLocaleDateString('ru-RU') + '</small></button>';
+    }).join('') + '</div>';
+  }
+
   function innerHtml(key){
     var files = list(key);
     return '<button type="button" class="mf-add" data-mfadd>📎 ' + (files.length ? 'Yana fayl qo\'shish' : 'Fayl qo\'shish') + '</button>' +
+      '<button type="button" class="mf-add" data-mfdeck aria-expanded="' + (menuKey === key) + '">📊 Prezentatsiya qo\'shish</button>' +
       files.map(function(f, i){
         return '<span class="mf-file">' + esc(f.name) + ' <small>' + sizeText(f.size) + '</small><button type="button" data-mfdel="' + i + '" aria-label="' + esc(f.name) + ' faylini olib tashlash">✕</button></span>';
       }).join('') +
       (files.length && canShare(key) ? '<label class="mf-share"><input type="checkbox" data-mfshare' + (shared ? ' checked' : '') + '> Keyingi xatlarga ham qo\'shilsin</label>' : '') +
-      '<input type="file" multiple hidden data-mfinput aria-label="Xatga fayl qo\'shish">';
+      '<input type="file" multiple hidden data-mfinput aria-label="Xatga fayl qo\'shish">' + decksHtml(key);
   }
 
   function render(){
@@ -67,6 +78,21 @@ var MAIL_BLOCKED_FILES = /\.(exe|js|bat|cmd|com|scr|msi|vbs|ps1|jar|lnk)$/i; // 
     } catch(e){ toast(e.message, 'error'); }
   }
 
+  /* Bitta tayyor prezentatsiya bo'lsa, darhol biriktiriladi; ko'p bo'lsa, ro'yxat ochiladi */
+  async function openDecks(key){
+    if(menuKey === key){ menuKey = ''; render(); return; }
+    try { decks = await listDecks(); }
+    catch(e){ console.error('[prezentatsiya]', e); toast('Tayyor prezentatsiyalar ochilmadi: ' + e.message, 'error'); return; }
+    if(decks.length === 1) return addDeck(key, decks[0]);
+    menuKey = key; render();
+  }
+
+  function addDeck(key, deck){
+    menuKey = ''; render();
+    if(list(key).some(function(f){ return f.name === deck.name; })){ toast('Bu prezentatsiya xatga allaqachon qo\'shilgan'); return; }
+    return addFiles(key, [new File([deck.blob], deck.name, { type: deck.blob.type })]);
+  }
+
   function setShared(key, isOn){
     var files = list(key);
     if(isOn) shared = files;
@@ -83,6 +109,8 @@ var MAIL_BLOCKED_FILES = /\.(exe|js|bat|cmd|com|scr|msi|vbs|ps1|jar|lnk)$/i; // 
     e.stopPropagation();
     var key = host.dataset.mailfiles;
     if('mfadd' in button.dataset) host.querySelector('[data-mfinput]').click();
+    if('mfdeck' in button.dataset) openDecks(key);
+    if(button.dataset.mfpick) addDeck(key, decks[Number(button.dataset.mfpick)]);
     if(button.dataset.mfdel) setList(key, list(key).filter(function(f, i){ return i !== Number(button.dataset.mfdel); }));
   }, true);
   document.addEventListener('change', function(e){
