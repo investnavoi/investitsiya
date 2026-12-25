@@ -155,11 +155,21 @@
   }
 
   function repliesHtml(company){
-    return getStoredReplies(company).slice(0, 3).map(function(m){
-      return '<div class="wk-box wk-answer"><h2>' + (m.isAuto ? 'Avtomatik javob' : 'Investor javobi') + '</h2><small>' + esc(m.name || m.from) + ', ' + esc(m.from) + ', ' + new Date(m.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (m.isSpam ? ', spam papkasidan' : '') + '</small>' +
-        '<b>' + esc(m.subject) + '</b><p>' + esc(m.text || 'Matni yo\'q') + '</p>' + (m.files && m.files.length ? '<small>Ilova: ' + esc(m.files.join(', ')) + '. Faylni Spacemail\'da oching.</small>' : '') +
-        (m.isAuto ? '' : '<div class="wk-bar"><a class="wk-alt" href="' + WEBMAIL_URL + '" target="_blank" rel="noopener">Spacemail\'da javob yozish</a></div>') + '</div>';
+    var messages = getStoredReplies(company), target = findOpenMessage(messages), isBusy = !!view.busy;
+    var isAnswered = !!target && messages.some(function(m){ return m.isMine && m.at > target.at; });
+    return messages.slice(0, 6).map(function(m){
+      var title = m.isMine ? 'Sizning javobingiz' : m.isAuto ? 'Avtomatik javob' : 'Investor javobi';
+      return '<div class="wk-box wk-answer' + (m.isMine ? ' is-mine' : '') + '"><h2>' + title + '</h2><small>' + (m.isMine ? 'Kimga: ' + esc(m.to) : esc(m.name || m.from) + ', ' + esc(m.from)) + ', ' + new Date(m.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + (m.isSpam ? ', spam papkasidan' : '') + '</small>' +
+        '<b>' + esc(m.subject) + '</b><p>' + esc(m.text || 'Matni yo\'q') + '</p>' +
+        (m.files && m.files.length ? '<small>Ilova: ' + esc(m.files.join(', ')) + (m.isMine ? '' : '. <a href="' + WEBMAIL_URL + '" target="_blank" rel="noopener">Faylni Spacemail\'da ochish</a>') + '</small>' : '') +
+        (target && m.id === target.id ? answerFormHtml(m, isAnswered, isBusy) : '') + '</div>';
     }).join('');
+  }
+
+  function sendAnswer(company, id){
+    var message = getStoredReplies(company).find(function(m){ return m.id === id; }), rec = company.contacts.find(function(r){ return r.id === message.recId; });
+    var text = document.querySelector('[data-answertext]').value;
+    return runBusy(rec, function(){ return sendInvestorAnswer(rec, message, text); });
   }
 
   function hasReplyNotice(rec){ return _notifications.some(function(n){ return n.fromEmail && n.fromEmail.toLowerCase() === rec.email.toLowerCase(); }); }
@@ -413,6 +423,7 @@
     if('send' in d) return sendLetter(now.rec);
     if('follow' in d) return writeReminder(now.rec);
     if('fsend' in d) return sendReminder(now.rec);
+    if(d.answer) return sendAnswer(now.company, d.answer);
     if('later' in d){
       if(getMailFiles(mailFilesKey(now.rec)).length) toast('Vaqti belgilangan xatga fayl qo\'shilmaydi. Fayl kerak bo\'lsa, xatni hozir yuboring', 'error');
       return openScheduleModal(now.rec.id);

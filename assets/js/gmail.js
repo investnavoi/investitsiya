@@ -558,8 +558,31 @@ function showNextReply(){
   }
 }
 
-/* Javob suhbat davomi bo'lib ketishi uchun pochtaning o'zida yoziladi */
-function replyToSender(){ window.open(WEBMAIL_URL, '_blank', 'noopener'); }
+const ANSWER_FOCUS_DELAY_MS = 300, ANSWER_FOCUS_TRIES = 10;
+/* Sahifa ochilayotganda karta bir necha marta qayta chiziladi: oyna joyida turguncha qaytariladi */
+function focusAnswerField(triesLeft){
+  if(!triesLeft) return;
+  setTimeout(()=>{
+    const field = document.querySelector('[data-answertext]'), isIdle = !document.activeElement || document.activeElement === document.body;
+    if(field && isIdle){
+      if(field.closest('details')) field.closest('details').open = true;
+      field.focus({ preventScroll:true });
+      field.scrollIntoView({ block:'center' });
+    }
+    focusAnswerField(triesLeft - 1);
+  }, ANSWER_FOCUS_DELAY_MS);
+}
+
+/* Javob kompaniya kartasida yoziladi; bazada yo'q odamga pochtaning o'zida */
+function replyToSender(){
+  if(!_currentReply) return;
+  const id = String(_currentReply.companyId);
+  const company = buildWorkCompanies().find(c=>c.contacts.some(r=>String(r.id)===id));
+  if(!company){ window.open(WEBMAIL_URL, '_blank', 'noopener'); return; }
+  closeReplyDrawer();
+  openWorkFrom(company.stage, company.key);
+  focusAnswerField(ANSWER_FOCUS_TRIES);
+}
 
 // Also allow opening drawer from notification list
 function openNotifAsDrawer(idx){

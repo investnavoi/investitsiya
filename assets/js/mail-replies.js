@@ -30,7 +30,7 @@ function findReplyRecord(reply, records){
 
 /* Yozuvni o'zgartiradi. Avtomatik javob holatga ta'sir qilmaydi; holat faqat oldinga suriladi. */
 function applyMailReply(rec, reply){
-  var stored = { id: reply.id, at: reply.at, from: reply.from, name: reply.fromName, subject: reply.subject, text: reply.text, files: reply.files, isAuto: reply.isAuto, isSpam: reply.isSpam };
+  var stored = { id: reply.id, at: reply.at, from: reply.from, name: reply.fromName, subject: reply.subject, text: reply.text, files: reply.files, references: reply.references || [], isAuto: reply.isAuto, isSpam: reply.isSpam };
   rec.mailReplies = (rec.mailReplies || []).concat(stored).slice(-MAX_STORED_REPLIES);
   if(reply.isAuto) return;
   rec.emailReplied = true;
@@ -45,7 +45,7 @@ function applyMailReply(rec, reply){
 }
 
 function getStoredReplies(company){
-  return company.contacts.reduce(function(all, r){ return all.concat(r.mailReplies || []); }, []).sort(function(a, b){ return b.at.localeCompare(a.at); });
+  return company.contacts.reduce(function(all, r){ return all.concat((r.mailReplies || []).map(function(m){ return Object.assign({}, m, { recId: r.id }); })); }, []).sort(function(a, b){ return b.at.localeCompare(a.at); });
 }
 
 (function(){
