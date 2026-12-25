@@ -32,7 +32,7 @@ async function send(response, plan, docs = {}, rec = record(plan)) {
   const updates = [], requests = [], realFetch = global.fetch;
   global.fetch = async (url, options) => { requests.push(JSON.parse(options.body)); if (response instanceof Error) throw response; return new Response(JSON.stringify(response.body), { status: response.status }); };
   try {
-    const result = await job.sendOne({ db: fakeDb(docs), token: 't', rec, ref: { update: async u => updates.push(u) }, slot: '2026-12-25T09:30', now: NOW });
+    const result = await job.sendOne({ db: fakeDb(docs), token: 't', rec, ref: { update: async u => updates.push(u) }, slot: '2026-12-25T09:30', now: NOW, syncedAt: 'server vaqti' });
     return { result, update: updates[0], request: requests[0], docs };
   } finally { global.fetch = realFetch; }
 }
@@ -45,6 +45,7 @@ test('xat fayli bilan ketadi, reja yopiladi, fayllar o\'chadi va ikkinchi marta 
   assert.equal(first.result, 'sent');
   assert.deepEqual([first.request.text, first.request.files, first.request.token], ['Dear Ann, Acme $& Co', [{ name: 'a.pdf', base64: 'QUJDRA==' }], 't']);
   assert.deepEqual([first.update.status, first.update['emailSchedule.active'], first.update.activityLog[0].by, first.update.activityLog[0].action], ['email_sent', false, 'm1', 'email_sent']);
+  assert.equal(first.update._syncedAt, 'server vaqti');
   assert.deepEqual(Object.keys(docs), ['mailScheduleClaims/c1_202612250930']);
   assert.equal((await send(OK, {}, docs)).result, 'skipped');
 });

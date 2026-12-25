@@ -7,7 +7,7 @@
     "build": "node scripts/build-prod.js",
     "preview": "vite preview --outDir dist",
     "check": "node scripts/check-syntax.cjs",
-    "test": "node scripts/check-syntax.cjs && node --test tests/workspace-today.test.cjs tests/letter-check.test.cjs tests/meetings-report.test.cjs tests/no-email.test.cjs tests/lead-intake.test.cjs tests/results.test.cjs tests/deck.test.cjs tests/mailer.test.cjs tests/mail-replies.test.cjs tests/mail-answer.test.cjs tests/mail-assist.test.cjs tests/deck-library.test.cjs tests/mail-schedule.test.cjs",
+    "test": "node scripts/check-syntax.cjs && node --test tests/workspace-today.test.cjs tests/letter-check.test.cjs tests/meetings-report.test.cjs tests/no-email.test.cjs tests/lead-intake.test.cjs tests/results.test.cjs tests/deck.test.cjs tests/mailer.test.cjs tests/mail-replies.test.cjs tests/mail-answer.test.cjs tests/mail-assist.test.cjs tests/deck-library.test.cjs tests/mail-schedule.test.cjs tests/db-sync.test.cjs",
     "admin:grant": "node scripts/set-admin-claim.cjs",
     "admin:revoke": "node scripts/set-admin-claim.cjs",
     "backup": "node scripts/backup-firestore.cjs",

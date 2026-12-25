@@ -1,8 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
-  collection, doc, setDoc, getDoc, getDocs, getDocsFromCache, deleteDoc, writeBatch, onSnapshot, FieldPath
+  collection, doc, setDoc, getDoc, getDocs, getDocsFromServer, getCountFromServer, query, where, Timestamp, serverTimestamp, deleteDoc, writeBatch, FieldPath
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+import { createSync, createBrowserStore, SYNC_FIELD } from "./db-sync.js?v=1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBSsZMH6jJCw6dsX479PWusBU9lxTyoVuM",
@@ -334,17 +335,30 @@ function _loadCacheAndRenderFast(){
   return cached;
 }
 
+/* ═══ TEJAMKOR YUKLASH (db-sync.js) ═══
+   Server vaqti faqat bazada turadi: DB'dagi yozuvlarga tushmaydi, eksport va formalarda ko'rinmaydi. */
+function _readDocs(snap){
+  return snap.docs.map(d => {
+    const { [SYNC_FIELD]: stamp, ...row } = d.data();
+    if(row.id === undefined || row.id === null || String(row.id).trim() === '') row.id = d.id;
+    return { id: d.id, row, stamp: stamp instanceof Timestamp ? stamp : null, isPending: d.metadata.hasPendingWrites };
+  });
+}
+const _savedCopy = createBrowserStore();
+const _syncCollection = createSync({ store: _savedCopy, server: {
+  fetchAll: async col => _readDocs(await getDocsFromServer(collection(db, col))),
+  fetchSince: async (col, start) => _readDocs(await getDocsFromServer(query(collection(db, col), where(SYNC_FIELD, '>', new Timestamp(start.seconds, start.nanoseconds))))),
+  fetchCount: async col => (await getCountFromServer(collection(db, col))).data().count
+} });
+function _withStamp(record){ return { ...record, [SYNC_FIELD]: serverTimestamp() }; }
+function _dropSavedCopy(work){ return work.catch(e => console.warn('[baza nusxasi] tozalanmadi:', e && e.message)); }
+
+let _readCount = 0, _isForcedLoad = false;
 // Load a single collection from Firestore + return rows
 async function _loadOneCollection(col){
-  const snap = await getDocs(collection(db, col));
-  const rows = [];
-  snap.forEach(d => {
-    const row = d.data();
-    if(row && (row.id === undefined || row.id === null || String(row.id).trim() === '')){
-      row.id = d.id;
-    }
-    rows.push(row);
-  });
+  const { rows, read, isStale } = await _syncCollection(col, _isForcedLoad);
+  _readCount += read;
+  if(isStale) _saveNotice('stale', '⏳ Baza hozir javob bermadi, oxirgi saqlangan ma\'lumot ko\'rsatilyapti.', 'info');
   return _sortRows(rows);
 }
 
@@ -414,9 +428,8 @@ async function loadFromFirestore(){
     var hadCache = _loadCacheAndRenderFast();
     if(hadCache && loadEl) loadEl.style.display = 'none';
 
-    // 2. ALWAYS fetch Firebase — har bir foydalanuvchi yangi va to'liq ma'lumot ko'radi.
-    //    Eski cache "skip" optimizatsiyasi olib tashlandi — har xil hamkasb har xil son
-    //    ko'rishi muammosi shu sababli edi. Cache faqat instant first paint uchun.
+    // 2. Har safar Firebase'dan so'raladi, lekin faqat o'zgargan yozuvlar (db-sync.js).
+    //    So'ramasdan keshning o'zini ko'rsatish mumkin emas: hamkasblar har xil son ko'rib qoladi.
     const t0 = Date.now();
     const critPromises = COLLECTIONS_CRITICAL.map(col =>
       _loadOneCollection(col)
@@ -459,7 +472,7 @@ async function loadFromFirestore(){
       renderOverview();
       if(typeof applyTranslations==='function') applyTranslations();
     });
-    console.log(`✅ Firebase yangilandi: ${totalDocs} ta yozuv (${Date.now()-t0}ms)`);
+    console.log(`✅ Firebase yangilandi: ${totalDocs} ta yozuv, bazadan o'qildi: ${_readCount} (${Date.now()-t0}ms)`);
 
     // 3. Heavy collections (tradeData, tradeSnapshots, importSnapshots) load ON DEMAND only
     //    when user navigates to that page (via showPage → ensureCollectionLoaded).
@@ -475,10 +488,11 @@ async function loadFromFirestore(){
 }
 
 // Manual refresh — force Firebase reload regardless of cache
-window.forceRefreshFromFirebase = function(){
+window.forceRefreshFromFirebase = async function(){
   try { localStorage.removeItem('_fbCacheTs'); } catch(e){}
   window._lazyLoaded = {};
-  return loadFromFirestore();
+  _isForcedLoad = true;
+  try { await loadFromFirestore(); } finally { _isForcedLoad = false; }
 };
 window.loadFromFirestore = loadFromFirestore;
 
@@ -491,7 +505,7 @@ window.fbSave = async function(colName, record){
   const isSaved = await _commitWrite('fbSave('+colName+')', () => {
     const id = record && record.id;
     if(id === undefined || id === null || String(id).trim() === '') throw new Error('Yozuvda id yo\'q');
-    return setDoc(doc(db, colName, String(id)), record);
+    return setDoc(doc(db, colName, String(id)), _withStamp(record));
   }, isSilentError);
   if(BACKUP_ON_SAVE.includes(colName) && Array.isArray(DB[colName])){
     setLocalCollectionBackup(colName, DB[colName]);
@@ -505,7 +519,7 @@ window.fbSaveMany = async function(colName, records){
     const chunk = records.slice(i, i + BATCH_LIMIT);
     const isSaved = await _commitWrite('fbSaveMany('+colName+')', () => {
       const batch = writeBatch(db);
-      chunk.forEach(r => batch.set(doc(db, colName, String(r.id)), r));
+      chunk.forEach(r => batch.set(doc(db, colName, String(r.id)), _withStamp(r)));
       return batch.commit();
     });
     if(!isSaved) return false;
@@ -517,6 +531,7 @@ window.fbSaveMany = async function(colName, records){
 window.fbDelete = async function(colName, id){
   const isDeleted = await _commitWrite('fbDelete('+colName+')', () => deleteDoc(doc(db, colName, String(id))));
   if(!isDeleted) return false;
+  await _dropSavedCopy(_savedCopy.remove(colName, id));
   // Keep localStorage backup in sync so page refresh doesn't resurrect deleted rows
   const list = Array.isArray(DB[colName]) ? DB[colName] : [];
   setLocalCollectionBackup(colName, list.filter(item => String(item && item.id) !== String(id)));
@@ -530,9 +545,10 @@ window.fbSaveCollection = async function(colName, records){
     const snap = await getDocs(collection(db, colName));
     const batch = writeBatch(db);
     snap.forEach(d => batch.delete(d.ref));
-    records.forEach(r => batch.set(doc(db, colName, String(r.id)), r));
+    records.forEach(r => batch.set(doc(db, colName, String(r.id)), _withStamp(r)));
     await batch.commit();
   });
+  if(isSaved) await _dropSavedCopy(_savedCopy.clear(colName));
   // Data-loss guard bilan mos: qasddan yozilgan to'plamni backup'ga ham yozamiz
   if(isSaved) setLocalCollectionBackup(colName, Array.isArray(records) ? records : []);
   return isSaved;
@@ -550,7 +566,7 @@ window.fbDeleteCollection = async function(colName){
   });
   // Qasddan tozalash — backup'ni ham bo'shatamiz, aks holda data-loss guard
   // keyingi reload'da o'chirilgan yozuvlarni qaytadan tiriltiradi.
-  if(isDeleted) setLocalCollectionBackup(colName, []);
+  if(isDeleted){ setLocalCollectionBackup(colName, []); await _dropSavedCopy(_savedCopy.clear(colName)); }
   return isDeleted;
 };
 

@@ -118,7 +118,8 @@ async function claim(ref) {
   catch (e) { if (e.code === 6) return false; throw e; }
 }
 
-async function sendOne({ db, token, rec, ref, slot, now }) {
+/* syncedAt — sayt o'zgargan yozuvni shu vaqtdan biladi (assets/js/db-sync.js: SYNC_FIELD) */
+async function sendOne({ db, token, rec, ref, slot, now, syncedAt }) {
   const mark = db.collection(CLAIMS).doc(rec.id + '_' + slot.replace(/\D/g, ''));
   if (!(await claim(mark))) return 'skipped';
   let result;
@@ -126,10 +127,10 @@ async function sendOne({ db, token, rec, ref, slot, now }) {
     result = await callMailServer(buildRequest(rec, await loadFiles(db, rec.emailSchedule)), token);
   } catch (e) {
     if (e.canRetry) await mark.delete();
-    await ref.update(buildFailedUpdate(rec, now, e));
+    await ref.update({ ...buildFailedUpdate(rec, now, e), _syncedAt: syncedAt });
     return 'failed';
   }
-  await ref.update(buildSentUpdate(rec, now, result.from));
+  await ref.update({ ...buildSentUpdate(rec, now, result.from), _syncedAt: syncedAt });
   if (rec.emailSchedule.type === 'once') await Promise.all((rec.emailSchedule.files || []).flatMap((f) => f.ids).map((id) => db.collection(FILES).doc(id).delete()));
   return 'sent';
 }
@@ -152,7 +153,7 @@ async function main() {
   console.log('Faol reja: ' + planned.size + ' ta, hozir yuboriladigani: ' + due.length + ' ta');
   if (!due.length) return;
   const token = await getAdminToken(admin.auth()), count = { sent: 0, failed: 0, skipped: 0 };
-  for (const item of due) count[await sendOne({ db, token, now, ...item })]++;
+  for (const item of due) count[await sendOne({ db, token, now, syncedAt: admin.firestore.FieldValue.serverTimestamp(), ...item })]++;
   console.log('Yuborildi: ' + count.sent + ', ketmadi: ' + count.failed + ', avval yuborilgan: ' + count.skipped);
   if (count.failed) process.exitCode = 1;
 }

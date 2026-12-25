@@ -39,6 +39,10 @@ if(!backupDir || !fs.existsSync(backupDir)){
 admin.initializeApp({ credential: admin.credential.cert(require(SA_PATH)) });
 const db = admin.firestore();
 
+// Sayt o'zgargan yozuvni shu vaqtdan biladi (assets/js/db-sync.js: SYNC_FIELD); bu kolleksiyalar esa doim to'liq o'qiladi
+const NOT_SYNCED = ['apiKeys', 'settings', 'users'];
+function withStamp(col, data){ return NOT_SYNCED.includes(col) ? data : Object.assign({}, data, { _syncedAt: admin.firestore.FieldValue.serverTimestamp() }); }
+
 (async function(){
   try {
     const files = fs.readdirSync(backupDir).filter(function(f){ return f.endsWith('.json') && f !== '_manifest.json'; });
@@ -56,7 +60,7 @@ const db = admin.firestore();
         for(let i=0;i<rows.length;i+=450){
           const batch = db.batch();
           rows.slice(i, i+450).forEach(function(row){
-            batch.set(db.collection(col).doc(String(row.__id)), row.data || {});
+            batch.set(db.collection(col).doc(String(row.__id)), withStamp(col, row.data || {}));
           });
           await batch.commit();
         }
