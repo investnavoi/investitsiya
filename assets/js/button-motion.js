@@ -6,7 +6,7 @@
 ═══════════════════════════════════════ */
 (function(){
   'use strict';
-  var TARGETS = 'button, .btn, [role="button"], #navbarContent .nav-link, .dropdown-item, .top-brand, summary, .kpi-card[onclick], .kpi-card [onclick], .ta-metric[onclick]';
+  var TARGETS = 'button, .btn, [role="button"], #navbarContent .nav-link, .dropdown-item, .top-brand, summary, .kpi-card[onclick], .kpi-card [onclick], .ta-metric[onclick], .resurs-slide';
   var PRESS_PX = 7, MIN_SCALE = .88, PRESS_MS = 110, SPRING_MS = 420, RIPPLE_MS = 560;
   var pressed = null;
 

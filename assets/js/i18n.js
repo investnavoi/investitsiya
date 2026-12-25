@@ -4,7 +4,7 @@
    til darhol almashadi va limitga bog'liq emas. Lug'atda yo'q matn (kompaniya nomi, xatlar) o'z holicha qoladi.
    Yangi matn qo'shilsa: npm run i18n — lug'atda yo'q matnlarni ko'rsatadi.
 ═══════════════════════════════════════ */
-var I18N_VERSION = '1';
+var I18N_VERSION = '2';
 var I18N_ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'label'];
 // Odam yozgan yoki investorga ketadigan matn tarjima qilinmaydi
 var I18N_SKIP = 'script,style,code,pre,textarea,canvas,noscript,[contenteditable="true"],[data-no-translate],.wk-answer > p,.wk-answer > b,.wk-uz p';

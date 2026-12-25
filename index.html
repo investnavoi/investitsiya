@@ -30,7 +30,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/jsvectormap/dist/maps/world.js';document.head.appendChild(s)"></script>
 <link rel="stylesheet" href="assets/css/main.css?v=globus-v1">
 <link rel="stylesheet" href="assets/css/theme.css?v=logo-1">
-<link rel="stylesheet" href="assets/css/layout.css?v=tugma-1">
+<link rel="stylesheet" href="assets/css/layout.css?v=tugma-2">
 <link rel="stylesheet" href="assets/css/workspace.css?v=27">
 <link rel="stylesheet" href="assets/css/results.css?v=4">
 <link rel="stylesheet" href="assets/css/deck.css?v=2">
@@ -58,7 +58,7 @@
 </script>
 <script src="assets/js/error-handler.js?v=globus-v1"></script>
 <script src="assets/js/theme-lang.js?v=til-1" defer></script>
-<script src="assets/js/i18n.js?v=2" defer></script>
+<script src="assets/js/i18n.js?v=3" defer></script>
 <script src="assets/js/admin-login.js?v=globus-v5" defer></script>
 <script src="assets/js/admin-forms.js?v=globus-v1" defer></script>
 <script src="assets/js/pipeline-crm.js?v=natija-1" defer></script>
@@ -81,6 +81,7 @@
 <script src="assets/js/import-analysis.js?v=aniq-1" defer></script>
 <script src="assets/js/product-composition.js?v=globus-v1" defer></script>
 <script src="assets/js/products.js?v=ts-1" defer></script>
+<script src="assets/js/product-cards.js?v=1" defer></script>
 <script src="assets/js/trade-picker.js?v=aniq-1" defer></script>
 <script src="assets/js/trade-region.js?v=5" defer></script>
 <script src="assets/js/mailer.js?v=2" defer></script>
@@ -111,7 +112,7 @@
 <script src="assets/js/deck-pptx.js?v=3" defer></script>
 <script src="assets/js/deck-panel.js?v=6" defer></script>
 <script src="assets/js/motion.js?v=3" defer></script>
-<script src="assets/js/button-motion.js?v=1" defer></script>
+<script src="assets/js/button-motion.js?v=2" defer></script>
 <script src="assets/js/chatbot.js?v=xat-1" defer></script>
 <script src="assets/js/chatbot-file.js?v=globus-v1" defer></script>
 <style>
@@ -1368,19 +1369,19 @@ setTimeout(function(){
 
     <!-- TailAdmin Metric Cards -->
     <div class="ta-metrics cols-4 ta-metrics--stage" data-aos="fade-up" data-aos-delay="50">
-      <div class="ta-metric ta-metric--modern">
+      <div class="ta-metric ta-metric--modern" style="cursor:pointer" role="button" tabindex="0" onclick="openProductCard('raw')" onkeydown="if(event.key==='Enter')openProductCard('raw')">
         <div class="ta-metric-icon blue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
         <div class="ta-metric-label">Xomashyo turlari</div>
         <div class="ta-metric-val" id="pr-k1">0</div>
         <div class="ta-metric-trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>viloyatda bor</div>
       </div>
-      <div class="ta-metric ta-metric--modern">
+      <div class="ta-metric ta-metric--modern" style="cursor:pointer" role="button" tabindex="0" onclick="openProductCard('products')" onkeydown="if(event.key==='Enter')openProductCard('products')">
         <div class="ta-metric-icon green"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="8 6 12 2 16 6"/></svg></div>
         <div class="ta-metric-label">Mahsulotlar</div>
         <div class="ta-metric-val" id="pr-k2">0</div>
         <div class="ta-metric-trend">shu xomashyodan ishlab chiqarish mumkin</div>
       </div>
-      <div class="ta-metric ta-metric--modern">
+      <div class="ta-metric ta-metric--modern" style="cursor:pointer" role="button" tabindex="0" onclick="openProductCard('markets')" onkeydown="if(event.key==='Enter')openProductCard('markets')">
         <div class="ta-metric-icon orange"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></div>
         <div class="ta-metric-label">Yaqin bozorlar</div>
         <div class="ta-metric-val" id="pr-k3">12<span>ta</span></div>
@@ -1394,6 +1395,7 @@ setTimeout(function(){
       </div>
     </div>
 
+    <section id="nearMarkets" class="near-markets" hidden></section>
     <section id="teaserPanel" class="ld-panel ts-panel" aria-label="Investorga prezentatsiya"></section>
 
     <!-- Mahsulot bo'limlari -->

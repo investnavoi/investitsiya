@@ -3916,4 +3916,5 @@
 "Excel ustunlari shunday bo'lsin: Ism, Telefon, Faoliyat. Hokimlik jadvali ham bo'ladi: №, Туман, Компания, Лойиҳа, Қиймати, Тел":"Excel columns must be named: Ism, Telefon, Faoliyat. The regional administration table also works: №, Туман, Компания, Лойиҳа, Қиймати, Тел",
 "jsVectorMap kutubxonasi yuklanmadi":"The map library did not load",
 "Excel «Главная панель» bilan bir xil":"Same as the Excel “Главная панель” sheet",
-"Excel «Главная панель» bilan bir xil darajalash — bozor hajmi + mahsulot darajasi":"Same ranking as the Excel “Главная панель” sheet: market size + product level"}
+"Excel «Главная панель» bilan bir xil darajalash — bozor hajmi + mahsulot darajasi":"Same ranking as the Excel “Главная панель” sheet: market size + product level",
+"Navoiydan eksport qilish qulay davlatlar":"Countries that are convenient to export to from Navoi"}
