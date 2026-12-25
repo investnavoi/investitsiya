@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════
    XAT ILOVALARI — xatga qo'shiladigan fayllar. Ro'yxat kalit bo'yicha alohida turadi,
    shuning uchun bir kompaniyaga tanlangan fayl boshqasiga o'tib ketmaydi.
-   Kalitlar: "rec:<id>" (kompaniya xati), "bulk" (ommaviy), "embassy" (elchixona).
+   Kalitlar: "rec:<id>" (kompaniya xati), "bulk" (ommaviy), "embassy" (elchixona), "sched:<id>" (vaqti belgilangan).
    "Keyingi xatlarga ham" belgilansa, kompaniya xatlarining hammasiga bitta ro'yxat ishlaydi.
    Fayllar faqat xotirada turadi: sahifa yangilansa, qaytadan tanlanadi.
    Tayyor prezentatsiyalar ro'yxati deck-library.js dan olinadi.
@@ -131,6 +131,7 @@ var MAIL_BLOCKED_FILES = /\.(exe|js|bat|cmd|com|scr|msi|vbs|ps1|jar|lnk)$/i; // 
   window.mailFilesKey = function(rec){ return 'rec:' + rec.id; };
   window.mailFilesHtml = function(key){ return '<div class="mf" data-mailfiles="' + esc(key) + '">' + innerHtml(key) + '</div>'; };
   window.getMailFiles = function(key){ return list(key).map(function(f){ return { name: f.name, base64: f.base64 }; }); };
+  window.setMailFiles = function(key, files){ setList(key, files.map(function(f){ return { name: f.name, base64: f.base64, size: Math.floor(f.base64.length * 3 / 4) }; })); };
   /* Xat ketgach yoki oyna yopilgach. Umumiy ro'yxat keyingi xatlar uchun qoladi. */
   window.clearMailFiles = function(key){ own = Object.assign({}, own, { [key]: [] }); render(); };
 })();

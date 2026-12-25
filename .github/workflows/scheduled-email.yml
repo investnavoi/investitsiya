@@ -2,13 +2,25 @@ name: Rejalashtirilgan Email Yuborish
 
 on:
   schedule:
-    # Har 30 daqiqada tekshiradi — aniq vaqtni dashboard dan tanlash mumkin
-    - cron: '0,30 * * * *'
+    # GitHub bu ishni ko'pincha kechiktiradi, shuning uchun tez-tez va soat boshidan chetda so'raladi
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch: # Qo'lda ham ishga tushirish mumkin
+  push: # Kod o'zgarganda faqat ulanish tekshiriladi, xat yuborilmaydi
+    branches: [main]
+    paths:
+      - scripts/send-scheduled-emails.cjs
+      - .github/workflows/scheduled-email.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-email
 
 jobs:
   send-emails:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Kodni yuklab olish
         uses: actions/checkout@v4
@@ -19,13 +31,12 @@ jobs:
           node-version: '20'
 
       - name: Kutubxonalarni o'rnatish
-        run: npm install --no-save nodemailer@6 firebase-admin@12
+        run: npm install --no-save firebase-admin@12
 
       - name: Email yuborish skriptini ishga tushirish
         env:
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
           FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
           FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          CHECK_ONLY: ${{ github.event_name == 'push' }}
         run: node scripts/send-scheduled-emails.cjs

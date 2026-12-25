@@ -73,7 +73,7 @@
 <script src="assets/js/results-analytics.js?v=mail-2" defer></script>
 <script src="assets/js/results.js?v=aniq-1" defer></script>
 <script src="assets/js/workspace-today.js?v=3" defer></script>
-<script src="assets/js/workspace.js?v=mail-4" defer></script>
+<script src="assets/js/workspace.js?v=mail-5" defer></script>
 <script src="assets/js/lead-intake.js?v=1" defer></script>
 <script src="assets/js/lead-search.js?v=2" defer></script>
 <script src="assets/js/lead-panel.js?v=aniq-1" defer></script>
@@ -88,8 +88,9 @@
 <script src="assets/js/mail-answer.js?v=2" defer></script>
 <script src="assets/js/mail-assist.js?v=1" defer></script>
 <script src="assets/js/deck-library.js?v=1" defer></script>
-<script src="assets/js/mail-files.js?v=2" defer></script>
-<script src="assets/js/email-modal.js?v=mail-1" defer></script>
+<script src="assets/js/mail-files.js?v=3" defer></script>
+<script src="assets/js/mail-schedule.js?v=1" defer></script>
+<script src="assets/js/email-modal.js?v=mail-2" defer></script>
 <script src="assets/js/investor-companies.js?v=ish-1"></script>
 <script src="assets/js/excel-media.js?v=globus-v5" defer></script>
 <script src="assets/js/team.js?v=mail-1"></script>
@@ -3712,7 +3713,7 @@ setTimeout(function(){
       <div class="form-group" style="margin-bottom:.8rem">
         <label class="form-label">Yuborish vaqti</label>
         <input class="form-input" type="text" id="schedTime" placeholder="HH:MM (masalan: 18:30)" maxlength="5" oninput="timeMask(this)" autocomplete="off">
-        <div style="font-size:.63rem;color:var(--text3);margin-top:.2rem">⚠️ Toshkent vaqti bilan (UTC+5). 30 daqiqalik aniqlikda ishlaydi.</div>
+        <div style="font-size:.63rem;color:var(--text3);margin-top:.2rem">⚠️ Toshkent vaqti bilan (UTC+5). Xat shu vaqtdan keyin ketadi, odatda bir necha soat ichida. Aniq daqiqasi muhim bo'lsa, o'zingiz yuboring.</div>
       </div>
       <div class="form-group" style="margin-bottom:.8rem">
         <label class="form-label">Xat mavzusi (Subject)</label>
@@ -3729,8 +3730,9 @@ setTimeout(function(){
         <input type="checkbox" id="schedActive" style="width:16px;height:16px;accent-color:#3B4DFF" checked>
         <label for="schedActive" style="font-size:.78rem;color:var(--text2);cursor:pointer">Faol (yoqilgan holatda yuboriladi)</label>
       </div>
+      <div id="schedFiles"></div>
       <div class="form-actions">
-        <button class="btn btn-blue" onclick="saveSchedule()">✅ Saqlash</button>
+        <button class="btn btn-blue" id="schedSaveBtn" onclick="saveSchedule()">✅ Saqlash</button>
         <button class="btn btn-ghost" onclick="disableSchedule()" id="schedDisableBtn" style="display:none">🚫 O'chirish</button>
         <button class="btn btn-ghost" onclick="closeScheduleModal()">Bekor</button>
       </div>

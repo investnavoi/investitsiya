@@ -260,6 +260,7 @@ function openScheduleModal(id){
 
   modal.classList.add('open');
   modal.style.display = 'flex';
+  return fillScheduleFiles(co);
 }
 
 function closeScheduleModal(){
@@ -302,7 +303,7 @@ function onSchedTypeChange(){
   document.getElementById('schedWeeklyRow').style.display  = type==='weekly'  ? 'block' : 'none';
 }
 
-function saveSchedule(){
+async function saveSchedule(){
   const co = (DB.investorCompanies||[]).find(r=>String(r.id)===String(_schedTargetId));
   if(!co) return;
 
@@ -315,9 +316,12 @@ function saveSchedule(){
   if(type==='once' && !document.getElementById('schedDate').value){
     toast('⚠️ Sana kiriting','error'); return;
   }
+  if(type==='once' && isPastDay(dateToISO(document.getElementById('schedDate').value))){
+    toast('⚠️ Bu sana o\'tib ketgan, boshqa kun tanlang','error'); return;
+  }
   if(!confirmLetterErrors(co)) return;
 
-  co.emailSchedule = {
+  const plan = {
     type,
     active:  document.getElementById('schedActive').checked,
     subject,
@@ -328,17 +332,27 @@ function saveSchedule(){
     weekday: type==='weekly'  ? parseInt(document.getElementById('schedWeekday').value) : null,
   };
 
-  if(typeof fbSave==='function') fbSave('investorCompanies', co);
-  renderInvestorCompanies();
-  closeScheduleModal();
-  toast('✅ Email rejasi saqlandi!');
+  const btn = document.getElementById('schedSaveBtn');
+  btn.disabled = true;
+  try{
+    await storeSchedule(co, plan);
+    closeScheduleModal();
+    toast('✅ Email rejasi saqlandi!');
+  }catch(e){ console.error('[reja]', e); toast('Reja saqlanmadi: ' + e.message, 'error'); }
+  finally{ btn.disabled = false; renderInvestorCompanies(); }
 }
 
-function disableSchedule(){
+async function disableSchedule(){
   const co = (DB.investorCompanies||[]).find(r=>String(r.id)===String(_schedTargetId));
   if(!co||!co.emailSchedule) return;
-  co.emailSchedule.active = false;
-  if(typeof fbSave==='function') fbSave('investorCompanies', co);
+  const before = co.emailSchedule;
+  co.emailSchedule = Object.assign({}, before, { active: false, files: [], lastError: '' });
+  if(!(await fbSave('investorCompanies', co))){
+    co.emailSchedule = before;
+    toast('Reja o\'chirilmadi, xat belgilangan vaqtda ketadi. Qayta urinib ko\'ring', 'error');
+    return;
+  }
+  await removeScheduleFiles(before.files);
   renderInvestorCompanies();
   closeScheduleModal();
   toast('🚫 Rejalashtirilgan email o\'chirildi');
@@ -401,6 +415,8 @@ function markMailSent(id, mailboxEmail, files){
     rec.emailSentDate=new Date().toISOString().split('T')[0];
     rec.sentByMailbox = mailboxEmail;
     if(typeof markLeadEmailSent==='function') markLeadEmailSent(rec, mailboxEmail, files.map(f=>f.name));
+    const plan = rec.emailSchedule;
+    if(plan && !plan.active && (plan.files||[]).length){ rec.emailSchedule = Object.assign({}, plan, { files: [] }); removeScheduleFiles(plan.files); }
     if(typeof fbSave==='function') fbSave('investorCompanies',rec);
   }
   recordMailboxActivity(mailboxEmail, 'cold', 1);

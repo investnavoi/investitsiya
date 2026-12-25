@@ -208,7 +208,7 @@
       return '<div class="wk-box"><h2>Xat hali yozilmagan</h2><p>AI kompaniya va davlat bozorini o\'rganib xat yozadi. Bu 1-2 daqiqa oladi, xat siz tasdiqlamaguncha yuborilmaydi.</p><div class="wk-bar"><button type="button" class="wk-go" data-write' + wait + '>' + (isBusy ? 'Xat yozilmoqda...' : 'AI xat yozsin') + '</button></div></div>';
     }
     var issues = checkLetter(rec.aiLetterData, rec.rahbar);
-    return '<div class="wk-box wk-mail"><h2>Tayyor xat</h2>' + issuesHtml(rec, issues, isBusy) + (typeof preSendLeadWarning === 'function' ? preSendLeadWarning(rec) : '') +
+    return '<div class="wk-box wk-mail"><h2>Tayyor xat</h2>' + scheduleNoteHtml(rec) + issuesHtml(rec, issues, isBusy) + (typeof preSendLeadWarning === 'function' ? preSendLeadWarning(rec) : '') +
       '<input data-subject aria-label="Mavzu" value="' + esc(rec.aiLetterData.subject) + '"><textarea data-body rows="12" aria-label="Xat matni">' + esc(rec.aiLetterData.body) + '</textarea>' + mailFilesHtml(mailFilesKey(rec)) +
       '<div class="wk-bar"><button type="button" class="wk-go" data-send' + wait + '>' + (isBusy ? 'Yuborilmoqda...' : 'Yuborish va keyingisi') + '</button><button type="button" class="wk-alt" data-later>Vaqtini belgilash</button><button type="button" class="wk-alt" data-write' + wait + '>Qayta yozdirish</button><span>' + esc(rec.email) + '</span></div></div>';
   }
@@ -440,10 +440,7 @@
     if(d.answer) return sendAnswer(now.company, d.answer);
     if(d.answerai) return draftAnswer(now.company, d.answerai);
     if(d.translate) return translateReply(now.company, d.translate);
-    if('later' in d){
-      if(getMailFiles(mailFilesKey(now.rec)).length) toast('Vaqti belgilangan xatga fayl qo\'shilmaydi. Fayl kerak bo\'lsa, xatni hozir yuboring', 'error');
-      return openScheduleModal(now.rec.id);
-    }
+    if('later' in d) return openScheduleModal(now.rec.id);
     if('resend' in d) return openEmailModal(now.rec.id);
     if('reply' in d) return openCompanyReply(now.rec.email);
     if(d.set && canEdit()) return setWorkStatus(now.rec, d.set);

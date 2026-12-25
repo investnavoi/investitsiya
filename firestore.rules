@@ -125,6 +125,11 @@ service cloud.firestore {
       allow write: if isAuthed();
     }
 
+    /* Vaqti belgilangan xatlarga biriktirilgan fayllar — faqat admin */
+    match /mailScheduleFiles/{id} {
+      allow read, write: if isAdmin();
+    }
+
     /* API Keys — READ uchun har qanday auth qilingan foydalanuvchi (chatbot + AI email
        generatsiyasi kalitlarni o'qib olishi kerak). WRITE faqat admin uchun. Sayt faqat
        ruxsat etilgan login/parollar bilan kirilgani uchun risk past — har bir
