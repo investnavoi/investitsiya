@@ -590,10 +590,15 @@ function _kickoffFirstFirestoreLoad(){
   loadFromFirestore();
 }
 
+// Sahifa fayllari navbat bilan ishga tushadi, bu modul esa ulardan oldin. Hammasi tayyor bo'lmasdan boshlansa,
+// "... is not defined" xatosi bilan yuklanish to'xtab qolardi. DOMContentLoaded barcha defer fayllardan keyin keladi.
+let _isPageReady = document.readyState === 'complete';
+document.addEventListener('DOMContentLoaded', () => { _isPageReady = true; });
+
 // Wait for DB to be defined, then prepare UI and arm auth listener
 function waitForDB(){
   // Til moduli ham kutiladi: usiz ma'lumot yuklanishi boshlanmay qolardi
-  if(typeof DB !== 'undefined' && typeof renderAll === 'function' && typeof applyLanguage === 'function' && typeof showLangLabel === 'function'){
+  if(_isPageReady && typeof DB !== 'undefined' && typeof renderAll === 'function' && typeof applyLanguage === 'function' && typeof showLangLabel === 'function'){
     // Restore saved language (auth talab qilinmaydi — UI qoladi)
     const savedLang = localStorage.getItem('_lang');
     if(savedLang && ['uz','ru','en'].includes(savedLang)){

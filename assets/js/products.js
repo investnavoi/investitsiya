@@ -343,6 +343,9 @@ function syncProductSections(rms, prods){
     body.style.display = PRODUCT_SECTION_STATE[section] ? 'block' : 'none';
     if(PRODUCT_SECTION_STATE[section]) renderInlineProductSection(section);
   });
+  // Ochiq bo'lim ham yangilanadi: aks holda baza keyinroq yuklansa, ekranda eski holat qolardi
+  var openArea = document.getElementById('resursExpandArea');
+  if(openArea && openArea.style.display !== 'none' && PRODUCT_SECTION_STATE[PRODUCT_ACTIVE_SECTION]) _syncExpandBody();
 }
 
 function toggleProductSection(section){
