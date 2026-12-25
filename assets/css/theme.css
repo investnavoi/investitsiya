@@ -45,7 +45,7 @@ h1,h2,h3,h4,h5,h6{color:var(--text);letter-spacing:-.01em;}
 
 /* ── Logo ── */
 .brand{display:flex !important;align-items:center;gap:10px;}
-.brand-mark{display:inline-block;flex:none;width:40px;height:34px;background:url(../logo.png) no-repeat;background-size:272px auto;background-position:-40px -59px;}
+.brand-mark{display:inline-block;flex:none;width:40px;height:34px;background:url(../logo-mark.svg) center/contain no-repeat;}
 .brand-name{font-weight:700;font-size:1.02rem;letter-spacing:-.02em;color:var(--text);white-space:nowrap;}
 [data-bs-theme="dark"] .brand-mark{filter:brightness(0) invert(1);}
 #authGate .brand-mark{width:40px;height:34px;}

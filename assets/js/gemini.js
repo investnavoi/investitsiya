@@ -91,9 +91,6 @@ async function callGemini(body, _retryCount, _keyIdx){
           return callGemini(body, 0, keyIdx + 1);
         }
         if(isQuota){
-          // Disable auto-translate so it stops burning quota
-          // (qidiruv limiti alohida — u tugasa tarjima to'xtamaydi)
-          try { if(!hasTools) localStorage.setItem('_autotr_disabled', '1'); } catch(e){}
           throw new Error('Barcha Gemini kalitlar kvota tugadi. Sozlamalardan yangi kalit qo\'shing yoki ertaga qayta urining.');
         }
         // Rate limit (not quota) — short retry

@@ -190,8 +190,7 @@ const USER_SETTINGS_KEYS = [
   '_gmailClientId',
   '_myEmail',
   '_gmailUserEmail',
-  '_pollSecs',
-  '_autotr_disabled'
+  '_pollSecs'
 ];
 
 function _currentUid(){
@@ -256,7 +255,8 @@ window.loadUserSettings = async function(){
       console.log('☁️ '+changed+' ta sozlama Firebase\'dan tiklandi');
       try {
         if(typeof applyTheme === 'function') applyTheme();
-        if(typeof applyTranslations === 'function') applyTranslations();
+        const lang = localStorage.getItem('_lang');
+        if(['uz','ru','en'].includes(lang) && lang !== window.currentLang) setLang(lang);
       } catch(e){}
     }
   } catch(e){ console.warn('loadUserSettings failed:', e && e.message); }
@@ -592,22 +592,14 @@ function _kickoffFirstFirestoreLoad(){
 
 // Wait for DB to be defined, then prepare UI and arm auth listener
 function waitForDB(){
-  if(typeof DB !== 'undefined' && typeof renderAll === 'function'){
+  // Til moduli ham kutiladi: usiz ma'lumot yuklanishi boshlanmay qolardi
+  if(typeof DB !== 'undefined' && typeof renderAll === 'function' && typeof applyLanguage === 'function' && typeof showLangLabel === 'function'){
     // Restore saved language (auth talab qilinmaydi — UI qoladi)
     const savedLang = localStorage.getItem('_lang');
     if(savedLang && ['uz','ru','en'].includes(savedLang)){
       window.currentLang = savedLang;
-      document.querySelectorAll('.lang-btn').forEach(b => {
-        b.classList.remove('active');
-        if(b.textContent.trim().toLowerCase() === savedLang) b.classList.add('active');
-      });
-      var langLabel = document.getElementById('currentLangLabel');
-      if(langLabel) langLabel.textContent = savedLang.toUpperCase();
-      if(savedLang !== 'uz' && typeof autoTranslatePage === 'function'){
-        [500, 2000, 5000, 10000].forEach(function(delay){
-          setTimeout(function(){ autoTranslatePage(savedLang); }, delay);
-        });
-      }
+      showLangLabel(savedLang);
+      applyLanguage(savedLang).catch(e => { console.error('[til]', e); window.currentLang = 'uz'; showLangLabel('uz'); });
     }
     // Agar auth allaqachon hal qilingan bo'lsa (refresh holatida), darrov ishga tushir
     _kickoffFirstFirestoreLoad();

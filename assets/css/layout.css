@@ -16,7 +16,10 @@ html{overflow-x:clip;}html body{overflow-x:clip;position:relative;}
 html nav.iq-navbar.iq-navbar{background:rgba(236,243,255,.72) !important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:0 !important;min-height:84px;}
 [data-bs-theme="dark"] nav.iq-navbar.iq-navbar{background:rgba(35,44,99,.8) !important;}
 .iq-navbar .navbar-inner{max-width:1680px;margin:0 auto;gap:16px;flex-wrap:nowrap;}
-.top-brand{font:600 1.02rem/1 var(--font-display);letter-spacing:-.035em;color:var(--text) !important;white-space:nowrap;text-decoration:none;}
+.top-brand{display:inline-flex;align-items:center;gap:10px;font:600 1.02rem/1 var(--font-display);letter-spacing:-.035em;color:var(--text) !important;white-space:nowrap;text-decoration:none;}
+.top-brand .brand-mark{width:36px;height:33px;}
+/* Telefonda joy tor: faqat belgi qoladi */
+@media(max-width:480px){.top-brand span:last-child{display:none;}}
 .top-nav{display:flex;gap:2px;list-style:none;margin:0 auto;padding:5px;border-radius:99px;background:var(--card);box-shadow:0 8px 28px rgba(70,90,200,.13);}
 .top-nav button{border:0;background:none;padding:10px 16px;border-radius:99px;font-weight:500;font-size:.92rem;color:var(--text2);white-space:nowrap;transition:background .15s,color .15s;}
 .top-nav button:hover{color:var(--accent);background:var(--card-sunken);}

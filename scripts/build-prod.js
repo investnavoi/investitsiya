@@ -30,7 +30,7 @@ const JS_FILES = [
   'ai-letter.js',
   'settings.js',
   'theme-lang.js',
-  'auto-translate.js',
+  'i18n.js',
   'admin-login.js',
   'admin-forms.js',
   'pipeline-crm.js',

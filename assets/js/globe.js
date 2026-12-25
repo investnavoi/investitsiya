@@ -163,10 +163,10 @@
       ctx.fill();
     }
 
-    function drawLabel(country, box, padding, nameWidth){
+    function drawLabel(country, label, box, padding, nameWidth){
       fillPill(box, "rgba(255,255,255,.94)");
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#1B2559"; ctx.fillText(country.name, box.x + padding, box.y + box.h / 2 + 1);
+      ctx.fillStyle = "#1B2559"; ctx.fillText(label, box.x + padding, box.y + box.h / 2 + 1);
       if(country.count){ ctx.fillStyle = "#3B4DFF"; ctx.fillText(country.count, box.x + padding + nameWidth, box.y + box.h / 2 + 1); }
       ctx.textBaseline = "alphabetic";
     }
@@ -190,13 +190,13 @@
         ctx.globalAlpha = fade(v);
         ctx.fillStyle = "#1B2559"; ctx.beginPath(); ctx.arc(v.point.x, v.point.y, 3.5, 0, Math.PI * 2); ctx.fill();
         ctx.font = "600 " + fontSize + "px " + FONT;
-        var nameWidth = ctx.measureText(v.country.name + " ").width;
-        var width = padding * 2 + (v.country.count ? nameWidth + ctx.measureText(v.country.count).width : ctx.measureText(v.country.name).width);
+        var label = translateText(v.country.name), nameWidth = ctx.measureText(label + " ").width;
+        var width = padding * 2 + (v.country.count ? nameWidth + ctx.measureText(v.country.count).width : ctx.measureText(label).width);
         var box = findLabelBox(v.point, width, height, taken, size, labelSpots[v.country.name]);
         if(!box) return;
         labelSpots[v.country.name] = box.spot;
         taken.push(box);
-        drawLabel(v.country, box, padding, nameWidth);
+        drawLabel(v.country, label, box, padding, nameWidth);
       });
       ctx.globalAlpha = 1;
     }
@@ -217,7 +217,7 @@
       fillPill(box, "#3B4DFF");
       ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "600 " + (size < 420 ? 12 : 14) + "px 'Unbounded'," + FONT;
-      ctx.fillText("Navoiy", box.x + box.w / 2, box.y + box.h / 2 + 1);
+      ctx.fillText(translateText("Navoiy"), box.x + box.w / 2, box.y + box.h / 2 + 1);
       ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.globalAlpha = 1;
     }
 
